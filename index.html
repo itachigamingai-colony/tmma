@@ -408,6 +408,7 @@
           <button type="button" data-nav="achievements" class="mobile-nav-item w-full text-left px-4 py-2.5 text-sm font-medium hover:bg-red-50 flex items-center gap-2.5">🏆 <span>স্কুলের অর্জন</span></button>
           <button type="button" data-nav="teachers" class="mobile-nav-item w-full text-left px-4 py-2.5 text-sm font-medium hover:bg-red-50 flex items-center gap-2.5">👨‍🏫 <span>শিক্ষকগণের তথ্য</span></button>
           <button type="button" data-nav="students" class="mobile-nav-item w-full text-left px-4 py-2.5 text-sm font-medium hover:bg-red-50 flex items-center gap-2.5">🎓 <span>স্কুলের শিক্ষার্থী</span></button>
+          <button type="button" data-nav="organizations" class="mobile-nav-item w-full text-left px-4 py-2.5 text-sm font-medium hover:bg-red-50 flex items-center gap-2.5">🛡️ <span>সংগঠন</span></button>
           <button type="button" data-nav="contact" class="mobile-nav-item w-full text-left px-4 py-2.5 text-sm font-medium hover:bg-red-50 flex items-center gap-2.5">📞 <span>যোগাযোগ</span></button>
           <div class="border-t border-slate-100 my-1"></div>
           <button id="mobileAdminMenuBtn" type="button" data-nav="admin" class="hidden mobile-nav-item w-full text-left px-4 py-2.5 text-sm font-semibold text-red-800 hover:bg-red-50 flex items-center gap-2.5">👑 <span>অ্যাডমিন প্যানেল</span></button>
@@ -421,6 +422,7 @@
         <button type="button" data-nav="achievements" class="desk-nav-item px-3.5 py-2 rounded-xl text-sm font-medium text-slate-700 hover:bg-red-50 hover:text-red-700 transition whitespace-nowrap">স্কুলের অর্জন</button>
         <button type="button" data-nav="teachers" class="desk-nav-item px-3.5 py-2 rounded-xl text-sm font-medium text-slate-700 hover:bg-red-50 hover:text-red-700 transition whitespace-nowrap">শিক্ষকগণ</button>
         <button type="button" data-nav="students" class="desk-nav-item px-3.5 py-2 rounded-xl text-sm font-medium text-slate-700 hover:bg-red-50 hover:text-red-700 transition whitespace-nowrap">শিক্ষার্থী</button>
+        <button type="button" data-nav="organizations" class="desk-nav-item px-3.5 py-2 rounded-xl text-sm font-medium text-slate-700 hover:bg-red-50 hover:text-red-700 transition whitespace-nowrap">সংগঠন</button>
         <button type="button" data-nav="contact" class="desk-nav-item px-3.5 py-2 rounded-xl text-sm font-medium text-slate-700 hover:bg-red-50 hover:text-red-700 transition whitespace-nowrap">যোগাযোগ</button>
         <button id="deskAdminBtn" type="button" data-nav="admin" class="hidden desk-nav-item px-3.5 py-2 rounded-xl text-sm font-semibold text-red-800 bg-red-50 hover:bg-red-100 border border-red-200 transition whitespace-nowrap">👑 অ্যাডমিন</button>
       </nav>
@@ -760,6 +762,33 @@
         </div>
       </div>
       <div id="creativeGrid" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+    </section>
+
+    <!-- ==================== ORGANIZATIONS VIEW ==================== -->
+    <section id="view-organizations" class="view-section hidden view-anim space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+        <div>
+          <div class="flex items-center gap-2.5">
+            <h2 class="text-2xl font-bold text-slate-900">🛡️ স্কুলের সংগঠনসমূহ</h2>
+            <button id="addOrgBtn" type="button" title="নতুন সংগঠন যোগ করুন" aria-label="নতুন সংগঠন যোগ করুন" class="hidden w-9 h-9 rounded-full bg-red-600 hover:bg-red-700 text-white font-bold text-xl flex items-center justify-center shadow-sm transition shrink-0">＋</button>
+          </div>
+          <p class="text-sm text-slate-600 mt-1">রেড ক্রিসেন্ট, স্কাউট, গার্লস গাইড ও বিদ্যালয়ের অন্যান্য সহ-শিক্ষা সংগঠন।</p>
+        </div>
+        <button id="addOrgPostBtn" type="button" class="hidden px-4 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-sm font-bold shadow-sm transition whitespace-nowrap">＋ সংগঠনে পোস্ট করুন</button>
+      </div>
+
+      <div id="orgsGrid" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+
+      <div class="space-y-4 pt-2">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <h3 class="text-lg font-bold text-slate-900">📢 সংগঠনের সর্বশেষ পোস্ট</h3>
+          <div id="orgFilterBar" class="flex flex-wrap items-center gap-2"></div>
+        </div>
+        <div id="orgPostsHint" class="text-xs text-slate-500 bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2">
+          শুধুমাত্র অ্যাডমিন এবং সংশ্লিষ্ট সংগঠনের দায়িত্বপ্রাপ্ত সহকারী শিক্ষক ও দলনেতা (লিডার) এখানে পোস্ট করতে পারবেন।
+        </div>
+        <div id="orgPostsList" class="space-y-4"></div>
+      </div>
     </section>
 
     <!-- ==================== CONTACT VIEW ==================== -->
@@ -1212,6 +1241,64 @@
     </form>
   </div>
 
+  <!-- ==================== ORGANIZATION ADD/EDIT MODAL ==================== -->
+  <div id="orgModal" class="hidden fixed inset-0 z-[85] bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-md p-6 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 id="orgModalTitle" class="text-lg font-bold text-slate-900">নতুন সংগঠন যোগ করুন</h3>
+        <button id="closeOrgModal" type="button" class="text-slate-400 hover:text-slate-700 text-xl font-bold">✕</button>
+      </div>
+      <form id="orgForm" class="space-y-3">
+        <input type="hidden" id="orgEditId" value="" />
+        <div class="flex items-center gap-4">
+          <div class="w-16 h-16 rounded-2xl bg-slate-100 border border-slate-200 flex items-center justify-center overflow-hidden shrink-0">
+            <img id="orgLogoPreview" src="" alt="লোগো প্রিভিউ" class="hidden w-full h-full object-cover" />
+            <span id="orgLogoPlaceholder" class="text-3xl">🛡️</span>
+          </div>
+          <div class="space-y-1.5 flex-1">
+            <label for="orgLogoInput" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700 cursor-pointer transition">📷 লোগো আপলোড করুন</label>
+            <input id="orgLogoInput" type="file" accept="image/*" class="hidden" />
+            <input id="orgIconInput" type="text" maxlength="4" placeholder="অথবা আইকন/ইমোজি (যেমন ⚜️)" class="w-full px-3 py-1.5 rounded-xl border border-slate-300 text-xs focus:outline-none focus:ring-2 focus:ring-red-600" />
+          </div>
+        </div>
+        <input id="orgNameInput" type="text" required placeholder="সংগঠনের নাম (যেমন: রেড ক্রিসেন্ট)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-red-600" />
+        <textarea id="orgDescInput" rows="3" placeholder="সংগঠনের সংক্ষিপ্ত বিবরণ..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-red-600"></textarea>
+        <div class="flex items-center justify-between gap-2 pt-2">
+          <button id="deleteOrgBtn" type="button" class="hidden px-3.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold transition">মুছে ফেলুন</button>
+          <div class="flex items-center gap-2 ml-auto">
+            <button id="cancelOrgBtn" type="button" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">বাতিল</button>
+            <button type="submit" class="px-5 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-bold shadow-sm transition">সেভ করুন</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== ORGANIZATION POST MODAL ==================== -->
+  <div id="orgPostModal" class="hidden fixed inset-0 z-[85] bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-md p-6 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 id="orgPostModalTitle" class="text-lg font-bold text-slate-900">সংগঠনে নতুন পোস্ট</h3>
+        <button id="closeOrgPostModal" type="button" class="text-slate-400 hover:text-slate-700 text-xl font-bold">✕</button>
+      </div>
+      <form id="orgPostForm" class="space-y-3">
+        <input type="hidden" id="orgPostEditId" value="" />
+        <select id="orgPostOrgSelect" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-red-600"></select>
+        <input id="orgPostTitleInput" type="text" required placeholder="পোস্টের শিরোনাম" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-red-600" />
+        <textarea id="orgPostBodyInput" rows="4" required placeholder="সংগঠনের কার্যক্রমের বিস্তারিত লিখুন..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-red-600"></textarea>
+        <div class="space-y-2">
+          <label for="orgPostPhotoInput" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700 cursor-pointer transition">📷 ছবি যুক্ত করুন (ঐচ্ছিক)</label>
+          <input id="orgPostPhotoInput" type="file" accept="image/*" class="hidden" />
+          <img id="orgPostPhotoPreview" src="" alt="পোস্টের ছবি" class="hidden w-full max-h-48 object-cover rounded-xl border border-slate-200" />
+        </div>
+        <div class="flex items-center justify-end gap-2 pt-2">
+          <button id="cancelOrgPostBtn" type="button" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">বাতিল</button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-bold shadow-sm transition">পোস্ট করুন</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <script>
     // ---------- Firebase Configuration (tmma-school) ----------
     const firebaseConfig = {
@@ -1321,6 +1408,12 @@
       admin: { label: "👑 অ্যাডমিন", badgeClass: "bg-red-100 text-red-700 border border-red-200" },
       teacher: { label: "👨‍🏫 শিক্ষক", badgeClass: "bg-blue-100 text-blue-900 border border-blue-200" },
       student: { label: "🎓 শিক্ষার্থী", badgeClass: "bg-red-100 text-red-700 border border-red-200" },
+      rc_leader: { label: "⛑️ রেড ক্রিসেন্টের লিডার", badgeClass: "bg-rose-100 text-rose-700 border border-rose-200", orgId: "org_red_crescent" },
+      scout_leader: { label: "⚜️ স্কাউটের লিডার", badgeClass: "bg-emerald-50 text-emerald-700 border border-emerald-200", orgId: "org_scout" },
+      gg_leader: { label: "🌼 গার্লস গাইডের লিডার", badgeClass: "bg-amber-50 text-amber-800 border border-amber-200", orgId: "org_girls_guide" },
+      rc_teacher: { label: "👨‍🏫 রেড ক্রিসেন্টের সহকারী শিক্ষক", badgeClass: "bg-rose-50 text-rose-700 border border-rose-200", orgId: "org_red_crescent" },
+      scout_teacher: { label: "👨‍🏫 স্কাউটের সহকারী শিক্ষক", badgeClass: "bg-emerald-50 text-emerald-700 border border-emerald-200", orgId: "org_scout" },
+      gg_teacher: { label: "👨‍🏫 গার্লস গাইডের সহকারী শিক্ষক", badgeClass: "bg-amber-50 text-amber-700 border border-amber-200", orgId: "org_girls_guide" },
       pending: { label: "👤 ভিজিটর", badgeClass: "bg-slate-100 text-slate-700 border border-slate-200" }
     };
 
@@ -1372,6 +1465,9 @@
       "/teacher": "teachers",
       "/students": "students",
       "/student": "students",
+      "/organizations": "organizations",
+      "/organization": "organizations",
+      "/org": "organizations",
       "/contact": "contact",
       "/admin": "admin"
     };
@@ -1421,6 +1517,7 @@
       }
       if (validView === "achievements" && typeof renderAchievements === "function") renderAchievements();
       if (validView === "students" && typeof renderCreative === "function") renderCreative();
+      if (validView === "organizations" && typeof renderOrganizations === "function") renderOrganizations();
     }
 
     window.addEventListener("popstate", () => {
@@ -1517,6 +1614,7 @@
       renderWebPosts();
       if (typeof renderFbSection === 'function') renderFbSection();
       if (typeof renderTeachers === 'function') renderTeachers();
+      if (typeof renderOrganizations === 'function') renderOrganizations();
       if (typeof renderAchievements === 'function') renderAchievements();
       if (typeof renderCreative === 'function') renderCreative();
       if (typeof renderSiteContent === 'function') renderSiteContent();
@@ -2574,6 +2672,16 @@
                   <option value="pending" ${(u.role || "pending") === "pending" ? "selected" : ""}>ভিজিটর (Pending)</option>
                   <option value="student" ${u.role === "student" ? "selected" : ""}>শিক্ষার্থী (Student)</option>
                   <option value="teacher" ${u.role === "teacher" ? "selected" : ""}>শিক্ষক (Teacher)</option>
+                  <optgroup label="শিক্ষার্থী সংগঠন লিডার">
+                    <option value="rc_leader" ${u.role === "rc_leader" ? "selected" : ""}>⛑️ রেড ক্রিসেন্টের লিডার</option>
+                    <option value="scout_leader" ${u.role === "scout_leader" ? "selected" : ""}>⚜️ স্কাউটের লিডার</option>
+                    <option value="gg_leader" ${u.role === "gg_leader" ? "selected" : ""}>🌼 গার্লস গাইডের লিডার</option>
+                  </optgroup>
+                  <optgroup label="সংগঠন সহকারী শিক্ষক">
+                    <option value="rc_teacher" ${u.role === "rc_teacher" ? "selected" : ""}>রেড ক্রিসেন্টের সহকারী শিক্ষক</option>
+                    <option value="scout_teacher" ${u.role === "scout_teacher" ? "selected" : ""}>স্কাউটের সহকারী শিক্ষক</option>
+                    <option value="gg_teacher" ${u.role === "gg_teacher" ? "selected" : ""}>গার্লস গাইডের সহকারী শিক্ষক</option>
+                  </optgroup>
                 </select>`
             }
           </div>
@@ -3741,6 +3849,414 @@
       );
     }
 
+    // ---------- School Organizations & Org Posts ----------
+    const DEFAULT_ORGANIZATIONS = [
+      {
+        id: "org_red_crescent",
+        name: "রেড ক্রিসেন্ট",
+        icon: "⛑️",
+        logo: "",
+        desc: "মানবসেবা, প্রাথমিক চিকিৎসা, রক্তদান ও দুর্যোগ মোকাবিলায় বিদ্যালয়ের স্বেচ্ছাসেবী সংগঠন।"
+      },
+      {
+        id: "org_scout",
+        name: "স্কাউট",
+        icon: "⚜️",
+        logo: "",
+        desc: "শৃঙ্খলা, নেতৃত্ব, ক্যাম্পিং ও সমাজসেবামূলক কার্যক্রমে শিক্ষার্থীদের গড়ে তোলার সংগঠন।"
+      },
+      {
+        id: "org_girls_guide",
+        name: "গার্লস গাইড",
+        icon: "🌼",
+        logo: "",
+        desc: "ছাত্রীদের আত্মবিশ্বাস, নেতৃত্ব ও সামাজিক দক্ষতা বিকাশে নিবেদিত সংগঠন।"
+      }
+    ];
+
+    let organizationsList = [...DEFAULT_ORGANIZATIONS];
+    let orgPostsList = [];
+    let activeOrgFilter = "all";
+    let unsubOrgs = null;
+    let unsubOrgPosts = null;
+    let pendingOrgLogo = "";
+    let pendingOrgPostPhoto = "";
+
+    function getAllowedOrgIdsForCurrentUser() {
+      if (!currentUser) return [];
+      if (currentUser.role === "admin") return organizationsList.map(o => o.id);
+      const meta = ROLE_META[currentUser.role];
+      if (meta && meta.orgId) return [meta.orgId];
+      return [];
+    }
+
+    function canPostInAnyOrg() {
+      return getAllowedOrgIdsForCurrentUser().length > 0;
+    }
+
+    function renderOrganizations() {
+      const isAdmin = currentUser?.role === "admin";
+      const addOrgBtn = document.getElementById("addOrgBtn");
+      if (addOrgBtn) addOrgBtn.classList.toggle("hidden", !isAdmin);
+
+      const addOrgPostBtn = document.getElementById("addOrgPostBtn");
+      const canPost = canPostInAnyOrg();
+      if (addOrgPostBtn) addOrgPostBtn.classList.toggle("hidden", !canPost);
+
+      const grid = document.getElementById("orgsGrid");
+      if (grid) {
+        if (organizationsList.length === 0) {
+          grid.innerHTML = `<div class="col-span-full bg-white rounded-2xl p-6 border border-slate-200 text-center text-sm text-slate-500">এখনো কোনো সংগঠন যুক্ত নেই।</div>`;
+        } else {
+          grid.innerHTML = organizationsList.map(o => {
+            const postCount = orgPostsList.filter(p => p.orgId === o.id && (isAdmin || !p.blocked)).length;
+            const logoHtml = o.logo
+              ? `<img src="${o.logo}" alt="${escapeHtml(o.name)}" class="w-16 h-16 rounded-2xl object-cover border border-slate-200 shadow-sm shrink-0" />`
+              : `<div class="w-16 h-16 rounded-2xl bg-red-50 border border-red-200 flex items-center justify-center text-3xl shrink-0">${escapeHtml(o.icon || "🛡️")}</div>`;
+            const isSelected = activeOrgFilter === o.id;
+            const editBtn = isAdmin
+              ? `<button type="button" data-edit-org="${escapeHtml(o.id)}" title="সংগঠন এডিট করুন" class="edit-org-btn absolute top-3 right-3 w-8 h-8 rounded-full bg-white/95 hover:bg-red-50 text-slate-700 hover:text-red-600 border border-slate-200 shadow-sm flex items-center justify-center text-sm transition z-10">✏️</button>`
+              : "";
+            return `
+              <div data-select-org="${escapeHtml(o.id)}" class="org-card relative cursor-pointer bg-white rounded-2xl p-5 border ${isSelected ? "border-red-500 ring-2 ring-red-500/20" : "border-slate-200"} shadow-sm hover:border-red-400 transition space-y-3">
+                ${editBtn}
+                <div class="flex items-center gap-3.5 pr-8">
+                  ${logoHtml}
+                  <div class="min-w-0">
+                    <h3 class="font-bold text-base text-slate-900 truncate">${escapeHtml(o.name)}</h3>
+                    <span class="inline-block mt-1 text-[11px] font-semibold bg-slate-100 text-slate-700 px-2.5 py-0.5 rounded-full">মোট পোস্ট: ${postCount}</span>
+                  </div>
+                </div>
+                <p class="text-xs text-slate-600 leading-relaxed">${escapeHtml(o.desc || "")}</p>
+              </div>
+            `;
+          }).join("");
+
+          grid.querySelectorAll(".org-card").forEach(card => {
+            card.addEventListener("click", (e) => {
+              if (e.target.closest(".edit-org-btn")) return;
+              const oid = card.dataset.selectOrg;
+              activeOrgFilter = activeOrgFilter === oid ? "all" : oid;
+              renderOrganizations();
+            });
+          });
+
+          grid.querySelectorAll(".edit-org-btn").forEach(btn => {
+            btn.addEventListener("click", (e) => {
+              e.stopPropagation();
+              const org = organizationsList.find(x => x.id === btn.dataset.editOrg);
+              if (org) openOrgModal(org);
+            });
+          });
+        }
+      }
+
+      const filterBar = document.getElementById("orgFilterBar");
+      if (filterBar) {
+        const pills = [
+          { id: "all", label: "সব সংগঠন" },
+          ...organizationsList.map(o => ({ id: o.id, label: `${o.icon || "🛡️"} ${o.name}` }))
+        ];
+        filterBar.innerHTML = pills.map(p => `
+          <button type="button" data-org-filter="${escapeHtml(p.id)}" class="org-filter-btn px-3 py-1.5 rounded-full text-xs font-bold border transition ${activeOrgFilter === p.id ? "bg-red-600 text-white border-red-600" : "bg-white text-slate-700 border-slate-200 hover:bg-red-50"}">${escapeHtml(p.label)}</button>
+        `).join("");
+        filterBar.querySelectorAll(".org-filter-btn").forEach(btn => {
+          btn.addEventListener("click", () => {
+            activeOrgFilter = btn.dataset.orgFilter;
+            renderOrganizations();
+          });
+        });
+      }
+
+      const list = document.getElementById("orgPostsList");
+      if (!list) return;
+      const visible = orgPostsList
+        .filter(p => (activeOrgFilter === "all" || p.orgId === activeOrgFilter) && (isAdmin || !p.blocked))
+        .sort((a, b) => (b.createdAtMs || 0) - (a.createdAtMs || 0));
+
+      if (visible.length === 0) {
+        list.innerHTML = `<div class="bg-white rounded-2xl p-6 border border-slate-200 text-center text-sm text-slate-500">এই সংগঠনে এখনো কোনো পোস্ট নেই।</div>`;
+        return;
+      }
+
+      list.innerHTML = visible.map(p => {
+        const org = organizationsList.find(x => x.id === p.orgId);
+        const orgBadge = org ? `${escapeHtml(org.icon || "🛡️")} ${escapeHtml(org.name)}` : "সংগঠন";
+        const meta = ROLE_META[p.role] || ROLE_META.student;
+        const isOwner = Boolean(currentUser && p.authorUid && p.authorUid === currentUser.uid);
+        const canEdit = isAdmin || isOwner;
+        const imgHtml = p.photo
+          ? `<img src="${p.photo}" alt="${escapeHtml(p.title)}" class="w-full max-h-80 object-cover rounded-xl border border-slate-200" />`
+          : "";
+        const blockedBanner = p.blocked
+          ? `<div class="text-xs font-bold text-rose-700 bg-rose-50 border border-rose-200 px-3 py-1.5 rounded-xl">🚫 এই পোস্টটি ব্লক করা হয়েছে।</div>`
+          : "";
+        return `
+          <article class="bg-white rounded-2xl p-5 border ${p.blocked ? "border-rose-300 opacity-85" : "border-slate-200"} shadow-sm space-y-2.5">
+            ${blockedBanner}
+            <div class="flex flex-wrap items-start justify-between gap-2">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="font-bold text-sm text-slate-900">${escapeHtml(p.author || "সদস্য")}</span>
+                <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full ${meta.badgeClass}">${meta.label}</span>
+                <span class="text-[11px] text-slate-500">• ${escapeHtml(formatTimeAgo(p.createdAtMs))}</span>
+              </div>
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="text-[11px] font-semibold bg-slate-100 text-slate-700 px-2.5 py-0.5 rounded-full">${orgBadge}</span>
+                ${canEdit ? `<button type="button" data-edit-org-post="${escapeHtml(p.id)}" title="এডিট" class="edit-org-post-btn w-7 h-7 rounded-full bg-white hover:bg-red-50 text-slate-700 hover:text-red-600 border border-slate-200 flex items-center justify-center text-xs transition">✏️</button>` : ""}
+                ${isAdmin ? `<button type="button" data-block-org-post="${escapeHtml(p.id)}" data-is-blocked="${p.blocked ? "1" : "0"}" class="block-org-post-btn text-xs ${p.blocked ? "text-emerald-700 border-emerald-200" : "text-amber-700 border-amber-200"} border px-2 py-1 rounded-lg font-semibold">${p.blocked ? "আনব্লক" : "ব্লক"}</button>` : ""}
+                ${isAdmin ? `<button type="button" data-del-org-post="${escapeHtml(p.id)}" class="del-org-post-btn text-xs text-rose-600 hover:bg-rose-50 px-2 py-1 rounded-lg font-semibold">মুছুন</button>` : ""}
+              </div>
+            </div>
+            <h4 class="font-bold text-base text-slate-900">${escapeHtml(p.title || "")}</h4>
+            ${imgHtml}
+            <p class="text-sm text-slate-700 leading-relaxed whitespace-pre-line">${escapeHtml(p.body || "")}</p>
+          </article>
+        `;
+      }).join("");
+
+      list.querySelectorAll(".edit-org-post-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const item = orgPostsList.find(x => x.id === btn.dataset.editOrgPost);
+          if (item) openOrgPostModal(item);
+        });
+      });
+
+      list.querySelectorAll(".block-org-post-btn").forEach(btn => {
+        btn.addEventListener("click", async () => {
+          if (!db || currentUser?.role !== "admin") return;
+          const nextBlocked = btn.dataset.isBlocked !== "1";
+          try {
+            await db.collection("orgPosts").doc(btn.dataset.blockOrgPost).update({ blocked: nextBlocked });
+            showToast(nextBlocked ? "পোস্টটি ব্লক করা হয়েছে।" : "পোস্টটি আনব্লক করা হয়েছে।");
+          } catch (err) {
+            console.error("Block orgPost error:", err);
+            showToast("আপডেট করা যায়নি—Firestore Rules চেক করুন।", "err");
+          }
+        });
+      });
+
+      list.querySelectorAll(".del-org-post-btn").forEach(btn => {
+        btn.addEventListener("click", async () => {
+          if (!db || currentUser?.role !== "admin") return;
+          try {
+            await db.collection("orgPosts").doc(btn.dataset.delOrgPost).delete();
+            showToast("সংগঠনের পোস্টটি মুছে ফেলা হয়েছে।");
+          } catch (err) {
+            console.error("Delete orgPost error:", err);
+            showToast("মুছে ফেলা যায়নি—Firestore Rules চেক করুন।", "err");
+          }
+        });
+      });
+    }
+
+    function openOrgModal(org = null) {
+      pendingOrgLogo = org ? (org.logo || "") : "";
+      document.getElementById("orgModalTitle").textContent = org ? "সংগঠন এডিট করুন" : "নতুন সংগঠন যোগ করুন";
+      document.getElementById("orgEditId").value = org ? org.id : "";
+      document.getElementById("orgNameInput").value = org ? (org.name || "") : "";
+      document.getElementById("orgIconInput").value = org ? (org.icon || "🛡️") : "🛡️";
+      document.getElementById("orgDescInput").value = org ? (org.desc || "") : "";
+      document.getElementById("orgLogoInput").value = "";
+      const prev = document.getElementById("orgLogoPreview");
+      const ph = document.getElementById("orgLogoPlaceholder");
+      if (pendingOrgLogo) {
+        prev.src = pendingOrgLogo;
+        prev.classList.remove("hidden");
+        ph.classList.add("hidden");
+      } else {
+        prev.src = "";
+        prev.classList.add("hidden");
+        ph.textContent = org ? (org.icon || "🛡️") : "🛡️";
+        ph.classList.remove("hidden");
+      }
+      document.getElementById("deleteOrgBtn").classList.toggle("hidden", !org);
+      document.getElementById("orgModal").classList.remove("hidden");
+    }
+
+    function openOrgPostModal(post = null) {
+      const allowed = getAllowedOrgIdsForCurrentUser();
+      if (!allowed.length) {
+        showToast("শুধুমাত্র অ্যাডমিন ও সংশ্লিষ্ট সংগঠনের লিডার/সহকারী শিক্ষক পোস্ট করতে পারবেন।", "err");
+        return;
+      }
+      const sel = document.getElementById("orgPostOrgSelect");
+      const opts = organizationsList.filter(o => allowed.includes(o.id));
+      sel.innerHTML = opts.map(o => `<option value="${escapeHtml(o.id)}">${escapeHtml(o.icon || "🛡️")} ${escapeHtml(o.name)}</option>`).join("");
+      pendingOrgPostPhoto = post ? (post.photo || "") : "";
+      document.getElementById("orgPostModalTitle").textContent = post ? "সংগঠনের পোস্ট এডিট করুন" : "সংগঠনে নতুন পোস্ট";
+      document.getElementById("orgPostEditId").value = post ? post.id : "";
+      if (post && post.orgId) sel.value = post.orgId;
+      else if (activeOrgFilter !== "all" && allowed.includes(activeOrgFilter)) sel.value = activeOrgFilter;
+      document.getElementById("orgPostTitleInput").value = post ? (post.title || "") : "";
+      document.getElementById("orgPostBodyInput").value = post ? (post.body || "") : "";
+      document.getElementById("orgPostPhotoInput").value = "";
+      const prev = document.getElementById("orgPostPhotoPreview");
+      if (pendingOrgPostPhoto) {
+        prev.src = pendingOrgPostPhoto;
+        prev.classList.remove("hidden");
+      } else {
+        prev.src = "";
+        prev.classList.add("hidden");
+      }
+      document.getElementById("orgPostModal").classList.remove("hidden");
+    }
+
+    document.getElementById("addOrgBtn").addEventListener("click", () => openOrgModal(null));
+    document.getElementById("closeOrgModal").addEventListener("click", () => document.getElementById("orgModal").classList.add("hidden"));
+    document.getElementById("cancelOrgBtn").addEventListener("click", () => document.getElementById("orgModal").classList.add("hidden"));
+
+    document.getElementById("orgLogoInput").addEventListener("change", async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      try {
+        pendingOrgLogo = await compressImageFile(file, 360, 360, 0.85);
+        const prev = document.getElementById("orgLogoPreview");
+        const ph = document.getElementById("orgLogoPlaceholder");
+        prev.src = pendingOrgLogo;
+        prev.classList.remove("hidden");
+        ph.classList.add("hidden");
+      } catch (_) {
+        showToast("লোগো প্রসেস করা যায়নি।", "err");
+      }
+    });
+
+    document.getElementById("orgForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!db || currentUser?.role !== "admin") return;
+      const editId = document.getElementById("orgEditId").value;
+      const name = document.getElementById("orgNameInput").value.trim();
+      const icon = document.getElementById("orgIconInput").value.trim() || "🛡️";
+      const desc = document.getElementById("orgDescInput").value.trim();
+      if (!name) return;
+      try {
+        const payload = { name, icon, desc, logo: pendingOrgLogo || "", deleted: false, updatedAtMs: Date.now() };
+        if (editId) {
+          await db.collection("organizations").doc(editId).set(payload, { merge: true });
+          showToast("সংগঠনের তথ্য আপডেট হয়েছে।");
+        } else {
+          payload.createdAtMs = Date.now();
+          await db.collection("organizations").add(payload);
+          showToast("নতুন সংগঠন যুক্ত হয়েছে।");
+        }
+        document.getElementById("orgModal").classList.add("hidden");
+      } catch (err) {
+        console.error("Save org error:", err);
+        showToast("সেভ করা যায়নি—Firestore Rules চেক করুন।", "err");
+      }
+    });
+
+    document.getElementById("deleteOrgBtn").addEventListener("click", async () => {
+      const editId = document.getElementById("orgEditId").value;
+      if (!db || !editId || currentUser?.role !== "admin") return;
+      try {
+        if (editId.startsWith("org_")) {
+          await db.collection("organizations").doc(editId).set({ deleted: true, updatedAtMs: Date.now() }, { merge: true });
+        } else {
+          await db.collection("organizations").doc(editId).delete();
+        }
+        if (activeOrgFilter === editId) activeOrgFilter = "all";
+        document.getElementById("orgModal").classList.add("hidden");
+        showToast("সংগঠনটি মুছে ফেলা হয়েছে।");
+      } catch (err) {
+        console.error("Delete org error:", err);
+        showToast("মুছে ফেলা যায়নি—Firestore Rules চেক করুন।", "err");
+      }
+    });
+
+    document.getElementById("addOrgPostBtn").addEventListener("click", () => openOrgPostModal(null));
+    document.getElementById("closeOrgPostModal").addEventListener("click", () => document.getElementById("orgPostModal").classList.add("hidden"));
+    document.getElementById("cancelOrgPostBtn").addEventListener("click", () => document.getElementById("orgPostModal").classList.add("hidden"));
+
+    document.getElementById("orgPostPhotoInput").addEventListener("change", async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      try {
+        pendingOrgPostPhoto = await compressImageFile(file, 960, 720, 0.80);
+        const prev = document.getElementById("orgPostPhotoPreview");
+        prev.src = pendingOrgPostPhoto;
+        prev.classList.remove("hidden");
+      } catch (_) {
+        showToast("ছবি প্রসেস করা যায়নি।", "err");
+      }
+    });
+
+    document.getElementById("orgPostForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!db || !currentUser || !canPostInAnyOrg()) return;
+      const editId = document.getElementById("orgPostEditId").value;
+      const orgId = document.getElementById("orgPostOrgSelect").value;
+      const title = document.getElementById("orgPostTitleInput").value.trim();
+      const body = document.getElementById("orgPostBodyInput").value.trim();
+      if (!orgId || !title || !body) return;
+      try {
+        if (editId) {
+          await db.collection("orgPosts").doc(editId).update({
+            orgId,
+            title,
+            body,
+            photo: pendingOrgPostPhoto || "",
+            editedAtMs: Date.now()
+          });
+          showToast("পোস্টটি আপডেট হয়েছে।");
+        } else {
+          await db.collection("orgPosts").add({
+            orgId,
+            title,
+            body,
+            photo: pendingOrgPostPhoto || "",
+            author: currentUser.name || "সদস্য",
+            authorUid: currentUser.uid || "",
+            role: currentUser.role || "student",
+            blocked: false,
+            createdAtMs: Date.now()
+          });
+          showToast("সংগঠনে পোস্টটি প্রকাশিত হয়েছে!");
+        }
+        document.getElementById("orgPostModal").classList.add("hidden");
+      } catch (err) {
+        console.error("Save orgPost error:", err);
+        showToast("পোস্ট করা যায়নি—Firestore Rules চেক করুন।", "err");
+      }
+    });
+
+    function subscribeOrganizations() {
+      if (!firebaseReady || !db) return;
+      if (unsubOrgs) unsubOrgs();
+      unsubOrgs = db.collection("organizations").onSnapshot(
+        (snap) => {
+          const overrides = new Map();
+          const custom = [];
+          snap.docs.forEach(doc => {
+            const d = { id: doc.id, ...doc.data() };
+            if (doc.id.startsWith("org_")) {
+              overrides.set(doc.id, d);
+            } else if (!d.deleted) {
+              custom.push(d);
+            }
+          });
+          const mergedDefaults = DEFAULT_ORGANIZATIONS
+            .filter(o => !(overrides.has(o.id) && overrides.get(o.id).deleted === true))
+            .map(o => overrides.has(o.id) ? { ...o, ...overrides.get(o.id) } : o);
+          custom.sort((a, b) => (a.createdAtMs || 0) - (b.createdAtMs || 0));
+          organizationsList = [...mergedDefaults, ...custom];
+          renderOrganizations();
+        },
+        (err) => console.error("Organizations listener:", err)
+      );
+    }
+
+    function subscribeOrgPosts() {
+      if (!firebaseReady || !db) return;
+      if (unsubOrgPosts) unsubOrgPosts();
+      unsubOrgPosts = db.collection("orgPosts").onSnapshot(
+        (snap) => {
+          orgPostsList = snap.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+          renderOrganizations();
+        },
+        (err) => console.error("OrgPosts listener:", err)
+      );
+    }
+
     // ---------- Initial Render & Live Sync ----------
     renderNotices();
     renderTeachers();
@@ -3763,6 +4279,9 @@
     subscribeGallery();
     subscribeNotices();
     subscribeReactions();
+    renderOrganizations();
+    subscribeOrganizations();
+    subscribeOrgPosts();
     listenAuth();
 
     // ---------- Theme Toggle (Default: Satisfying Charcoal-Slate Dark) ----------
