@@ -1028,25 +1028,72 @@
       return String(email || "").trim().toLowerCase() === ADMIN_EMAIL.toLowerCase();
     }
 
-    // ---------- Navigation ----------
-    function switchView(view) {
-      if (view === "admin" && currentUser?.role !== "admin") {
-        showToast("শুধুমাত্র অ্যাডমিন এই প্যানেলে প্রবেশ করতে পারবেন।", "err");
-        return;
+    // ---------- Navigation & Clean URL Routing ----------
+    const ROUTE_ALIASES = {
+      "": "home",
+      "/": "home",
+      "/home": "home",
+      "/index.html": "home",
+      "/achievements": "achievements",
+      "/achievement": "achievements",
+      "/teachers": "teachers",
+      "/teacher": "teachers",
+      "/students": "students",
+      "/student": "students",
+      "/contact": "contact",
+      "/admin": "admin"
+    };
+
+    function getViewFromPath(pathname) {
+      const clean = String(pathname || "/").trim().toLowerCase().replace(/\/+$/, "") || "/";
+      return ROUTE_ALIASES[clean] || "home";
+    }
+
+    function syncUrlForView(view, { replace = false } = {}) {
+      if (window.location.protocol === "file:") return;
+      const targetPath = `/${view}`;
+      if (window.location.pathname === targetPath) return;
+      const nextUrl = targetPath + (window.location.search || "") + (window.location.hash || "");
+      try {
+        if (replace) {
+          window.history.replaceState({ view }, "", nextUrl);
+        } else {
+          window.history.pushState({ view }, "", nextUrl);
+        }
+      } catch (_) {}
+    }
+
+    function switchView(view, options = {}) {
+      const { replace = false, fromPopState = false, skipScroll = false } = options;
+      const validView = document.getElementById(`view-${view}`) ? view : "home";
+      if (validView === "admin" && currentUser?.role !== "admin") {
+        if (!options.silent) {
+          showToast("শুধুমাত্র অ্যাডমিন এই প্যানেলে প্রবেশ করতে পারবেন।", "err");
+        }
+        return switchView("home", { replace: true, fromPopState, skipScroll });
       }
-      activeView = view;
+      activeView = validView;
       document.querySelectorAll(".view-section").forEach(sec => sec.classList.add("hidden"));
-      const target = document.getElementById(`view-${view}`);
+      const target = document.getElementById(`view-${validView}`);
       if (target) target.classList.remove("hidden");
 
       document.querySelectorAll(".desk-nav-item").forEach(btn => {
-        btn.classList.toggle("nav-active", btn.dataset.nav === view);
+        btn.classList.toggle("nav-active", btn.dataset.nav === validView);
       });
       document.getElementById("mobileLogoMenu").classList.add("hidden");
-      window.scrollTo({ top: 0, behavior: "smooth" });
-      if (view === "achievements" && typeof renderAchievements === "function") renderAchievements();
-      if (view === "students" && typeof renderCreative === "function") renderCreative();
+      if (!fromPopState) {
+        syncUrlForView(validView, { replace });
+      }
+      if (!skipScroll) {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+      if (validView === "achievements" && typeof renderAchievements === "function") renderAchievements();
+      if (validView === "students" && typeof renderCreative === "function") renderCreative();
     }
+
+    window.addEventListener("popstate", () => {
+      switchView(getViewFromPath(window.location.pathname), { fromPopState: true, silent: true });
+    });
 
     document.getElementById("logoMenuBtn").addEventListener("click", (e) => {
       e.stopPropagation();
@@ -3113,7 +3160,7 @@
     renderAdminUsers();
     renderAdminRequests();
     updateAuthUI();
-    switchView("home");
+    switchView(getViewFromPath(window.location.pathname), { replace: true, skipScroll: true, silent: true });
     switchFeedTab("web");
     subscribePosts();
     renderFbSection();
