@@ -372,27 +372,16 @@
 
     <!-- ==================== ACHIEVEMENTS VIEW ==================== -->
     <section id="view-achievements" class="view-section hidden view-anim space-y-6">
-      <div>
-        <h2 class="text-2xl font-bold text-slate-900">🏆 স্কুলের অর্জন ও সাফল্য</h2>
-        <p class="text-sm text-slate-600 mt-1">২০০৮ সাল থেকে সোনাতলা, বগুড়ায় শিক্ষার মান ও সহশিক্ষা কার্যক্রমে আমাদের উল্লেখযোগ্য অর্জনসমূহ।</p>
-      </div>
-      <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
-        <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm space-y-2">
-          <div class="text-3xl">🥇</div>
-          <h3 class="font-bold text-slate-900">১৮+ বছরের গৌরবময় সাফল্য</h3>
-          <p class="text-sm text-slate-600 leading-relaxed">২০০৮ সালে প্রতিষ্ঠার পর থেকে প্লে থেকে দশম শ্রেণি পর্যন্ত নিয়মিত ও মানসম্মত পাঠদান পরিচালনা করে আসছে।</p>
-        </div>
-        <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm space-y-2">
-          <div class="text-3xl">🔬</div>
-          <h3 class="font-bold text-slate-900">বিজ্ঞান মেলা ও সৃজনশীল উৎসব</h3>
-          <p class="text-sm text-slate-600 leading-relaxed">শিক্ষার্থীদের স্মার্ট সোলার সেচ ব্যবস্থার মতো বাস্তবধর্মী বিজ্ঞান প্রজেক্ট, চিত্রাঙ্কন ও দেয়ালিকা প্রদর্শনী।</p>
-        </div>
-        <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm space-y-2">
-          <div class="text-3xl">💻</div>
-          <h3 class="font-bold text-slate-900">ডিজিটাল ক্যাম্পাস উদ্যোগ</h3>
-          <p class="text-sm text-slate-600 leading-relaxed">অনলাইন ভর্তি, ডিজিটাল স্টুডেন্ট আইডি কার্ড যাচাই এবং টিএম এআই অ্যাসিস্ট্যান্টের মাধ্যমে আধুনিক সেবা।</p>
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <div class="flex items-center gap-2.5">
+            <h2 class="text-2xl font-bold text-slate-900">🏆 স্কুলের অর্জন ও সাফল্য</h2>
+            <button id="addAchievementBtn" type="button" title="নতুন অর্জন যোগ করুন" aria-label="নতুন অর্জন যোগ করুন" class="hidden w-9 h-9 rounded-full bg-red-600 hover:bg-red-700 text-white font-bold text-xl flex items-center justify-center shadow-sm transition shrink-0">＋</button>
+          </div>
+          <p class="text-sm text-slate-600 mt-1">২০০৮ সাল থেকে সোনাতলা, বগুড়ায় শিক্ষার মান ও সহশিক্ষা কার্যক্রমে আমাদের উল্লেখযোগ্য অর্জনসমূহ।</p>
         </div>
       </div>
+      <div id="achievementsGrid" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
       <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm">
         <h3 class="font-bold text-slate-900 text-base mb-3">বার্ষিক পুরস্কার ও সহশিক্ষা কার্যক্রম</h3>
         <div class="grid sm:grid-cols-2 gap-3 text-sm text-slate-700">
@@ -408,13 +397,13 @@
     <section id="view-teachers" class="view-section hidden view-anim space-y-6">
       <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
         <div>
-          <h2 class="text-2xl font-bold text-slate-900">👨‍🏫 অভিজ্ঞ শিক্ষকমণ্ডলী</h2>
+          <div class="flex items-center gap-2.5">
+            <h2 class="text-2xl font-bold text-slate-900">👨‍🏫 অভিজ্ঞ শিক্ষকমণ্ডলী</h2>
+            <button id="addTeacherBtn" type="button" title="নতুন শিক্ষক যোগ করুন" aria-label="নতুন শিক্ষক যোগ করুন" class="hidden w-9 h-9 rounded-full bg-red-600 hover:bg-red-700 text-white font-bold text-xl flex items-center justify-center shadow-sm transition shrink-0">＋</button>
+          </div>
           <p id="teachersCountLabel" class="text-sm text-slate-600 mt-1">আমাদের অভিজ্ঞ শিক্ষকমণ্ডলীর তথ্য।</p>
         </div>
         <div class="flex flex-wrap items-center gap-2">
-          <button id="addTeacherBtn" type="button" class="hidden inline-flex items-center gap-1.5 bg-red-600 hover:bg-red-700 text-white text-sm font-bold px-4 py-2 rounded-xl shadow-sm transition">
-            <span>＋</span><span>নতুন শিক্ষক যোগ করুন</span>
-          </button>
           <select id="teacherSubjectFilter" class="bg-white border border-slate-200 rounded-xl px-3.5 py-2 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-red-600">
           <option value="all">সকল বিষয়</option>
           <option value="বাংলা">বাংলা</option>
@@ -434,7 +423,10 @@
     <section id="view-students" class="view-section hidden view-anim space-y-6">
       <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
         <div>
-          <h2 class="text-2xl font-bold text-slate-900">🎓 শিক্ষার্থী ও সৃজনশীল কর্নার</h2>
+          <div class="flex items-center gap-2.5">
+            <h2 class="text-2xl font-bold text-slate-900">🎓 শিক্ষার্থী ও সৃজনশীল কর্নার</h2>
+            <button id="addCreativeBtn" type="button" title="নতুন শিক্ষার্থীর কাজ যোগ করুন" aria-label="নতুন শিক্ষার্থীর কাজ যোগ করুন" class="hidden w-9 h-9 rounded-full bg-red-600 hover:bg-red-700 text-white font-bold text-xl flex items-center justify-center shadow-sm transition shrink-0">＋</button>
+          </div>
           <p class="text-sm text-slate-600 mt-1">৫০০+ শিক্ষার্থীর মধ্য থেকে নির্বাচিত সৃজনশীল কাজ, কবিতা ও বিজ্ঞান প্রজেক্ট।</p>
         </div>
         <div class="flex flex-wrap gap-2">
@@ -597,7 +589,86 @@
           <label for="teacherLinkInput" class="block text-xs font-bold text-slate-700 mb-1">প্রোফাইলের লিংক অ্যাড করুন (অপশনাল)</label>
           <input id="teacherLinkInput" type="url" placeholder="https://facebook.com/... (না দিলেও চলবে)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-red-600" />
         </div>
-        <button id="saveTeacherBtn" type="submit" class="w-full bg-red-600 hover:bg-red-700 text-white font-bold text-sm py-2.5 rounded-xl transition">সেভ করুন</button>
+        <div class="flex items-center gap-2 pt-1">
+          <button id="saveTeacherBtn" type="submit" class="flex-1 bg-red-600 hover:bg-red-700 text-white font-bold text-sm py-2.5 rounded-xl transition">সেভ করুন</button>
+          <button id="deleteTeacherInModalBtn" type="button" class="hidden bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold text-sm px-4 py-2.5 rounded-xl transition">মুছুন</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+    <!-- Add / Edit Achievement Modal (Admin Only) -->
+  <div id="achievementModal" class="hidden fixed inset-0 z-[85] bg-black/55 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-200 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 id="achievementModalTitle" class="text-lg font-bold text-slate-900">নতুন অর্জন যোগ করুন</h3>
+        <button id="closeAchievementModal" type="button" class="w-8 h-8 rounded-full hover:bg-slate-100 flex items-center justify-center text-slate-500">✕</button>
+      </div>
+      <form id="achievementForm" class="space-y-3">
+        <input type="hidden" id="achievementEditId" value="" />
+        <div class="grid grid-cols-4 gap-3">
+          <div>
+            <label for="achIconInput" class="block text-xs font-bold text-slate-700 mb-1">আইকন</label>
+            <input id="achIconInput" type="text" value="🏆" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-center text-lg focus:outline-none focus:ring-2 focus:ring-red-600" />
+          </div>
+          <div class="col-span-3">
+            <label for="achTitleInput" class="block text-xs font-bold text-slate-700 mb-1">শিরোনাম *</label>
+            <input id="achTitleInput" type="text" required placeholder="যেমন: জেলা পর্যায়ে প্রথম স্থান" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-red-600" />
+          </div>
+        </div>
+        <div>
+          <label for="achDescInput" class="block text-xs font-bold text-slate-700 mb-1">বিস্তারিত বিবরণ *</label>
+          <textarea id="achDescInput" rows="3" required placeholder="সাফল্য বা অর্জনের বিবরণ লিখুন..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-red-600 resize-none"></textarea>
+        </div>
+        <div class="flex flex-wrap items-center gap-2 pt-1">
+          <button id="saveAchievementBtn" type="submit" class="flex-1 bg-red-600 hover:bg-red-700 text-white font-bold text-sm py-2.5 rounded-xl transition">সেভ করুন</button>
+          <button id="blockAchievementBtn" type="button" class="hidden bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 font-bold text-sm px-3.5 py-2.5 rounded-xl transition">ব্লক</button>
+          <button id="deleteAchievementBtn" type="button" class="hidden bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold text-sm px-3.5 py-2.5 rounded-xl transition">মুছুন</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Add / Edit Student Creative Work Modal (Admin Only) -->
+  <div id="creativeModal" class="hidden fixed inset-0 z-[85] bg-black/55 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-200 space-y-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <h3 id="creativeModalTitle" class="text-lg font-bold text-slate-900">নতুন শিক্ষার্থীর কাজ যোগ করুন</h3>
+        <button id="closeCreativeModal" type="button" class="w-8 h-8 rounded-full hover:bg-slate-100 flex items-center justify-center text-slate-500">✕</button>
+      </div>
+      <form id="creativeForm" class="space-y-3">
+        <input type="hidden" id="creativeEditId" value="" />
+        <div>
+          <label for="crTitleInput" class="block text-xs font-bold text-slate-700 mb-1">শিরোনাম *</label>
+          <input id="crTitleInput" type="text" required placeholder="যেমন: স্বপ্নের বাংলাদেশ" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-red-600" />
+        </div>
+        <div>
+          <label for="crCatInput" class="block text-xs font-bold text-slate-700 mb-1">ক্যাটাগরি</label>
+          <select id="crCatInput" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-red-600">
+            <option value="কবিতা ও গল্প">কবিতা ও গল্প</option>
+            <option value="বিজ্ঞান প্রজেক্ট">বিজ্ঞান প্রজেক্ট</option>
+            <option value="চিত্রাঙ্কন">চিত্রাঙ্কন</option>
+          </select>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="crStudentInput" class="block text-xs font-bold text-slate-700 mb-1">শিক্ষার্থীর নাম *</label>
+            <input id="crStudentInput" type="text" required placeholder="যেমন: রাফি হাসান" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-red-600" />
+          </div>
+          <div>
+            <label for="crClassInput" class="block text-xs font-bold text-slate-700 mb-1">শ্রেণি *</label>
+            <input id="crClassInput" type="text" required placeholder="যেমন: অষ্টম শ্রেণি" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-red-600" />
+          </div>
+        </div>
+        <div>
+          <label for="crDescInput" class="block text-xs font-bold text-slate-700 mb-1">বিস্তারিত *</label>
+          <textarea id="crDescInput" rows="3" required placeholder="কবিতা, গল্প বা প্রজেক্টের বিবরণ..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-red-600 resize-none"></textarea>
+        </div>
+        <div class="flex flex-wrap items-center gap-2 pt-1">
+          <button id="saveCreativeBtn" type="submit" class="flex-1 bg-red-600 hover:bg-red-700 text-white font-bold text-sm py-2.5 rounded-xl transition">সেভ করুন</button>
+          <button id="blockCreativeBtn" type="button" class="hidden bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 font-bold text-sm px-3.5 py-2.5 rounded-xl transition">ব্লক</button>
+          <button id="deleteCreativeBtn" type="button" class="hidden bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold text-sm px-3.5 py-2.5 rounded-xl transition">মুছুন</button>
+        </div>
       </form>
     </div>
   </div>
@@ -915,6 +986,8 @@
       renderWebPosts();
       if (typeof renderFbSection === 'function') renderFbSection();
       if (typeof renderTeachers === 'function') renderTeachers();
+      if (typeof renderAchievements === 'function') renderAchievements();
+      if (typeof renderCreative === 'function') renderCreative();
     }
 
     document.getElementById("authHeaderBtn").addEventListener("click", (e) => {
@@ -1189,7 +1262,7 @@
               </div>
               <div class="flex flex-wrap items-center gap-1.5">
                 <span class="text-[11px] font-semibold bg-slate-100 text-slate-700 px-2.5 py-0.5 rounded-full">${escapeHtml(p.category)}</span>
-                ${canEdit ? `<button type="button" data-edit-post="${escapeHtml(p.id)}" class="edit-post-btn text-xs text-slate-700 hover:bg-slate-100 border border-slate-200 px-2 py-1 rounded-lg font-semibold">এডিট</button>` : ""}
+                ${canEdit ? `<button type="button" data-edit-post="${escapeHtml(p.id)}" title="পোস্ট এডিট করুন" class="edit-post-btn w-7 h-7 rounded-full bg-white hover:bg-red-50 text-slate-700 hover:text-red-600 border border-slate-200 flex items-center justify-center text-xs transition">✏️</button>` : ""}
                 ${canBlock ? `<button type="button" data-block-post="${escapeHtml(p.id)}" data-is-blocked="${p.blocked ? "1" : "0"}" class="block-post-btn text-xs ${p.blocked ? "text-emerald-700 hover:bg-emerald-50 border border-emerald-200" : "text-amber-700 hover:bg-amber-50 border border-amber-200"} px-2 py-1 rounded-lg font-semibold">${p.blocked ? "আনব্লক" : "ব্লক"}</button>` : ""}
                 ${canDel ? `<button type="button" data-del-post="${escapeHtml(p.id)}" class="del-post-btn text-xs text-rose-600 hover:bg-rose-50 px-2 py-1 rounded-lg font-semibold">মুছুন</button>` : ""}
               </div>
@@ -1347,14 +1420,12 @@
         const profileLinkHtml = t.profileUrl
           ? `<a href="${escapeHtml(t.profileUrl)}" target="_blank" rel="noopener" class="inline-flex items-center gap-1 text-[11px] font-semibold text-blue-600 hover:underline mt-1">প্রোফাইল দেখুন ↗</a>`
           : "";
-        const adminBtns = isAdmin
-          ? `<div class="pt-2 border-t border-slate-100 flex items-center justify-center gap-2">
-              <button type="button" data-edit-teacher="${escapeHtml(t.id)}" class="edit-teacher-btn text-[11px] font-semibold bg-slate-100 hover:bg-slate-200 text-slate-800 px-3 py-1 rounded-lg transition">এডিট</button>
-              <button type="button" data-del-teacher="${escapeHtml(t.id)}" class="del-teacher-btn text-[11px] font-semibold bg-rose-50 hover:bg-rose-100 text-rose-700 px-3 py-1 rounded-lg transition">মুছুন</button>
-            </div>`
+        const pencilBtn = isAdmin
+          ? `<button type="button" data-edit-teacher="${escapeHtml(t.id)}" title="এডিট করুন" aria-label="শিক্ষক এডিট করুন" class="edit-teacher-btn absolute top-3 right-3 w-8 h-8 rounded-full bg-white/95 hover:bg-red-50 text-slate-700 hover:text-red-600 border border-slate-200 shadow-sm flex items-center justify-center text-sm opacity-90 sm:opacity-60 sm:group-hover:opacity-100 transition z-10">✏️</button>`
           : "";
         return `
-          <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm text-center space-y-2 hover:border-red-300 transition flex flex-col justify-between">
+          <div class="group relative bg-white rounded-2xl p-5 border border-slate-200 shadow-sm text-center space-y-2 hover:border-red-300 transition">
+            ${pencilBtn}
             <div class="space-y-2">
               ${avatar}
               <div class="font-bold text-slate-900 text-base">${escapeHtml(t.name)}</div>
@@ -1362,7 +1433,6 @@
               <div class="inline-block text-[11px] font-semibold bg-red-50 text-red-700 border border-red-200 px-3 py-1 rounded-full">${escapeHtml(t.subject)}</div>
               <div>${profileLinkHtml}</div>
             </div>
-            ${adminBtns}
           </div>
         `;
       }).join("");
@@ -1453,8 +1523,28 @@
         prev.classList.add("hidden");
         ph.classList.remove("hidden");
       }
+      const delBtn = document.getElementById("deleteTeacherInModalBtn");
+      if (delBtn) delBtn.classList.toggle("hidden", !teacher);
       modal.classList.remove("hidden");
     }
+
+    document.getElementById("deleteTeacherInModalBtn")?.addEventListener("click", async () => {
+      if (!db || currentUser?.role !== "admin") return;
+      const tid = document.getElementById("teacherEditId").value.trim();
+      if (!tid) return;
+      try {
+        if (tid.startsWith("default_")) {
+          await db.collection("teachers").doc(tid).set({ deleted: true, updatedAtMs: Date.now() }, { merge: true });
+        } else {
+          await db.collection("teachers").doc(tid).delete();
+        }
+        document.getElementById("teacherModal").classList.add("hidden");
+        showToast("শিক্ষকের তথ্য মুছে ফেলা হয়েছে।");
+      } catch (err) {
+        console.error("Delete teacher error:", err);
+        showToast("মুছে ফেলা যায়নি—Firestore Rules চেক করুন।", "err");
+      }
+    });
 
     document.getElementById("addTeacherBtn").addEventListener("click", () => openTeacherModal(null));
     document.getElementById("closeTeacherModal").addEventListener("click", () => {
@@ -1541,33 +1631,59 @@
 
     // ---------- Render Students / Creative Corner ----------
     function renderCreative() {
-      const items = activeCreativeFilter === "all" ? creativeWorks : creativeWorks.filter(c => c.category === activeCreativeFilter);
+      const isAdmin = currentUser?.role === "admin";
+      document.getElementById("addCreativeBtn")?.classList.toggle("hidden", !isAdmin);
+      const baseItems = creativeWorks.filter(c => isAdmin || !c.blocked);
+      const items = activeCreativeFilter === "all" ? baseItems : baseItems.filter(c => c.category === activeCreativeFilter);
       const grid = document.getElementById("creativeGrid");
-      grid.innerHTML = items.map(c => `
-        <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm flex flex-col justify-between gap-3">
-          <div class="space-y-2">
-            <span class="text-[11px] font-semibold bg-red-50 text-red-800 border border-red-200 px-2.5 py-0.5 rounded-full">${escapeHtml(c.category)}</span>
-            <h3 class="font-bold text-base text-slate-900">${escapeHtml(c.title)}</h3>
-            <p class="text-sm text-slate-600 leading-relaxed">${escapeHtml(c.desc)}</p>
-          </div>
-          <div class="pt-3 border-t border-slate-100 flex items-center justify-between text-xs">
-            <div>
-              <span class="font-bold text-slate-900">${escapeHtml(c.student)}</span>
-              <span class="text-slate-500"> • ${escapeHtml(c.cls)}</span>
+      if (items.length === 0) {
+        grid.innerHTML = `<div class="col-span-full bg-white rounded-2xl p-6 border border-slate-200 text-center text-sm text-slate-500">এখনো কোনো শিক্ষার্থীর কাজ নেই।</div>`;
+        return;
+      }
+      grid.innerHTML = items.map(c => {
+        const pencilBtn = isAdmin
+          ? `<button type="button" data-edit-cr="${escapeHtml(c.id)}" title="এডিট / ব্লক / মুছুন" class="edit-cr-btn absolute top-3 right-3 w-8 h-8 rounded-full bg-white/95 hover:bg-red-50 text-slate-700 hover:text-red-600 border border-slate-200 shadow-sm flex items-center justify-center text-sm opacity-90 sm:opacity-60 sm:group-hover:opacity-100 transition z-10">✏️</button>`
+          : "";
+        const blockedTag = c.blocked
+          ? `<span class="text-[10px] font-bold text-rose-700 bg-rose-50 border border-rose-200 px-2 py-0.5 rounded-full">🚫 ব্লকড</span>`
+          : "";
+        return `
+          <div class="group relative bg-white rounded-2xl p-5 border ${c.blocked ? "border-rose-300 opacity-80" : "border-slate-200"} shadow-sm flex flex-col justify-between gap-3 hover:border-red-300 transition">
+            ${pencilBtn}
+            <div class="space-y-2">
+              <div class="flex flex-wrap items-center gap-1.5 pr-8">
+                <span class="text-[11px] font-semibold bg-red-50 text-red-700 border border-red-200 px-2.5 py-0.5 rounded-full">${escapeHtml(c.category)}</span>
+                ${blockedTag}
+              </div>
+              <h3 class="font-bold text-base text-slate-900">${escapeHtml(c.title)}</h3>
+              <p class="text-sm text-slate-600 leading-relaxed">${escapeHtml(c.desc)}</p>
             </div>
-            <button type="button" data-like="${c.id}" class="like-btn px-2.5 py-1 rounded-full font-bold transition ${c.liked ? "bg-rose-100 text-rose-700" : "bg-slate-100 text-slate-700 hover:bg-rose-50"}">
-              ❤️ ${c.likes}
-            </button>
+            <div class="pt-3 border-t border-slate-100 flex items-center justify-between text-xs">
+              <div>
+                <span class="font-bold text-slate-900">${escapeHtml(c.student)}</span>
+                <span class="text-slate-500"> • ${escapeHtml(c.cls)}</span>
+              </div>
+              <button type="button" data-like="${escapeHtml(c.id)}" class="like-btn px-2.5 py-1 rounded-full font-bold transition ${c.liked ? "bg-rose-100 text-rose-700" : "bg-slate-100 text-slate-700 hover:bg-rose-50"}">
+                ❤️ ${c.likes || 0}
+              </button>
+            </div>
           </div>
-        </div>
-      `).join("");
+        `;
+      }).join("");
+
+      grid.querySelectorAll(".edit-cr-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const item = creativeWorks.find(x => x.id === btn.dataset.editCr);
+          if (item) openCreativeModal(item);
+        });
+      });
 
       grid.querySelectorAll(".like-btn").forEach(btn => {
         btn.addEventListener("click", () => {
           const item = creativeWorks.find(x => x.id === btn.dataset.like);
           if (!item) return;
           item.liked = !item.liked;
-          item.likes += item.liked ? 1 : -1;
+          item.likes = (item.likes || 0) + (item.liked ? 1 : -1);
           renderCreative();
         });
       });
@@ -1891,6 +2007,280 @@
       }
     });
 
+    
+    // ---------- Achievements (Firestore Live Sync + Admin Edit/Block/Delete) ----------
+    const DEFAULT_ACHIEVEMENTS = [
+      { id: "default_a1", icon: "🥇", title: "১৮+ বছরের গৌরবময় সাফল্য", desc: "২০০৮ সালে প্রতিষ্ঠার পর থেকে প্লে থেকে দশম শ্রেণি পর্যন্ত নিয়মিত ও মানসম্মত পাঠদান পরিচালনা করে আসছে।", blocked: false },
+      { id: "default_a2", icon: "🔬", title: "বিজ্ঞান মেলা ও সৃজনশীল উৎসব", desc: "শিক্ষার্থীদের স্মার্ট সোলার সেচ ব্যবস্থার মতো বাস্তবধর্মী বিজ্ঞান প্রজেক্ট, চিত্রাঙ্কন ও দেয়ালিকা প্রদর্শনী।", blocked: false },
+      { id: "default_a3", icon: "💻", title: "ডিজিটাল ক্যাম্পাস উদ্যোগ", desc: "অনলাইন ভর্তি, ডিজিটাল স্টুডেন্ট আইডি কার্ড যাচাই এবং টিএম এআই অ্যাসিস্ট্যান্টের মাধ্যমে আধুনিক সেবা।", blocked: false }
+    ];
+    let achievementsList = [...DEFAULT_ACHIEVEMENTS];
+    let unsubAchievements = null;
+
+    function renderAchievements() {
+      const isAdmin = currentUser?.role === "admin";
+      document.getElementById("addAchievementBtn")?.classList.toggle("hidden", !isAdmin);
+      const grid = document.getElementById("achievementsGrid");
+      if (!grid) return;
+      const visible = achievementsList.filter(a => isAdmin || !a.blocked);
+      if (visible.length === 0) {
+        grid.innerHTML = `<div class="col-span-full bg-white rounded-2xl p-6 border border-slate-200 text-center text-sm text-slate-500">এখনো কোনো অর্জন যুক্ত নেই।</div>`;
+        return;
+      }
+      grid.innerHTML = visible.map(a => {
+        const pencilBtn = isAdmin
+          ? `<button type="button" data-edit-ach="${escapeHtml(a.id)}" title="এডিট / ব্লক / মুছুন" class="edit-ach-btn absolute top-3 right-3 w-8 h-8 rounded-full bg-white/95 hover:bg-red-50 text-slate-700 hover:text-red-600 border border-slate-200 shadow-sm flex items-center justify-center text-sm opacity-90 sm:opacity-60 sm:group-hover:opacity-100 transition z-10">✏️</button>`
+          : "";
+        const blockedTag = a.blocked
+          ? `<span class="inline-block text-[10px] font-bold text-rose-700 bg-rose-50 border border-rose-200 px-2 py-0.5 rounded-full">🚫 ব্লকড</span>`
+          : "";
+        return `
+          <div class="group relative bg-white rounded-2xl p-5 border ${a.blocked ? "border-rose-300 opacity-80" : "border-slate-200"} shadow-sm space-y-2 hover:border-red-300 transition">
+            ${pencilBtn}
+            <div class="flex items-center gap-2">
+              <div class="text-3xl">${escapeHtml(a.icon || "🏆")}</div>
+              ${blockedTag}
+            </div>
+            <h3 class="font-bold text-slate-900 pr-6">${escapeHtml(a.title)}</h3>
+            <p class="text-sm text-slate-600 leading-relaxed">${escapeHtml(a.desc)}</p>
+          </div>
+        `;
+      }).join("");
+
+      grid.querySelectorAll(".edit-ach-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const item = achievementsList.find(x => x.id === btn.dataset.editAch);
+          if (item) openAchievementModal(item);
+        });
+      });
+    }
+
+    function openAchievementModal(item = null) {
+      document.getElementById("achievementModalTitle").textContent = item ? "অর্জন এডিট করুন" : "নতুন অর্জন যোগ করুন";
+      document.getElementById("achievementEditId").value = item ? item.id : "";
+      document.getElementById("achIconInput").value = item ? (item.icon || "🏆") : "🏆";
+      document.getElementById("achTitleInput").value = item ? (item.title || "") : "";
+      document.getElementById("achDescInput").value = item ? (item.desc || "") : "";
+      const bBtn = document.getElementById("blockAchievementBtn");
+      const dBtn = document.getElementById("deleteAchievementBtn");
+      if (item) {
+        bBtn.classList.remove("hidden");
+        bBtn.textContent = item.blocked ? "আনব্লক" : "ব্লক";
+        dBtn.classList.remove("hidden");
+      } else {
+        bBtn.classList.add("hidden");
+        dBtn.classList.add("hidden");
+      }
+      document.getElementById("achievementModal").classList.remove("hidden");
+    }
+
+    document.getElementById("addAchievementBtn")?.addEventListener("click", () => openAchievementModal(null));
+    document.getElementById("closeAchievementModal")?.addEventListener("click", () => {
+      document.getElementById("achievementModal").classList.add("hidden");
+    });
+
+    document.getElementById("achievementForm")?.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!db || currentUser?.role !== "admin") return;
+      const eid = document.getElementById("achievementEditId").value.trim();
+      const icon = document.getElementById("achIconInput").value.trim() || "🏆";
+      const title = document.getElementById("achTitleInput").value.trim();
+      const desc = document.getElementById("achDescInput").value.trim();
+      if (!title || !desc) return;
+      try {
+        if (eid) {
+          await db.collection("achievements").doc(eid).set({ icon, title, desc, deleted: false, updatedAtMs: Date.now() }, { merge: true });
+          showToast("অর্জন আপডেট করা হয়েছে!");
+        } else {
+          await db.collection("achievements").add({ icon, title, desc, blocked: false, deleted: false, createdAtMs: Date.now() });
+          showToast("নতুন অর্জন যুক্ত হয়েছে!");
+        }
+        document.getElementById("achievementModal").classList.add("hidden");
+      } catch (err) {
+        console.error("Save achievement error:", err);
+        showToast("সেভ করা যায়নি—Firestore Rules চেক করুন।", "err");
+      }
+    });
+
+    document.getElementById("blockAchievementBtn")?.addEventListener("click", async () => {
+      if (!db || currentUser?.role !== "admin") return;
+      const eid = document.getElementById("achievementEditId").value.trim();
+      const item = achievementsList.find(x => x.id === eid);
+      if (!eid || !item) return;
+      const nextBlocked = !item.blocked;
+      try {
+        await db.collection("achievements").doc(eid).set({ icon: item.icon, title: item.title, desc: item.desc, blocked: nextBlocked, deleted: false, updatedAtMs: Date.now() }, { merge: true });
+        document.getElementById("achievementModal").classList.add("hidden");
+        showToast(nextBlocked ? "ব্লক করা হয়েছে।" : "আনব্লক করা হয়েছে।");
+      } catch (err) {
+        console.error("Block achievement error:", err);
+        showToast("আপডেট করা যায়নি—Firestore Rules চেক করুন।", "err");
+      }
+    });
+
+    document.getElementById("deleteAchievementBtn")?.addEventListener("click", async () => {
+      if (!db || currentUser?.role !== "admin") return;
+      const eid = document.getElementById("achievementEditId").value.trim();
+      if (!eid) return;
+      try {
+        if (eid.startsWith("default_")) {
+          await db.collection("achievements").doc(eid).set({ deleted: true, updatedAtMs: Date.now() }, { merge: true });
+        } else {
+          await db.collection("achievements").doc(eid).delete();
+        }
+        document.getElementById("achievementModal").classList.add("hidden");
+        showToast("মুছে ফেলা হয়েছে।");
+      } catch (err) {
+        console.error("Delete achievement error:", err);
+        showToast("মুছে ফেলা যায়নি।", "err");
+      }
+    });
+
+    function subscribeAchievements() {
+      if (!firebaseReady || !db) return;
+      if (unsubAchievements) unsubAchievements();
+      unsubAchievements = db.collection("achievements").onSnapshot(
+        (snap) => {
+          const overrides = new Map();
+          const custom = [];
+          snap.docs.forEach(doc => {
+            const d = { id: doc.id, ...doc.data() };
+            if (doc.id.startsWith("default_")) overrides.set(doc.id, d);
+            else if (!d.deleted) custom.push(d);
+          });
+          const mergedDefaults = DEFAULT_ACHIEVEMENTS
+            .filter(a => !(overrides.has(a.id) && overrides.get(a.id).deleted === true))
+            .map(a => overrides.has(a.id) ? { ...a, ...overrides.get(a.id) } : a);
+          custom.sort((a, b) => (b.createdAtMs || 0) - (a.createdAtMs || 0));
+          achievementsList = [...custom, ...mergedDefaults];
+          renderAchievements();
+        },
+        (err) => { console.error("Achievements listener:", err); }
+      );
+    }
+
+    // ---------- Student Creative Works (Firestore Live Sync + Admin Edit/Block/Delete) ----------
+    const DEFAULT_CREATIVE = creativeWorks.map((c, i) => ({ ...c, id: `default_c${i + 1}`, blocked: false }));
+    let unsubCreative = null;
+
+    function openCreativeModal(item = null) {
+      document.getElementById("creativeModalTitle").textContent = item ? "শিক্ষার্থীর কাজ এডিট করুন" : "নতুন শিক্ষার্থীর কাজ যোগ করুন";
+      document.getElementById("creativeEditId").value = item ? item.id : "";
+      document.getElementById("crTitleInput").value = item ? (item.title || "") : "";
+      document.getElementById("crCatInput").value = item ? (item.category || "কবিতা ও গল্প") : "কবিতা ও গল্প";
+      document.getElementById("crStudentInput").value = item ? (item.student || "") : "";
+      document.getElementById("crClassInput").value = item ? (item.cls || "") : "";
+      document.getElementById("crDescInput").value = item ? (item.desc || "") : "";
+      const bBtn = document.getElementById("blockCreativeBtn");
+      const dBtn = document.getElementById("deleteCreativeBtn");
+      if (item) {
+        bBtn.classList.remove("hidden");
+        bBtn.textContent = item.blocked ? "আনব্লক" : "ব্লক";
+        dBtn.classList.remove("hidden");
+      } else {
+        bBtn.classList.add("hidden");
+        dBtn.classList.add("hidden");
+      }
+      document.getElementById("creativeModal").classList.remove("hidden");
+    }
+
+    document.getElementById("addCreativeBtn")?.addEventListener("click", () => openCreativeModal(null));
+    document.getElementById("closeCreativeModal")?.addEventListener("click", () => {
+      document.getElementById("creativeModal").classList.add("hidden");
+    });
+
+    document.getElementById("creativeForm")?.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!db || currentUser?.role !== "admin") return;
+      const eid = document.getElementById("creativeEditId").value.trim();
+      const payload = {
+        title: document.getElementById("crTitleInput").value.trim(),
+        category: document.getElementById("crCatInput").value,
+        student: document.getElementById("crStudentInput").value.trim(),
+        cls: document.getElementById("crClassInput").value.trim(),
+        desc: document.getElementById("crDescInput").value.trim(),
+        deleted: false,
+        updatedAtMs: Date.now()
+      };
+      if (!payload.title || !payload.student || !payload.desc) return;
+      try {
+        if (eid) {
+          await db.collection("creativeWorks").doc(eid).set(payload, { merge: true });
+          showToast("আপডেট করা হয়েছে!");
+        } else {
+          payload.likes = 0;
+          payload.blocked = false;
+          payload.createdAtMs = Date.now();
+          await db.collection("creativeWorks").add(payload);
+          showToast("নতুন কাজ যুক্ত হয়েছে!");
+        }
+        document.getElementById("creativeModal").classList.add("hidden");
+      } catch (err) {
+        console.error("Save creative error:", err);
+        showToast("সেভ করা যায়নি—Firestore Rules চেক করুন।", "err");
+      }
+    });
+
+    document.getElementById("blockCreativeBtn")?.addEventListener("click", async () => {
+      if (!db || currentUser?.role !== "admin") return;
+      const eid = document.getElementById("creativeEditId").value.trim();
+      const item = creativeWorks.find(x => x.id === eid);
+      if (!eid || !item) return;
+      const nextBlocked = !item.blocked;
+      try {
+        await db.collection("creativeWorks").doc(eid).set({
+          title: item.title, category: item.category, student: item.student, cls: item.cls, desc: item.desc,
+          likes: item.likes || 0, blocked: nextBlocked, deleted: false, updatedAtMs: Date.now()
+        }, { merge: true });
+        document.getElementById("creativeModal").classList.add("hidden");
+        showToast(nextBlocked ? "ব্লক করা হয়েছে।" : "আনব্লক করা হয়েছে।");
+      } catch (err) {
+        console.error("Block creative error:", err);
+        showToast("আপডেট করা যায়নি—Firestore Rules চেক করুন।", "err");
+      }
+    });
+
+    document.getElementById("deleteCreativeBtn")?.addEventListener("click", async () => {
+      if (!db || currentUser?.role !== "admin") return;
+      const eid = document.getElementById("creativeEditId").value.trim();
+      if (!eid) return;
+      try {
+        if (eid.startsWith("default_")) {
+          await db.collection("creativeWorks").doc(eid).set({ deleted: true, updatedAtMs: Date.now() }, { merge: true });
+        } else {
+          await db.collection("creativeWorks").doc(eid).delete();
+        }
+        document.getElementById("creativeModal").classList.add("hidden");
+        showToast("মুছে ফেলা হয়েছে।");
+      } catch (err) {
+        console.error("Delete creative error:", err);
+        showToast("মুছে ফেলা যায়নি।", "err");
+      }
+    });
+
+    function subscribeCreative() {
+      if (!firebaseReady || !db) return;
+      if (unsubCreative) unsubCreative();
+      unsubCreative = db.collection("creativeWorks").onSnapshot(
+        (snap) => {
+          const overrides = new Map();
+          const custom = [];
+          snap.docs.forEach(doc => {
+            const d = { id: doc.id, ...doc.data() };
+            if (doc.id.startsWith("default_")) overrides.set(doc.id, d);
+            else if (!d.deleted) custom.push(d);
+          });
+          const mergedDefaults = DEFAULT_CREATIVE
+            .filter(c => !(overrides.has(c.id) && overrides.get(c.id).deleted === true))
+            .map(c => overrides.has(c.id) ? { ...c, ...overrides.get(c.id) } : c);
+          custom.sort((a, b) => (b.createdAtMs || 0) - (a.createdAtMs || 0));
+          creativeWorks = [...custom, ...mergedDefaults];
+          renderCreative();
+        },
+        (err) => { console.error("Creative listener:", err); }
+      );
+    }
+
     // ---------- Initial Render & Live Sync ----------
     renderNotices();
     renderTeachers();
@@ -1903,7 +2293,10 @@
     subscribePosts();
     renderFbSection();
     subscribeFbData();
+    renderAchievements();
     subscribeTeachers();
+    subscribeAchievements();
+    subscribeCreative();
     listenAuth();
   </script>
 </body>
