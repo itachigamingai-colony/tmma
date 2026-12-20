@@ -2469,7 +2469,7 @@
 
     function getTmAiReply(q) {
       const low = String(q || "").toLowerCase();
-      if (/(আমি কে|আমার নাম|আমার পরিচয়|আমার পরিচয়|who am i|my role|আমার রোল|আমার ইমেইল|my email)/.test(low)) {
+      if (/(আমি কে|আমি ক|আমার নাম|আমার পরিচয়|আমার পরিচয়|ami\s*k+e?|k\s*ami|ke\s*ami|amar\s*naa?m|amar\s*porichoy|amar\s*role|amar\s*email|who\s*am\s*i|my\s*role|my\s*email)/.test(low)) {
         if (!currentUser) {
           return "আপনি এখন লগইন করা নেই—গেস্ট হিসেবে ওয়েবসাইটটি দেখছেন। উপরের ডান পাশের 'লগইন' বাটন দিয়ে Google অ্যাকাউন্টে লগইন করলে আপনার নাম ও পদবি আমি বলে দিতে পারব।";
         }
