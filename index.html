@@ -1251,8 +1251,8 @@
       <form id="orgForm" class="space-y-3">
         <input type="hidden" id="orgEditId" value="" />
         <div class="flex items-center gap-4">
-          <div class="w-16 h-16 rounded-2xl bg-slate-100 border border-slate-200 flex items-center justify-center overflow-hidden shrink-0">
-            <img id="orgLogoPreview" src="" alt="লোগো প্রিভিউ" class="hidden w-full h-full object-cover" />
+          <div class="w-16 h-16 rounded-full bg-white border border-slate-200 flex items-center justify-center overflow-hidden shrink-0">
+            <img id="orgLogoPreview" src="" alt="লোগো প্রিভিউ" class="hidden w-full h-full object-contain bg-white p-0.5" />
             <span id="orgLogoPlaceholder" class="text-3xl">🛡️</span>
           </div>
           <div class="space-y-1.5 flex-1">
@@ -2476,6 +2476,8 @@
           const minSide = Math.min(img.width, img.height);
           const sx = (img.width - minSide) / 2;
           const sy = (img.height - minSide) / 2;
+          ctx.fillStyle = "#ffffff";
+          ctx.fillRect(0, 0, size, size);
           ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
           selectedTeacherPhotoData = canvas.toDataURL("image/jpeg", 0.86);
           const prev = document.getElementById("teacherPhotoPreview");
@@ -3911,7 +3913,7 @@
           grid.innerHTML = organizationsList.map(o => {
             const postCount = orgPostsList.filter(p => p.orgId === o.id && (isAdmin || !p.blocked)).length;
             const logoHtml = o.logo
-              ? `<img src="${o.logo}" alt="${escapeHtml(o.name)}" class="w-16 h-16 rounded-2xl object-cover border border-slate-200 shadow-sm shrink-0" />`
+              ? `<img src="${o.logo}" alt="${escapeHtml(o.name)}" class="w-16 h-16 rounded-full object-contain bg-white p-1 border border-slate-200 shadow-sm shrink-0" />`
               : `<div class="w-16 h-16 rounded-2xl bg-red-50 border border-red-200 flex items-center justify-center text-3xl shrink-0">${escapeHtml(o.icon || "🛡️")}</div>`;
             const isSelected = activeOrgFilter === o.id;
             const editBtn = isAdmin
