@@ -50,6 +50,157 @@
     .ticker-track:hover {
       animation-play-state: paused;
     }
+
+    /* ---------- Teacher Card Auras & Gear Reorder Mode ---------- */
+    .teacher-card-wrap {
+      position: relative;
+      border-radius: 18px;
+      isolation: isolate;
+      transition: transform 0.16s ease, opacity 0.16s ease;
+    }
+    .teacher-card-wrap.is-dragging {
+      opacity: 0.45;
+      transform: scale(0.96);
+    }
+    .teacher-card-wrap.is-drop-target {
+      outline: 2px dashed #7c3aed;
+      outline-offset: 5px;
+      border-radius: 20px;
+    }
+    .teacher-card-inner {
+      position: relative;
+      z-index: 2;
+      height: 100%;
+      background: #ffffff;
+      border-radius: 16px;
+      padding: 1.25rem;
+      border: 1px solid #e2e8f0;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
+      text-align: center;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .teacher-aura-layer {
+      position: absolute;
+      inset: -5px;
+      border-radius: 21px;
+      z-index: 1;
+      pointer-events: none;
+      background-size: 300% 300%;
+      filter: blur(10px);
+      opacity: 0.72;
+      animation: tmAuraFlow 4s ease-in-out infinite, tmAuraPulse 2.4s ease-in-out infinite alternate;
+    }
+    .teacher-aura-rim {
+      position: absolute;
+      inset: -1.5px;
+      border-radius: 17.5px;
+      z-index: 1;
+      pointer-events: none;
+      background-size: 200% 200%;
+      opacity: 0.85;
+      animation: tmAuraFlow 3.2s linear infinite reverse;
+    }
+    .teacher-wisp {
+      position: absolute;
+      bottom: 8px;
+      border-radius: 999px;
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0;
+      animation: tmWispRise var(--dur, 2.8s) ease-in-out infinite var(--delay, 0s);
+    }
+    .teacher-wisp.w1 { left: 10%; width: 13px; height: 22px; --dur: 2.6s; --delay: 0s; }
+    .teacher-wisp.w2 { right: 12%; width: 15px; height: 24px; --dur: 3.1s; --delay: 0.7s; }
+    .teacher-wisp.w3 { left: 42%; width: 16px; height: 22px; --dur: 2.9s; --delay: 1.4s; }
+
+    /* Gold: প্রধান শিক্ষক */
+    .aura-gold .teacher-aura-layer {
+      background-image: linear-gradient(125deg, #b45309, #f59e0b, #fde68a, #d97706, #fbbf24, #b45309);
+    }
+    .aura-gold .teacher-aura-rim {
+      background-image: linear-gradient(180deg, rgba(254,240,138,0.92), rgba(245,158,11,0.72), rgba(180,83,9,0.9));
+    }
+    .aura-gold .teacher-wisp {
+      background: radial-gradient(circle, rgba(251,191,36,0.85) 0%, rgba(217,119,6,0) 70%);
+    }
+    .aura-gold .teacher-role-txt { color: #b45309; font-weight: 700; }
+
+    /* Purple: Pro */
+    .aura-purple .teacher-aura-layer {
+      background-image: linear-gradient(125deg, #7e22ce, #a855f7, #d8b4fe, #6d28d9, #c084fc, #7e22ce);
+    }
+    .aura-purple .teacher-aura-rim {
+      background-image: linear-gradient(180deg, rgba(216,180,254,0.9), rgba(168,85,247,0.72), rgba(126,34,206,0.9));
+    }
+    .aura-purple .teacher-wisp {
+      background: radial-gradient(circle, rgba(192,132,252,0.85) 0%, rgba(126,34,206,0) 70%);
+    }
+    .aura-purple .teacher-role-txt { color: #7c3aed; font-weight: 700; }
+
+    /* Blue: পরিচালক বা অন্য পদবি */
+    .aura-blue .teacher-aura-layer {
+      background-image: linear-gradient(125deg, #1d4ed8, #3b82f6, #bfdbfe, #2563eb, #60a5fa, #1d4ed8);
+    }
+    .aura-blue .teacher-aura-rim {
+      background-image: linear-gradient(180deg, rgba(191,219,254,0.92), rgba(59,130,246,0.7), rgba(29,78,216,0.88));
+    }
+    .aura-blue .teacher-wisp {
+      background: radial-gradient(circle, rgba(96,165,250,0.82) 0%, rgba(37,99,235,0) 70%);
+    }
+    .aura-blue .teacher-role-txt { color: #1d4ed8; font-weight: 700; }
+
+    /* Soft Green: সাধারণ সহকারী শিক্ষক */
+    .aura-green .teacher-aura-layer {
+      inset: -3px;
+      background-image: linear-gradient(135deg, #bbf7d0, #4ade80, #dcfce7, #22c55e);
+      filter: blur(8px);
+      opacity: 0.28;
+      animation: tmAuraPulseSoft 3.6s ease-in-out infinite alternate;
+    }
+    .aura-green .teacher-aura-rim {
+      background-image: linear-gradient(180deg, rgba(134,239,172,0.45), rgba(34,197,94,0.32));
+      opacity: 0.42;
+      animation: none;
+    }
+    .aura-green .teacher-role-txt { color: #15803d; font-weight: 600; }
+
+    @keyframes tmAuraFlow {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+    @keyframes tmAuraPulse {
+      0% { transform: scale(0.985) translateY(0px); opacity: 0.56; }
+      100% { transform: scale(1.02) translateY(-1.5px); opacity: 0.78; }
+    }
+    @keyframes tmAuraPulseSoft {
+      0% { opacity: 0.18; }
+      100% { opacity: 0.34; }
+    }
+    @keyframes tmWispRise {
+      0% { transform: translateY(0px) scale(0.8); opacity: 0; }
+      35% { opacity: 0.7; }
+      100% { transform: translateY(-42px) scale(0.35); opacity: 0; }
+    }
+
+    #teachersGrid.is-jiggle .teacher-card-wrap {
+      cursor: grab;
+      touch-action: none;
+      user-select: none;
+      animation: tmCardJiggle 0.34s ease-in-out infinite alternate;
+    }
+    #teachersGrid.is-jiggle .teacher-card-wrap:nth-child(2n) {
+      animation-delay: -0.17s;
+    }
+    #teachersGrid.is-jiggle .teacher-card-wrap:active {
+      cursor: grabbing;
+    }
+    @keyframes tmCardJiggle {
+      0% { transform: rotate(-1.1deg); }
+      100% { transform: rotate(1.1deg); }
+    }
+    .teacher-gear-btn svg { transition: transform 0.35s ease; }
+    .teacher-gear-btn.is-active svg { transform: rotate(90deg); }
   </style>
   <!-- Firebase SDK (Auth + Firestore) -->
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
@@ -385,7 +536,7 @@
     </section>
 
     <!-- ==================== TEACHERS VIEW ==================== -->
-    <section id="view-teachers" class="view-section hidden view-anim space-y-6">
+    <section id="view-teachers" class="view-section hidden view-anim relative space-y-6 pb-16">
       <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
         <div>
           <div class="flex items-center gap-2.5">
@@ -407,7 +558,14 @@
         </select>
         </div>
       </div>
-      <div id="teachersGrid" class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
+      <div id="teachersGrid" class="grid sm:grid-cols-2 lg:grid-cols-4 gap-5"></div>
+      <button id="teacherReorderGearBtn" type="button" title="শিক্ষকদের অবস্থান সাজান" aria-label="শিক্ষকদের অবস্থান সাজান" class="hidden teacher-gear-btn absolute bottom-2 left-0 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 shadow-md text-xs font-bold transition z-20">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="3"></circle>
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+        </svg>
+        <span id="teacherReorderGearLabel">সাজান</span>
+      </button>
     </section>
 
     <!-- ==================== STUDENTS VIEW ==================== -->
@@ -1619,42 +1777,125 @@
       if (currentVal === "all" || subjects.includes(currentVal)) sel.value = currentVal;
     }
 
+    let teacherReorderMode = false;
+    let draggedTeacherId = null;
+    let touchDraggedTeacherId = null;
+
+    function getCleanBengaliRole(raw) {
+      return String(raw || "").replace(/[A-Za-z]+/g, "").replace(/\s+/g, " ").trim();
+    }
+
+    function getTeacherAura(raw) {
+      const text = String(raw || "");
+      const clean = getCleanBengaliRole(text) || "সহকারী শিক্ষক";
+      if (clean.includes("প্রধান শিক্ষক")) {
+        return { cls: "aura-gold", wisps: true, displayRole: clean };
+      }
+      if (/\bpro\b/i.test(text)) {
+        return { cls: "aura-purple", wisps: true, displayRole: clean };
+      }
+      if (clean === "সহকারী শিক্ষক") {
+        return { cls: "aura-green", wisps: false, displayRole: clean };
+      }
+      return { cls: "aura-blue", wisps: true, displayRole: clean };
+    }
+
+    function reorderTeachersInMemory(fromId, toId) {
+      if (!fromId || !toId || fromId === toId) return;
+      const fromIdx = TEACHERS.findIndex(t => t.id === fromId);
+      const toIdx = TEACHERS.findIndex(t => t.id === toId);
+      if (fromIdx < 0 || toIdx < 0) return;
+      const next = [...TEACHERS];
+      const [moved] = next.splice(fromIdx, 1);
+      next.splice(toIdx, 0, moved);
+      TEACHERS = next;
+      renderTeachers();
+    }
+
+    async function saveTeacherOrderToFirestore() {
+      if (!firebaseReady || !db || currentUser?.role !== "admin") return;
+      try {
+        const batch = db.batch();
+        const now = Date.now();
+        TEACHERS.forEach((t, idx) => {
+          const ref = db.collection("teachers").doc(t.id);
+          batch.set(ref, { sortOrder: idx, updatedAtMs: now }, { merge: true });
+        });
+        await batch.commit();
+        showToast("শিক্ষকদের নতুন ক্রম সেভ হয়েছে।");
+      } catch (err) {
+        console.error("Save teacher order error:", err);
+        showToast("ক্রম সেভ করা যায়নি—Firestore Rules চেক করুন।", "err");
+      }
+    }
+
     function renderTeachers() {
       const isAdmin = currentUser?.role === "admin";
+      if (!isAdmin) teacherReorderMode = false;
+
       const addBtn = document.getElementById("addTeacherBtn");
       if (addBtn) addBtn.classList.toggle("hidden", !isAdmin);
+
+      const gearBtn = document.getElementById("teacherReorderGearBtn");
+      const gearLabel = document.getElementById("teacherReorderGearLabel");
+      if (gearBtn) {
+        gearBtn.classList.toggle("hidden", !isAdmin);
+        gearBtn.classList.toggle("is-active", teacherReorderMode);
+        gearBtn.classList.toggle("bg-red-600", teacherReorderMode);
+        gearBtn.classList.toggle("text-white", teacherReorderMode);
+        gearBtn.classList.toggle("border-red-600", teacherReorderMode);
+        gearBtn.classList.toggle("bg-white", !teacherReorderMode);
+        gearBtn.classList.toggle("text-slate-700", !teacherReorderMode);
+        gearBtn.classList.toggle("border-slate-200", !teacherReorderMode);
+      }
+      if (gearLabel) gearLabel.textContent = teacherReorderMode ? "সেভ করুন" : "সাজান";
 
       syncTeacherFilterOptions();
       const filter = document.getElementById("teacherSubjectFilter").value;
       const items = filter === "all" ? TEACHERS : TEACHERS.filter(t => t.subject === filter);
       const countLbl = document.getElementById("teachersCountLabel");
-      if (countLbl) countLbl.textContent = `মোট ${TEACHERS.length} জন শিক্ষকের তথ্য।`;
+      if (countLbl) {
+        countLbl.textContent = teacherReorderMode
+          ? "কার্ডগুলো টেনে উপরে-নিচে বা পাশে রেখে সাজান, শেষে সেভ করুন।"
+          : `মোট ${TEACHERS.length} জন শিক্ষকের তথ্য।`;
+      }
 
       const grid = document.getElementById("teachersGrid");
+      grid.classList.toggle("is-jiggle", teacherReorderMode);
+
       if (items.length === 0) {
         grid.innerHTML = `<div class="col-span-full bg-white rounded-2xl p-6 border border-slate-200 text-center text-sm text-slate-500">এই বিষয়ে কোনো শিক্ষক যুক্ত নেই।</div>`;
         return;
       }
 
       grid.innerHTML = items.map(t => {
+        const aura = getTeacherAura(t.role || "সহকারী শিক্ষক");
+        const wispHtml = aura.wisps
+          ? `<div class="teacher-wisp w1"></div><div class="teacher-wisp w2"></div><div class="teacher-wisp w3"></div>`
+          : "";
         const avatar = t.photo
-          ? `<img src="${t.photo}" alt="${escapeHtml(t.name)}" class="w-20 h-20 mx-auto rounded-full object-cover border-2 border-red-100 shadow-sm" />`
+          ? `<img src="${t.photo}" alt="${escapeHtml(t.name)}" class="w-20 h-20 mx-auto rounded-full object-cover border-2 border-white shadow-sm" />`
           : `<div class="w-20 h-20 mx-auto rounded-full bg-red-50 text-red-700 font-bold text-2xl flex items-center justify-center border-2 border-red-100">${escapeHtml((t.name || "T")[0])}</div>`;
-        const profileLinkHtml = t.profileUrl
+        const profileLinkHtml = t.profileUrl && !teacherReorderMode
           ? `<a href="${escapeHtml(t.profileUrl)}" target="_blank" rel="noopener" class="inline-flex items-center gap-1 text-[11px] font-semibold text-blue-600 hover:underline mt-1">প্রোফাইল দেখুন ↗</a>`
           : "";
-        const pencilBtn = isAdmin
+        const pencilBtn = isAdmin && !teacherReorderMode
           ? `<button type="button" data-edit-teacher="${escapeHtml(t.id)}" title="এডিট করুন" aria-label="শিক্ষক এডিট করুন" class="edit-teacher-btn absolute top-3 right-3 w-8 h-8 rounded-full bg-white/95 hover:bg-red-50 text-slate-700 hover:text-red-600 border border-slate-200 shadow-sm flex items-center justify-center text-sm opacity-90 sm:opacity-60 sm:group-hover:opacity-100 transition z-10">✏️</button>`
           : "";
         return `
-          <div class="group relative bg-white rounded-2xl p-5 border border-slate-200 shadow-sm text-center space-y-2 hover:border-red-300 transition">
-            ${pencilBtn}
-            <div class="space-y-2">
-              ${avatar}
-              <div class="font-bold text-slate-900 text-base">${escapeHtml(t.name)}</div>
-              <div class="text-xs text-slate-500">${escapeHtml(t.role || "সহকারী শিক্ষক")}</div>
-              <div class="inline-block text-[11px] font-semibold bg-red-50 text-red-700 border border-red-200 px-3 py-1 rounded-full">${escapeHtml(t.subject)}</div>
-              <div>${profileLinkHtml}</div>
+          <div class="teacher-card-wrap group ${aura.cls}" data-teacher-id="${escapeHtml(t.id)}" draggable="${teacherReorderMode ? "true" : "false"}">
+            ${wispHtml}
+            <div class="teacher-aura-layer"></div>
+            <div class="teacher-aura-rim"></div>
+            <div class="teacher-card-inner space-y-2">
+              ${pencilBtn}
+              <div class="space-y-2">
+                ${avatar}
+                <div class="font-bold text-slate-900 text-base">${escapeHtml(t.name)}</div>
+                <div class="text-xs teacher-role-txt">${escapeHtml(aura.displayRole)}</div>
+                <div class="inline-block text-[11px] font-semibold bg-red-50 text-red-700 border border-red-200 px-3 py-1 rounded-full">${escapeHtml(t.subject)}</div>
+                <div>${profileLinkHtml}</div>
+              </div>
             </div>
           </div>
         `;
@@ -1685,7 +1926,82 @@
           }
         });
       });
+
+      if (teacherReorderMode) {
+        grid.querySelectorAll(".teacher-card-wrap").forEach(card => {
+          card.addEventListener("dragstart", (e) => {
+            draggedTeacherId = card.dataset.teacherId;
+            card.classList.add("is-dragging");
+            if (e.dataTransfer) {
+              e.dataTransfer.effectAllowed = "move";
+              e.dataTransfer.setData("text/plain", draggedTeacherId);
+            }
+          });
+          card.addEventListener("dragover", (e) => {
+            if (!draggedTeacherId) return;
+            e.preventDefault();
+            if (card.dataset.teacherId !== draggedTeacherId) {
+              card.classList.add("is-drop-target");
+            }
+          });
+          card.addEventListener("dragleave", () => {
+            card.classList.remove("is-drop-target");
+          });
+          card.addEventListener("drop", (e) => {
+            e.preventDefault();
+            card.classList.remove("is-drop-target");
+            const fromId = draggedTeacherId;
+            const toId = card.dataset.teacherId;
+            draggedTeacherId = null;
+            reorderTeachersInMemory(fromId, toId);
+          });
+          card.addEventListener("dragend", () => {
+            draggedTeacherId = null;
+            grid.querySelectorAll(".teacher-card-wrap").forEach(el => {
+              el.classList.remove("is-dragging", "is-drop-target");
+            });
+          });
+          card.addEventListener("pointerdown", (e) => {
+            if (e.pointerType !== "touch") return;
+            touchDraggedTeacherId = card.dataset.teacherId;
+            card.classList.add("is-dragging");
+          });
+        });
+      }
     }
+
+    document.getElementById("teachersGrid").addEventListener("pointerup", (e) => {
+      if (!teacherReorderMode || !touchDraggedTeacherId) return;
+      const targetEl = document.elementFromPoint(e.clientX, e.clientY)?.closest(".teacher-card-wrap");
+      const toId = targetEl?.dataset.teacherId;
+      const fromId = touchDraggedTeacherId;
+      touchDraggedTeacherId = null;
+      document.querySelectorAll(".teacher-card-wrap").forEach(el => {
+        el.classList.remove("is-dragging", "is-drop-target");
+      });
+      if (toId && toId !== fromId) reorderTeachersInMemory(fromId, toId);
+    });
+
+    const teacherReorderGearBtnEl = document.getElementById("teacherReorderGearBtn");
+    if (teacherReorderGearBtnEl) {
+      teacherReorderGearBtnEl.addEventListener("click", async () => {
+        if (currentUser?.role !== "admin") return;
+        if (!teacherReorderMode) {
+          const filterEl = document.getElementById("teacherSubjectFilter");
+          if (filterEl && filterEl.value !== "all") {
+            filterEl.value = "all";
+            showToast("সব শিক্ষক দেখিয়ে সাজানোর মোড চালু হলো।");
+          }
+          teacherReorderMode = true;
+          renderTeachers();
+        } else {
+          teacherReorderMode = false;
+          renderTeachers();
+          await saveTeacherOrderToFirestore();
+        }
+      });
+    }
+
     document.getElementById("teacherSubjectFilter").addEventListener("change", renderTeachers);
 
     function subscribeTeachers() {
@@ -1693,6 +2009,7 @@
       if (unsubTeachers) unsubTeachers();
       unsubTeachers = db.collection("teachers").onSnapshot(
         (snap) => {
+          if (teacherReorderMode) return;
           const overrides = new Map();
           const custom = [];
           snap.docs.forEach(doc => {
@@ -1707,7 +2024,16 @@
             .filter(t => !(overrides.has(t.id) && overrides.get(t.id).deleted === true))
             .map(t => overrides.has(t.id) ? { ...t, ...overrides.get(t.id) } : t);
           custom.sort((a, b) => (a.createdAtMs || 0) - (b.createdAtMs || 0));
-          TEACHERS = [...mergedDefaults, ...custom];
+          const combined = [...mergedDefaults, ...custom];
+          combined.sort((a, b) => {
+            const aHas = typeof a.sortOrder === "number";
+            const bHas = typeof b.sortOrder === "number";
+            if (aHas && bHas) return a.sortOrder - b.sortOrder;
+            if (aHas) return -1;
+            if (bHas) return 1;
+            return 0;
+          });
+          TEACHERS = combined;
           renderTeachers();
         },
         (err) => { console.error("Teachers listener error:", err); }
