@@ -1420,29 +1420,52 @@
     function subscribePosts() {
       if (!firebaseReady || !db) return;
       if (unsubPosts) unsubPosts();
-      unsubPosts = db.collection("posts").orderBy("createdAtMs", "desc").onSnapshot(
+      unsubPosts = db.collection("posts").onSnapshot(
         (snap) => {
-          if (snap.empty) {
-            webPosts = [...STARTER_POSTS];
-          } else {
-            webPosts = snap.docs.map(doc => {
-              const d = doc.data();
-              return {
-                id: doc.id,
-                author: d.author || "ব্যবহারকারী",
-                authorUid: d.authorUid || "",
-                authorEmail: d.authorEmail || "",
-                role: d.role || "student",
-                category: d.category || "সাধারণ",
-                title: d.title || "",
-                body: d.body || "",
-                blocked: d.blocked === true,
-                editedAtMs: d.editedAtMs || null,
-                createdAt: d.createdAtMs || Date.now(),
-                timeLabel: formatTimeAgo(d.createdAtMs),
-                isStarter: false
-              };
+          const starterOverrides = new Map();
+          const realPosts = [];
+          snap.docs.forEach(doc => {
+            const d = doc.data() || {};
+            if (doc.id.startsWith("starter_")) {
+              starterOverrides.set(doc.id, d);
+              return;
+            }
+            if (d.deleted === true) return;
+            realPosts.push({
+              id: doc.id,
+              author: d.author || "ব্যবহারকারী",
+              authorUid: d.authorUid || "",
+              authorEmail: d.authorEmail || "",
+              role: d.role || "student",
+              category: d.category || "সাধারণ",
+              title: d.title || "",
+              body: d.body || "",
+              blocked: d.blocked === true,
+              editedAtMs: d.editedAtMs || null,
+              createdAt: d.createdAtMs || Date.now(),
+              timeLabel: formatTimeAgo(d.createdAtMs),
+              isStarter: false
             });
+          });
+          if (realPosts.length > 0) {
+            realPosts.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+            webPosts = realPosts;
+          } else {
+            webPosts = STARTER_POSTS
+              .filter(p => !(starterOverrides.has(p.id) && starterOverrides.get(p.id).deleted === true))
+              .map(p => {
+                if (!starterOverrides.has(p.id)) return p;
+                const ov = starterOverrides.get(p.id);
+                return {
+                  ...p,
+                  title: ov.title !== undefined ? ov.title : p.title,
+                  category: ov.category !== undefined ? ov.category : p.category,
+                  body: ov.body !== undefined ? ov.body : p.body,
+                  blocked: ov.blocked === true,
+                  editedAtMs: ov.editedAtMs || null,
+                  timeLabel: ov.editedAtMs ? formatTimeAgo(ov.editedAtMs) : p.timeLabel
+                };
+              });
           }
           renderWebPosts();
         },
@@ -1611,7 +1634,7 @@
         .filter(p => isAdmin || !p.blocked)
         .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
       const realCount = visible.filter(p => !p.isStarter).length;
-      document.getElementById("webPostCount").textContent = realCount > 0 ? `মোট পোস্ট: ${visible.length}` : `নমুনা পোস্ট: ${visible.length}`;
+      document.getElementById("webPostCount").textContent = visible.length === 0 ? "মোট পোস্ট: 0" : (realCount > 0 ? `মোট পোস্ট: ${visible.length}` : `নমুনা পোস্ট: ${visible.length}`);
       const list = document.getElementById("webPostsList");
 
       if (visible.length === 0) {
@@ -1622,9 +1645,9 @@
       list.innerHTML = visible.map(p => {
         const meta = ROLE_META[p.role] || ROLE_META.student;
         const isOwner = Boolean(currentUser && p.authorUid && p.authorUid === currentUser.uid);
-        const canEdit = !p.isStarter && (isAdmin || isOwner);
-        const canBlock = !p.isStarter && isAdmin;
-        const canDel = !p.isStarter && isAdmin;
+        const canEdit = isAdmin || (!p.isStarter && isOwner);
+        const canBlock = isAdmin;
+        const canDel = isAdmin;
         const timeText = p.isStarter ? p.timeLabel : formatTimeAgo(p.createdAt);
         const editedBadge = p.editedAtMs ? `<span class="text-[11px] text-slate-400">(সম্পাদিত)</span>` : "";
         const blockedBanner = p.blocked
@@ -1671,8 +1694,22 @@
           if (!db || currentUser?.role !== "admin") return;
           const pid = btn.dataset.blockPost;
           const nextBlocked = btn.dataset.isBlocked !== "1";
+          const targetPost = webPosts.find(x => x.id === pid);
           try {
-            await db.collection("posts").doc(pid).update({ blocked: nextBlocked });
+            if (targetPost?.isStarter) {
+              await db.collection("posts").doc(pid).set({
+                author: targetPost.author || "অ্যাডমিন",
+                role: targetPost.role || "admin",
+                category: targetPost.category || "সাধারণ",
+                title: targetPost.title || "",
+                body: targetPost.body || "",
+                createdAtMs: targetPost.createdAt || Date.now(),
+                blocked: nextBlocked,
+                updatedAtMs: Date.now()
+              }, { merge: true });
+            } else {
+              await db.collection("posts").doc(pid).update({ blocked: nextBlocked });
+            }
             showToast(nextBlocked ? "পোস্টটি ব্লক করা হয়েছে।" : "পোস্টটি পুনরায় চালু (আনব্লক) করা হয়েছে।");
           } catch (err) {
             console.error("Block post error:", err);
@@ -1685,8 +1722,20 @@
         btn.addEventListener("click", async () => {
           const pid = btn.dataset.delPost;
           if (!db || currentUser?.role !== "admin") return;
+          const targetPost = webPosts.find(x => x.id === pid);
           try {
-            await db.collection("posts").doc(pid).delete();
+            if (targetPost?.isStarter) {
+              await db.collection("posts").doc(pid).set({
+                deleted: true,
+                title: targetPost.title || "",
+                createdAtMs: targetPost.createdAt || Date.now(),
+                updatedAtMs: Date.now()
+              }, { merge: true });
+              webPosts = webPosts.filter(x => x.id !== pid);
+              renderWebPosts();
+            } else {
+              await db.collection("posts").doc(pid).delete();
+            }
             showToast("পোস্টটি মুছে ফেলা হয়েছে।");
           } catch (err) {
             console.error("Delete post error:", err);
@@ -1708,13 +1757,27 @@
       const category = document.getElementById("editPostCatInput").value;
       const body = document.getElementById("editPostBodyInput").value.trim();
       if (!pid || !title || !body) return;
+      const targetPost = webPosts.find(x => x.id === pid);
       try {
-        await db.collection("posts").doc(pid).update({
-          title,
-          category,
-          body,
-          editedAtMs: Date.now()
-        });
+        if (targetPost?.isStarter) {
+          await db.collection("posts").doc(pid).set({
+            author: targetPost.author || "অ্যাডমিন",
+            role: targetPost.role || "admin",
+            title,
+            category,
+            body,
+            blocked: targetPost.blocked === true,
+            createdAtMs: targetPost.createdAt || Date.now(),
+            editedAtMs: Date.now()
+          }, { merge: true });
+        } else {
+          await db.collection("posts").doc(pid).update({
+            title,
+            category,
+            body,
+            editedAtMs: Date.now()
+          });
+        }
         document.getElementById("editPostModal").classList.add("hidden");
         showToast("পোস্টটি সফলভাবে এডিট করা হয়েছে!");
       } catch (err) {
