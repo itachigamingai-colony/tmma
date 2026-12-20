@@ -51,6 +51,10 @@
       animation-play-state: paused;
     }
   </style>
+  <!-- Firebase SDK (Auth + Firestore) -->
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
 </head>
 <body class="min-h-screen flex flex-col">
 
@@ -119,7 +123,7 @@
             <span class="text-slate-500">পদবি:</span>
             <span id="accRoleBadge" class="px-2.5 py-1 rounded-full font-semibold bg-red-100 text-red-900">ভিজিটর</span>
           </div>
-          <button id="switchRoleBtn" type="button" class="w-full mb-2 text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-800 py-2 rounded-xl transition">ডেমো রোল পরিবর্তন করুন</button>
+          
           <button id="logoutBtn" type="button" class="w-full text-xs font-semibold bg-rose-50 hover:bg-rose-100 text-rose-700 py-2 rounded-xl transition">লগআউট</button>
         </div>
       </div>
@@ -449,6 +453,10 @@
         <div class="px-5 py-3.5 border-b border-slate-100 font-bold text-sm text-red-950">Gmail ইউজার ও পদবি তালিকা</div>
         <div id="adminUsersList" class="divide-y divide-slate-100"></div>
       </div>
+      <div class="bg-white rounded-2xl border border-red-900/10 shadow-sm overflow-hidden">
+        <div class="px-5 py-3.5 border-b border-slate-100 font-bold text-sm text-red-950">যোগাযোগ ও পদবি আবেদনসমূহ</div>
+        <div id="adminRequestsList" class="divide-y divide-slate-100"></div>
+      </div>
     </section>
 
   </main>
@@ -464,46 +472,27 @@
     </div>
   </footer>
 
-  <!-- Single Gmail Login Modal (Demo Role Selector) -->
+  <!-- Single Gmail Login Modal (Live Firebase Google Sign-In) -->
   <div id="loginModal" class="hidden fixed inset-0 z-[80] bg-black/55 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-red-900/10 space-y-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-red-900/10 space-y-5">
       <div class="flex items-center justify-between">
         <h3 class="text-lg font-bold text-red-950">Gmail দিয়ে লগইন করুন</h3>
         <button id="closeLoginModal" type="button" class="w-8 h-8 rounded-full hover:bg-slate-100 flex items-center justify-center text-slate-500">✕</button>
       </div>
-      <p class="text-xs text-slate-600 leading-relaxed">
-        আসল ওয়েবসাইটে এখানে একটিই <b>Continue with Google</b> বাটন থাকবে। লগইনের পর অ্যাডমিন আপনার পদবি সেট করবেন। ডেমোতে টেস্ট করার জন্য নিচের যেকোনো রোল বেছে নিন:
+      <p class="text-sm text-slate-600 leading-relaxed">
+        এক ক্লিকেই আপনার Google (Gmail) অ্যাকাউন্ট দিয়ে লগইন করুন। লগইনের পর অ্যাডমিন আপনার পদবি (<b>শিক্ষার্থী</b> বা <b>শিক্ষক</b>) অনুমোদন করলে আপনি সরাসরি পোস্ট করতে পারবেন।
       </p>
-      <div class="space-y-2.5">
-        <button type="button" data-demo-role="student" class="demo-login-btn w-full p-3 rounded-2xl border border-red-200 bg-red-50 hover:bg-red-100 text-left flex items-center gap-3 transition">
-          <span class="text-2xl">🎓</span>
-          <div>
-            <div class="font-bold text-sm text-red-950">শিক্ষার্থী (Student)</div>
-            <div class="text-[11px] text-red-800/80">ওয়েব পেজে সরাসরি পোস্ট করতে পারবেন</div>
-          </div>
-        </button>
-        <button type="button" data-demo-role="teacher" class="demo-login-btn w-full p-3 rounded-2xl border border-blue-200 bg-blue-50 hover:bg-blue-100 text-left flex items-center gap-3 transition">
-          <span class="text-2xl">👨‍🏫</span>
-          <div>
-            <div class="font-bold text-sm text-blue-950">শিক্ষক (Teacher)</div>
-            <div class="text-[11px] text-blue-800/80">টিচার ব্যাজসহ পোস্ট ও নোটিশ দিতে পারবেন</div>
-          </div>
-        </button>
-        <button type="button" data-demo-role="admin" class="demo-login-btn w-full p-3 rounded-2xl border border-red-200 bg-red-50 hover:bg-red-100 text-left flex items-center gap-3 transition">
-          <span class="text-2xl">👑</span>
-          <div>
-            <div class="font-bold text-sm text-red-950">অ্যাডমিন (Admin)</div>
-            <div class="text-[11px] text-red-800/80">পদবি পরিবর্তন ও যেকোনো পোস্ট ডিলিট করতে পারবেন</div>
-          </div>
-        </button>
-        <button type="button" data-demo-role="pending" class="demo-login-btn w-full p-3 rounded-2xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-left flex items-center gap-3 transition">
-          <span class="text-2xl">👤</span>
-          <div>
-            <div class="font-bold text-sm text-slate-800">সাধারণ ভিজিটর (Pending)</div>
-            <div class="text-[11px] text-slate-500">শুধু দেখতে পারবেন, পোস্ট করতে পারবেন না</div>
-          </div>
-        </button>
-      </div>
+      <button id="googleSignInBtn" type="button" class="w-full py-3.5 px-4 rounded-2xl border border-red-200 bg-white hover:bg-red-50 text-red-950 font-bold text-sm shadow-sm flex items-center justify-center gap-3 transition">
+        <svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+          <path fill="#EA4335" d="M12 10.2v3.9h5.5c-.2 1.3-1.5 3.9-5.5 3.9-3.3 0-6-2.7-6-6s2.7-6 6-6c1.9 0 3.1.8 3.9 1.5l2.6-2.5C16.8 3.4 14.6 2.5 12 2.5 6.8 2.5 2.5 6.8 2.5 12s4.3 9.5 9.5 9.5c5.5 0 9.1-3.9 9.1-9.3 0-.6-.1-1.1-.2-1.6H12z"/>
+          <path fill="#34A853" d="M3.6 7.3l3.2 2.3C7.7 7.4 9.7 6 12 6c1.9 0 3.1.8 3.9 1.5l2.6-2.5C16.8 3.4 14.6 2.5 12 2.5c-3.7 0-6.9 2.1-8.4 4.8z"/>
+          <path fill="#FBBC05" d="M12 21.5c2.5 0 4.7-.8 6.3-2.3l-2.9-2.4c-.8.6-1.9 1-3.4 1-2.7 0-5-1.8-5.8-4.3l-3.2 2.5c1.5 3.2 4.8 5.5 9 5.5z"/>
+          <path fill="#4285F4" d="M21.1 12.2c0-.6-.1-1.1-.2-1.6H12v3.9h5.5c-.3 1.2-1 2.2-2.1 2.9l2.9 2.4c1.7-1.6 2.8-4 2.8-7.6z"/>
+        </svg>
+        <span id="googleSignInLabel">Continue with Google</span>
+      </button>
+      <p id="loginErrorMsg" class="hidden text-xs text-rose-700 bg-rose-50 border border-rose-200 rounded-xl px-3 py-2 leading-relaxed"></p>
+      <div class="text-[11px] text-slate-500 text-center">নিরাপদ Google Authentication দ্বারা পরিচালিত</div>
     </div>
   </div>
 
@@ -542,6 +531,33 @@
   </div>
 
   <script>
+    // ---------- Firebase Configuration (tmma-school) ----------
+    const firebaseConfig = {
+      apiKey: "AIzaSyA-djt1ExNRpocG58ELVUkvUFLVZjO9wFU",
+      authDomain: "tmma-school.firebaseapp.com",
+      projectId: "tmma-school",
+      storageBucket: "tmma-school.firebasestorage.app",
+      messagingSenderId: "415428745861",
+      appId: "1:415428745861:web:811d59d8b85baea54567ec",
+      measurementId: "G-5S8P88SMB6"
+    };
+
+    const ADMIN_EMAIL = "t25338774@gmail.com";
+
+    let auth = null;
+    let db = null;
+    let firebaseReady = false;
+    try {
+      if (typeof firebase !== "undefined") {
+        firebase.initializeApp(firebaseConfig);
+        auth = firebase.auth();
+        db = firebase.firestore();
+        firebaseReady = true;
+      }
+    } catch (err) {
+      console.error("Firebase init error:", err);
+    }
+
     // ---------- Grounded School Data (from tmmemorialacademy.pages.dev) ----------
     const NOTICES = [
       { date: "৩০ ডিসেম্বর ২০২৬ পর্যন্ত", title: "নতুন ভর্তি কার্যক্রম চলছে (২০২৭ শিক্ষাবর্ষ)", desc: "প্লে থেকে নবম শ্রেণি পর্যন্ত ভর্তি ফর্ম অনলাইনে অথবা স্কুল অফিস থেকে সংগ্রহ ও জমা দেওয়া যাবে।" },
@@ -566,51 +582,55 @@
       { id: "c3", title: "বগুড়ার গ্রামীণ সকাল", category: "চিত্রাঙ্কন", student: "নুসরাত জাহান", cls: "ষষ্ঠ শ্রেণি", desc: "জলরঙে আঁকা সোনাতলার ভোরের নদী, খেয়া নৌকা ও বিদ্যালয়ে যাওয়ার দৃশ্য নিয়ে তৈরি বিশেষ চিত্রকর্ম।", likes: 52, liked: false }
     ];
 
-    // ---------- Dynamic In-Memory State ----------
-    let currentUser = null; // { name, email, role: 'admin'|'teacher'|'student'|'pending' }
-    let activeView = "home";
-    let activeFeedTab = "web";
-    let activeCreativeFilter = "all";
-
-    let webPosts = [
+    const STARTER_POSTS = [
       {
-        id: "p3",
+        id: "starter_3",
         author: "অ্যাডমিন প্যানেল",
         role: "admin",
         category: "নোটিশ",
         title: "২০২৭ শিক্ষাবর্ষের ভর্তি তথ্য",
         body: "প্লে থেকে নবম শ্রেণি পর্যন্ত নতুন শিক্ষার্থী ভর্তি চলছে। আগ্রহী অভিভাবকগণ ৩০ ডিসেম্বর ২০২৬-এর মধ্যে যোগাযোগ করুন: ০১৩০৯-১৩০৯২৪।",
         createdAt: Date.now() - 1000 * 60 * 15,
-        timeLabel: "১৫ মিনিট আগে"
+        timeLabel: "নমুনা নোটিশ",
+        isStarter: true
       },
       {
-        id: "p2",
+        id: "starter_2",
         author: "তারেক রহমান",
         role: "teacher",
         category: "বিজ্ঞান",
         title: "বিজ্ঞান মেলার প্রস্তুতি নির্দেশনা",
         body: "আগামী ১৫ ডিসেম্বরের বিজ্ঞান মেলায় অংশগ্রহণকারী সকল শিক্ষার্থীকে প্রজেক্টের নাম ও দলের তালিকা দ্রুত জমা দেওয়ার জন্য অনুরোধ করা হচ্ছে।",
         createdAt: Date.now() - 1000 * 60 * 90,
-        timeLabel: "১ ঘণ্টা আগে"
+        timeLabel: "নমুনা পোস্ট",
+        isStarter: true
       },
       {
-        id: "p1",
+        id: "starter_1",
         author: "সাদিয়া ইসলাম (৭ম শ্রেণি)",
         role: "student",
         category: "সৃজনশীল",
         title: "স্বপ্নের সবুজ বাংলা",
         body: "ভোরের আলোয় পাখির ডাকে, জাগে আমার গ্রাম; বইয়ের পাতায় স্বপ্ন আঁকি, গড়ব দেশের নাম...",
         createdAt: Date.now() - 1000 * 60 * 240,
-        timeLabel: "৪ ঘণ্টা আগে"
+        timeLabel: "নমুনা পোস্ট",
+        isStarter: true
       }
     ];
 
-    let demoUsers = [
-      { id: "u1", name: "Tawhid Sarkar", email: "t25338774@gmail.com", role: "admin" },
-      { id: "u2", name: "তারেক রহমান", email: "tareq.teacher@gmail.com", role: "teacher" },
-      { id: "u3", name: "সাদিয়া ইসলাম", email: "sadia.student@gmail.com", role: "student" },
-      { id: "u4", name: "রাফি আহমেদ", email: "rafi.new@gmail.com", role: "pending" }
-    ];
+    // ---------- Live State ----------
+    let currentUser = null; // { uid, name, email, role }
+    let activeView = "home";
+    let activeFeedTab = "web";
+    let activeCreativeFilter = "all";
+    let webPosts = [...STARTER_POSTS];
+    let usersList = [];
+    let contactRequests = [];
+
+    let unsubUserDoc = null;
+    let unsubPosts = null;
+    let unsubUsers = null;
+    let unsubRequests = null;
 
     const ROLE_META = {
       admin: { label: "👑 অ্যাডমিন", badgeClass: "bg-red-100 text-red-900 border border-red-200" },
@@ -624,6 +644,23 @@
       return String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
     }
 
+    function formatTimeAgo(ms) {
+      if (!ms) return "এইমাত্র";
+      const diffSec = Math.floor((Date.now() - ms) / 1000);
+      if (diffSec < 60) return "এইমাত্র";
+      const diffMin = Math.floor(diffSec / 60);
+      if (diffMin < 60) return `${diffMin} মিনিট আগে`;
+      const diffHr = Math.floor(diffMin / 60);
+      if (diffHr < 24) return `${diffHr} ঘণ্টা আগে`;
+      const diffDay = Math.floor(diffHr / 24);
+      if (diffDay < 7) return `${diffDay} দিন আগে`;
+      try {
+        return new Date(ms).toLocaleDateString("bn-BD", { year: "numeric", month: "short", day: "numeric" });
+      } catch (_) {
+        return new Date(ms).toLocaleDateString();
+      }
+    }
+
     function showToast(msg, type = "ok") {
       const box = document.getElementById("toastBox");
       const el = document.createElement("div");
@@ -631,7 +668,11 @@
       el.className = `${cls} px-4 py-2.5 rounded-2xl shadow-lg text-xs sm:text-sm font-medium pointer-events-auto`;
       el.textContent = msg;
       box.appendChild(el);
-      setTimeout(() => { el.remove(); }, 3000);
+      setTimeout(() => { el.remove(); }, 3500);
+    }
+
+    function isAdminEmail(email) {
+      return String(email || "").trim().toLowerCase() === ADMIN_EMAIL.toLowerCase();
     }
 
     // ---------- Navigation ----------
@@ -717,10 +758,10 @@
       } else {
         const meta = ROLE_META[currentUser.role] || ROLE_META.pending;
         btnIcon.textContent = currentUser.role === "admin" ? "👑" : (currentUser.role === "teacher" ? "👨‍🏫" : (currentUser.role === "student" ? "🎓" : "👤"));
-        btnLabel.textContent = currentUser.name.split(" ")[0];
-        document.getElementById("accAvatar").textContent = currentUser.name[0];
-        document.getElementById("accName").textContent = currentUser.name;
-        document.getElementById("accEmail").textContent = currentUser.email;
+        btnLabel.textContent = (currentUser.name || "User").split(" ")[0];
+        document.getElementById("accAvatar").textContent = (currentUser.name || "U")[0].toUpperCase();
+        document.getElementById("accName").textContent = currentUser.name || "User";
+        document.getElementById("accEmail").textContent = currentUser.email || "";
         const badge = document.getElementById("accRoleBadge");
         badge.textContent = meta.label;
         badge.className = `px-2.5 py-1 rounded-full font-semibold ${meta.badgeClass}`;
@@ -735,6 +776,8 @@
         if (canPost) {
           roleTag.textContent = `${meta.label} হিসেবে পোস্ট`;
           roleTag.className = `text-[11px] font-semibold px-2.5 py-0.5 rounded-full ${meta.badgeClass}`;
+        } else {
+          lockedMsg.querySelector("p, div")?.classList.add("text-slate-700");
         }
       }
       renderWebPosts();
@@ -743,45 +786,220 @@
     document.getElementById("authHeaderBtn").addEventListener("click", (e) => {
       e.stopPropagation();
       if (!currentUser) {
+        document.getElementById("loginErrorMsg").classList.add("hidden");
         document.getElementById("loginModal").classList.remove("hidden");
       } else {
         document.getElementById("accountMenu").classList.toggle("hidden");
       }
     });
     document.getElementById("composerLoginBtn").addEventListener("click", () => {
+      document.getElementById("loginErrorMsg").classList.add("hidden");
       document.getElementById("loginModal").classList.remove("hidden");
     });
     document.getElementById("closeLoginModal").addEventListener("click", () => {
       document.getElementById("loginModal").classList.add("hidden");
     });
-    document.getElementById("switchRoleBtn").addEventListener("click", () => {
-      document.getElementById("accountMenu").classList.add("hidden");
-      document.getElementById("loginModal").classList.remove("hidden");
+
+    // Live Google Sign-In
+    document.getElementById("googleSignInBtn").addEventListener("click", async () => {
+      const errBox = document.getElementById("loginErrorMsg");
+      const label = document.getElementById("googleSignInLabel");
+      errBox.classList.add("hidden");
+
+      if (!firebaseReady || !auth) {
+        errBox.textContent = "Firebase লোড হয়নি। অনুগ্রহ করে ইন্টারনেট সংযোগ পরীক্ষা করুন।";
+        errBox.classList.remove("hidden");
+        return;
+      }
+
+      const provider = new firebase.auth.GoogleAuthProvider();
+      provider.setCustomParameters({ prompt: "select_account" });
+      label.textContent = "লগইন হচ্ছে...";
+
+      try {
+        await auth.signInWithPopup(provider);
+        document.getElementById("loginModal").classList.add("hidden");
+      } catch (err) {
+        console.error("Google Sign-In error:", err);
+        let msg = "লগইন করা যায়নি। আবার চেষ্টা করুন।";
+        if (err.code === "auth/unauthorized-domain") {
+          msg = "এই ডোমেইনটি Firebase Authorized domains-এ যুক্ত করা নেই। Firebase Authentication → Settings → Authorized domains-এ tmma.pages.dev যুক্ত করুন।";
+        } else if (err.code === "auth/popup-blocked") {
+          msg = "ব্রাউজার পপ-আপ ব্লক করেছে। পপ-আপ অনুমতি দিয়ে আবার চেষ্টা করুন।";
+        } else if (err.code === "auth/popup-closed-by-user") {
+          msg = "লগইন উইন্ডোটি বন্ধ করা হয়েছে।";
+        }
+        errBox.textContent = msg;
+        errBox.classList.remove("hidden");
+      } finally {
+        label.textContent = "Continue with Google";
+      }
     });
-    document.getElementById("logoutBtn").addEventListener("click", () => {
-      currentUser = null;
+
+    document.getElementById("logoutBtn").addEventListener("click", async () => {
       document.getElementById("accountMenu").classList.add("hidden");
+      if (auth) {
+        try {
+          await auth.signOut();
+        } catch (err) {
+          console.error("Sign-out error:", err);
+        }
+      }
       if (activeView === "admin") switchView("home");
-      updateAuthUI();
       showToast("সফলভাবে লগআউট হয়েছে।");
     });
 
-    document.querySelectorAll(".demo-login-btn").forEach(btn => {
-      btn.addEventListener("click", () => {
-        const r = btn.dataset.demoRole;
-        const profiles = {
-          admin: { name: "Tawhid Sarkar", email: "t25338774@gmail.com", role: "admin" },
-          teacher: { name: "তারেক রহমান", email: "tareq.teacher@gmail.com", role: "teacher" },
-          student: { name: "তানভীর হাসান", email: "tanvir.student@gmail.com", role: "student" },
-          pending: { name: "নতুন ভিজিটর", email: "visitor.demo@gmail.com", role: "pending" }
+    // ---------- Firestore Subscriptions ----------
+    function subscribePosts() {
+      if (!firebaseReady || !db) return;
+      if (unsubPosts) unsubPosts();
+      unsubPosts = db.collection("posts").orderBy("createdAtMs", "desc").onSnapshot(
+        (snap) => {
+          if (snap.empty) {
+            webPosts = [...STARTER_POSTS];
+          } else {
+            webPosts = snap.docs.map(doc => {
+              const d = doc.data();
+              return {
+                id: doc.id,
+                author: d.author || "ব্যবহারকারী",
+                authorEmail: d.authorEmail || "",
+                role: d.role || "student",
+                category: d.category || "সাধারণ",
+                title: d.title || "",
+                body: d.body || "",
+                createdAt: d.createdAtMs || Date.now(),
+                timeLabel: formatTimeAgo(d.createdAtMs),
+                isStarter: false
+              };
+            });
+          }
+          renderWebPosts();
+        },
+        (err) => {
+          console.error("Posts listener error:", err);
+        }
+      );
+    }
+
+    function stopAdminListeners() {
+      if (unsubUsers) { unsubUsers(); unsubUsers = null; }
+      if (unsubRequests) { unsubRequests(); unsubRequests = null; }
+    }
+
+    function subscribeAdminData() {
+      if (!firebaseReady || !db || currentUser?.role !== "admin") return;
+      stopAdminListeners();
+
+      unsubUsers = db.collection("users").onSnapshot(
+        (snap) => {
+          usersList = snap.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+          usersList.sort((a, b) => {
+            if (isAdminEmail(a.email)) return -1;
+            if (isAdminEmail(b.email)) return 1;
+            return (b.lastLoginMs || 0) - (a.lastLoginMs || 0);
+          });
+          renderAdminUsers();
+        },
+        (err) => {
+          console.error("Admin users listener error:", err);
+          showToast("Firestore Rules সেট করা হয়নি—অ্যাডমিন তালিকা লোড হয়নি।", "err");
+        }
+      );
+
+      unsubRequests = db.collection("contactRequests").orderBy("createdAtMs", "desc").onSnapshot(
+        (snap) => {
+          contactRequests = snap.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+          renderAdminRequests();
+        },
+        (err) => {
+          console.error("Contact requests listener error:", err);
+        }
+      );
+    }
+
+    function listenAuth() {
+      if (!firebaseReady || !auth) return;
+      auth.onAuthStateChanged(async (user) => {
+        if (unsubUserDoc) { unsubUserDoc(); unsubUserDoc = null; }
+        stopAdminListeners();
+
+        if (!user) {
+          currentUser = null;
+          usersList = [];
+          contactRequests = [];
+          updateAuthUI();
+          renderAdminUsers();
+          renderAdminRequests();
+          return;
+        }
+
+        const isOwnerAdmin = isAdminEmail(user.email);
+        const userRef = db.collection("users").doc(user.uid);
+
+        // Immediately set local session so UI feels snappy
+        currentUser = {
+          uid: user.uid,
+          name: user.displayName || user.email.split("@")[0],
+          email: user.email,
+          role: isOwnerAdmin ? "admin" : "pending"
         };
-        currentUser = profiles[r];
-        document.getElementById("loginModal").classList.add("hidden");
         updateAuthUI();
-        renderAdminUsers();
-        showToast(`${ROLE_META[r].label} হিসেবে লগইন হয়েছে!`);
+
+        try {
+          const existing = await userRef.get();
+          if (!existing.exists) {
+            await userRef.set({
+              name: user.displayName || user.email.split("@")[0],
+              email: user.email,
+              role: isOwnerAdmin ? "admin" : "pending",
+              lastLoginMs: Date.now()
+            });
+          } else {
+            const updatePayload = {
+              name: user.displayName || existing.data().name || user.email.split("@")[0],
+              email: user.email,
+              lastLoginMs: Date.now()
+            };
+            if (isOwnerAdmin) updatePayload.role = "admin";
+            await userRef.update(updatePayload);
+          }
+        } catch (err) {
+          console.error("User profile sync error:", err);
+          if (err.code === "permission-denied") {
+            showToast("Firestore Security Rules এখনো পাবলিশ করা হয়নি।", "err");
+          }
+        }
+
+        // Listen to live role updates for this user
+        unsubUserDoc = userRef.onSnapshot(
+          (doc) => {
+            if (!doc.exists) return;
+            const d = doc.data();
+            const resolvedRole = isOwnerAdmin ? "admin" : (d.role || "pending");
+            const prevRole = currentUser?.role;
+            currentUser = {
+              uid: user.uid,
+              name: d.name || user.displayName || user.email.split("@")[0],
+              email: user.email,
+              role: resolvedRole
+            };
+            updateAuthUI();
+            if (resolvedRole === "admin") {
+              subscribeAdminData();
+            } else if (prevRole === "admin") {
+              stopAdminListeners();
+              if (activeView === "admin") switchView("home");
+            }
+          },
+          (err) => {
+            console.error("User doc listener error:", err);
+          }
+        );
+
+        showToast(`${ROLE_META[currentUser.role].label} হিসেবে লগইন হয়েছে!`);
       });
-    });
+    }
 
     // ---------- Render Notices ----------
     function renderNotices() {
@@ -797,23 +1015,25 @@
 
     // ---------- Render Website Posts (Strictly Newest First) ----------
     function renderWebPosts() {
-      const sorted = [...webPosts].sort((a, b) => b.createdAt - a.createdAt);
-      document.getElementById("webPostCount").textContent = `মোট পোস্ট: ${sorted.length}`;
+      const sorted = [...webPosts].sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+      const realCount = sorted.filter(p => !p.isStarter).length;
+      document.getElementById("webPostCount").textContent = realCount > 0 ? `মোট পোস্ট: ${sorted.length}` : `নমুনা পোস্ট: ${sorted.length}`;
       const list = document.getElementById("webPostsList");
       list.innerHTML = sorted.map(p => {
         const meta = ROLE_META[p.role] || ROLE_META.student;
-        const canDel = currentUser?.role === "admin";
+        const canDel = currentUser?.role === "admin" && !p.isStarter;
+        const timeText = p.isStarter ? p.timeLabel : formatTimeAgo(p.createdAt);
         return `
           <article class="bg-white rounded-2xl p-5 border border-red-900/10 shadow-sm space-y-2.5">
             <div class="flex items-start justify-between gap-2">
               <div class="flex flex-wrap items-center gap-2">
                 <span class="font-bold text-sm text-red-950">${escapeHtml(p.author)}</span>
                 <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full ${meta.badgeClass}">${meta.label}</span>
-                <span class="text-[11px] text-slate-500">• ${escapeHtml(p.timeLabel)}</span>
+                <span class="text-[11px] text-slate-500">• ${escapeHtml(timeText)}</span>
               </div>
               <div class="flex items-center gap-2">
                 <span class="text-[11px] font-semibold bg-slate-100 text-slate-700 px-2.5 py-0.5 rounded-full">${escapeHtml(p.category)}</span>
-                ${canDel ? `<button type="button" data-del-post="${p.id}" class="del-post-btn text-xs text-rose-600 hover:bg-rose-50 px-2 py-1 rounded-lg font-semibold">মুছুন</button>` : ""}
+                ${canDel ? `<button type="button" data-del-post="${escapeHtml(p.id)}" class="del-post-btn text-xs text-rose-600 hover:bg-rose-50 px-2 py-1 rounded-lg font-semibold">মুছুন</button>` : ""}
               </div>
             </div>
             <h3 class="font-bold text-base text-slate-900">${escapeHtml(p.title)}</h3>
@@ -823,19 +1043,24 @@
       }).join("");
 
       list.querySelectorAll(".del-post-btn").forEach(btn => {
-        btn.addEventListener("click", () => {
+        btn.addEventListener("click", async () => {
           const pid = btn.dataset.delPost;
-          webPosts = webPosts.filter(x => x.id !== pid);
-          renderWebPosts();
-          showToast("পোস্টটি মুছে ফেলা হয়েছে।");
+          if (!db || currentUser?.role !== "admin") return;
+          try {
+            await db.collection("posts").doc(pid).delete();
+            showToast("পোস্টটি মুছে ফেলা হয়েছে।");
+          } catch (err) {
+            console.error("Delete post error:", err);
+            showToast("পোস্টটি মোছা যায়নি।", "err");
+          }
         });
       });
     }
 
-    document.getElementById("newPostForm").addEventListener("submit", (e) => {
+    document.getElementById("newPostForm").addEventListener("submit", async (e) => {
       e.preventDefault();
       if (!currentUser || !["admin", "teacher", "student"].includes(currentUser.role)) {
-        showToast("পোস্ট করার অনুমতি নেই।", "err");
+        showToast("পোস্ট করার অনুমতি নেই। অ্যাডমিনের অনুমোদনের অপেক্ষা করুন।", "err");
         return;
       }
       const title = document.getElementById("postTitleInput").value.trim();
@@ -845,19 +1070,34 @@
         showToast("দয়া করে শিরোনাম ও লেখা লিখুন।", "err");
         return;
       }
-      webPosts.unshift({
-        id: "p_" + Date.now(),
-        author: currentUser.name,
-        role: currentUser.role,
-        category: cat,
-        title,
-        body,
-        createdAt: Date.now(),
-        timeLabel: "এইমাত্র"
-      });
-      e.target.reset();
-      renderWebPosts();
-      showToast("আপনার পোস্টটি সবার উপরে প্রকাশিত হয়েছে!");
+      if (!db) {
+        showToast("ডাটাবেস সংযুক্ত নয়।", "err");
+        return;
+      }
+
+      const submitBtn = e.target.querySelector('button[type="submit"]');
+      if (submitBtn) submitBtn.disabled = true;
+
+      try {
+        await db.collection("posts").add({
+          author: currentUser.name,
+          authorUid: currentUser.uid,
+          authorEmail: currentUser.email,
+          role: currentUser.role,
+          category: cat,
+          title,
+          body,
+          createdAtMs: Date.now(),
+          createdAt: firebase.firestore.FieldValue.serverTimestamp()
+        });
+        e.target.reset();
+        showToast("আপনার পোস্টটি সবার উপরে প্রকাশিত হয়েছে!");
+      } catch (err) {
+        console.error("Add post error:", err);
+        showToast("পোস্ট প্রকাশ করা যায়নি—Firestore Rules চেক করুন।", "err");
+      } finally {
+        if (submitBtn) submitBtn.disabled = false;
+      }
     });
 
     // ---------- Render Teachers ----------
@@ -925,48 +1165,107 @@
       });
     });
 
-    // ---------- Contact Form (pushes request to Admin list) ----------
-    document.getElementById("contactForm").addEventListener("submit", (e) => {
+    // ---------- Contact Form (Live Firestore contactRequests) ----------
+    document.getElementById("contactForm").addEventListener("submit", async (e) => {
       e.preventDefault();
       const name = document.getElementById("cName").value.trim();
       const email = document.getElementById("cEmail").value.trim();
       const roleReq = document.getElementById("cRoleReq").value;
-      if (roleReq === "student" || roleReq === "teacher") {
-        if (!demoUsers.some(u => u.email.toLowerCase() === email.toLowerCase())) {
-          demoUsers.push({ id: "u_" + Date.now(), name, email, role: "pending" });
-          renderAdminUsers();
-        }
+      const msg = document.getElementById("cMsg").value.trim();
+
+      if (!db) {
+        showToast("ডাটাবেস সংযুক্ত নয়।", "err");
+        return;
       }
-      e.target.reset();
-      showToast("ধন্যবাদ! আপনার বার্তাটি অ্যাডমিনের কাছে পাঠানো হয়েছে।");
+
+      try {
+        await db.collection("contactRequests").add({
+          name,
+          email,
+          roleReq,
+          message: msg,
+          createdAtMs: Date.now(),
+          createdAt: firebase.firestore.FieldValue.serverTimestamp()
+        });
+        e.target.reset();
+        showToast("ধন্যবাদ! আপনার বার্তাটি অ্যাডমিনের কাছে পাঠানো হয়েছে।");
+      } catch (err) {
+        console.error("Contact submit error:", err);
+        showToast("বার্তা পাঠানো যায়নি। পরে আবার চেষ্টা করুন।", "err");
+      }
     });
 
     // ---------- Admin Users Panel ----------
     function renderAdminUsers() {
       const box = document.getElementById("adminUsersList");
-      box.innerHTML = demoUsers.map(u => `
-        <div class="px-5 py-3.5 flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <div class="font-bold text-sm text-slate-900">${escapeHtml(u.name)}</div>
-            <div class="text-xs text-slate-500">${escapeHtml(u.email)}</div>
+      if (!box) return;
+      if (usersList.length === 0) {
+        box.innerHTML = `<div class="px-5 py-4 text-xs text-slate-500">এখনো কোনো Gmail ইউজার লগইন করেননি।</div>`;
+        return;
+      }
+      box.innerHTML = usersList.map(u => {
+        const permanentAdmin = isAdminEmail(u.email) || u.role === "admin";
+        return `
+          <div class="px-5 py-3.5 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <div class="font-bold text-sm text-slate-900">${escapeHtml(u.name || "ব্যবহারকারী")}</div>
+              <div class="text-xs text-slate-500">${escapeHtml(u.email || "")}</div>
+            </div>
+            ${permanentAdmin
+              ? `<span class="text-xs font-bold bg-red-100 text-red-900 px-3 py-1 rounded-full">👑 স্থায়ী অ্যাডমিন</span>`
+              : `<select data-uid="${escapeHtml(u.id)}" class="role-assign-sel text-xs font-semibold border border-slate-200 rounded-xl px-3 py-1.5 bg-white">
+                  <option value="pending" ${(u.role || "pending") === "pending" ? "selected" : ""}>ভিজিটর (Pending)</option>
+                  <option value="student" ${u.role === "student" ? "selected" : ""}>শিক্ষার্থী (Student)</option>
+                  <option value="teacher" ${u.role === "teacher" ? "selected" : ""}>শিক্ষক (Teacher)</option>
+                </select>`
+            }
           </div>
-          ${u.role === "admin"
-            ? `<span class="text-xs font-bold bg-red-100 text-red-900 px-3 py-1 rounded-full">👑 স্থায়ী অ্যাডমিন</span>`
-            : `<select data-uid="${u.id}" class="role-assign-sel text-xs font-semibold border border-slate-200 rounded-xl px-3 py-1.5 bg-white">
-                <option value="pending" ${u.role === "pending" ? "selected" : ""}>ভিজিটর (Pending)</option>
-                <option value="student" ${u.role === "student" ? "selected" : ""}>শিক্ষার্থী (Student)</option>
-                <option value="teacher" ${u.role === "teacher" ? "selected" : ""}>শিক্ষক (Teacher)</option>
-              </select>`
+        `;
+      }).join("");
+
+      box.querySelectorAll(".role-assign-sel").forEach(sel => {
+        sel.addEventListener("change", async () => {
+          const uid = sel.dataset.uid;
+          const newRole = sel.value;
+          try {
+            await db.collection("users").doc(uid).update({ role: newRole });
+            showToast(`পদবি আপডেট করা হয়েছে: ${ROLE_META[newRole].label}`);
+          } catch (err) {
+            console.error("Role update error:", err);
+            showToast("পদবি আপডেট করা যায়নি।", "err");
           }
+        });
+      });
+    }
+
+    function renderAdminRequests() {
+      const box = document.getElementById("adminRequestsList");
+      if (!box) return;
+      if (contactRequests.length === 0) {
+        box.innerHTML = `<div class="px-5 py-4 text-xs text-slate-500">এখনো কোনো যোগাযোগ বার্তা বা আবেদন নেই।</div>`;
+        return;
+      }
+      box.innerHTML = contactRequests.map(r => `
+        <div class="px-5 py-3.5 space-y-1">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="font-bold text-sm text-slate-900">${escapeHtml(r.name)} <span class="text-xs font-normal text-slate-500">(${escapeHtml(r.email)})</span></div>
+            <div class="flex items-center gap-2">
+              <span class="text-[11px] font-semibold bg-red-50 text-red-800 border border-red-200 px-2.5 py-0.5 rounded-full">${escapeHtml(r.roleReq || "general")}</span>
+              <button type="button" data-del-req="${escapeHtml(r.id)}" class="del-req-btn text-xs text-rose-600 hover:bg-rose-50 px-2 py-1 rounded-lg font-semibold">মুছুন</button>
+            </div>
+          </div>
+          <p class="text-xs text-slate-600 leading-relaxed">${escapeHtml(r.message || "")}</p>
         </div>
       `).join("");
 
-      box.querySelectorAll(".role-assign-sel").forEach(sel => {
-        sel.addEventListener("change", () => {
-          const usr = demoUsers.find(x => x.id === sel.dataset.uid);
-          if (usr) {
-            usr.role = sel.value;
-            showToast(`${usr.name}-এর পদবি আপডেট করা হয়েছে: ${ROLE_META[sel.value].label}`);
+      box.querySelectorAll(".del-req-btn").forEach(btn => {
+        btn.addEventListener("click", async () => {
+          try {
+            await db.collection("contactRequests").doc(btn.dataset.delReq).delete();
+            showToast("আবেদনটি মুছে ফেলা হয়েছে।");
+          } catch (err) {
+            console.error("Delete request error:", err);
+            showToast("মুছে ফেলা যায়নি।", "err");
           }
         });
       });
@@ -997,9 +1296,9 @@
         return "👨‍🏫 আমাদের শিক্ষকমণ্ডলী (৮ জন):\n" + TEACHERS.map(t => `• ${t.name} — ${t.subject}`).join("\n");
       }
       if (/(সর্বশেষ|নতুন পোস্ট|পোস্ট|latest|feed|পোস্ট কী)/.test(low)) {
-        const newest = [...webPosts].sort((a, b) => b.createdAt - a.createdAt)[0];
+        const newest = [...webPosts].sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0))[0];
         if (!newest) return "এই মুহূর্তে কোনো নতুন পোস্ট নেই।";
-        return `🌐 ওয়েব পেজের সর্বশেষ পোস্ট:\n"${newest.title}"\nলিখেছেন: ${newest.author} (${ROLE_META[newest.role].label})\n\n${newest.body}`;
+        return `🌐 ওয়েব পেজের সর্বশেষ পোস্ট:\n"${newest.title}"\nলিখেছেন: ${newest.author} (${(ROLE_META[newest.role] || ROLE_META.student).label})\n\n${newest.body}`;
       }
       if (/(নোটিশ|রেজাল্ট|ফলাফল|বিজ্ঞান মেলা|notice|event)/.test(low)) {
         return "📌 জরুরি নোটিশসমূহ:\n" + NOTICES.map(n => `• ${n.title} (${n.date})`).join("\n");
@@ -1011,7 +1310,7 @@
         return "🎓 শিক্ষার্থী ও সৃজনশীল কর্নার:\n" + creativeWorks.map(c => `• ${c.title} — ${c.student} (${c.cls}, ${c.category})`).join("\n");
       }
       if (/(লগইন|পদবি|রোল|login|role|ফেসবুক|facebook)/.test(low)) {
-        return "🔐 ডান পাশের উপরের 'লগইন' বাটন দিয়ে Gmail লগইন করা যাবে। অ্যাডমিন পদবি অনুমোদন করলে স্টুডেন্ট ও টিচাররা 'ওয়েব পেজ' ট্যাবে পোস্ট করতে পারবেন। আর 'ফেসবুক পেজ' ট্যাবে স্কুলের পাবলিক পেজের আপডেট আলাদাভাবে থাকবে।";
+        return "🔐 ডান পাশের উপরের 'লগইন' বাটন দিয়ে Google (Gmail) লগইন করা যাবে। অ্যাডমিন পদবি অনুমোদন করলে স্টুডেন্ট ও টিচাররা 'ওয়েব পেজ' ট্যাবে পোস্ট করতে পারবেন। আর 'ফেসবুক পেজ' ট্যাবে স্কুলের পাবলিক পেজের আপডেট আলাদাভাবে থাকবে।";
       }
       return "হ্যালো! আমি টিএম এআই অ্যাসিস্ট্যান্ট। এই ওয়েবসাইটের ভর্তি তথ্য, নোটিশ, শিক্ষকগণের তালিকা, শিক্ষার্থী কর্নার, সর্বশেষ পোস্ট বা যোগাযোগের ঠিকানা সম্পর্কে যেকোনো প্রশ্ন করুন!";
     }
@@ -1046,14 +1345,17 @@
       });
     });
 
-    // ---------- Initial Render ----------
+    // ---------- Initial Render & Live Sync ----------
     renderNotices();
     renderTeachers();
     renderCreative();
     renderAdminUsers();
+    renderAdminRequests();
     updateAuthUI();
     switchView("home");
     switchFeedTab("web");
+    subscribePosts();
+    listenAuth();
   </script>
 </body>
 </html>
