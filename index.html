@@ -259,7 +259,7 @@
                     <div class="text-xs text-slate-500">পাবলিক পেজ • প্রায় ১.২K+ ফলোয়ার</div>
                   </div>
                 </div>
-                <a id="fbVisitPageBtn" href="https://www.facebook.com/share/1KgvASLTvi/" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold px-4 py-2 rounded-full transition">
+                <a id="fbVisitPageBtn" href="https://www.facebook.com/tmmemorialacademy" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold px-4 py-2 rounded-full transition">
                   পেজ ভিজিট করুন ↗
                 </a>
               </div>
@@ -288,15 +288,15 @@
                 <iframe
                   id="fbPageIframe"
                   title="T.M Memorial Academy Facebook Page"
-                  src=""
-                  class="hidden w-full max-w-[500px] border-0 rounded-xl bg-white"
-                  style="height: 540px; overflow: hidden;"
+                  src="https://www.facebook.com/plugins/page.php?href=https%3A%2F%2Fwww.facebook.com%2Ftmmemorialacademy&tabs=timeline&width=500&height=600&small_header=false&adapt_container_width=true&hide_cover=false&show_facepile=true"
+                  class="w-full max-w-[500px] border-0 rounded-xl bg-white"
+                  style="height: 600px; overflow: hidden;"
                   scrolling="no"
                   frameborder="0"
                   allowfullscreen="true"
                   allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share"
                 ></iframe>
-                <div id="fbShareHintBox" class="p-4 text-center space-y-2">
+                <div id="fbShareHintBox" class="hidden p-4 text-center space-y-2">
                   <div class="text-sm font-bold text-slate-800">Facebook লাইভ টাইমলাইন চালু করতে পূর্ণ পেজ লিংক প্রয়োজন</div>
                   <p class="text-xs text-slate-600 max-w-md mx-auto leading-relaxed">
                     ফেসবুকের নিয়ম অনুযায়ী শর্ট <b>/share/...</b> লিংক সরাসরি ওয়েবসাইটের ভেতরে লোড হয় না। ব্রাউজারে আপনার পেজটি ওপেন করে ঠিকানার বারের পূর্ণ লিংক (যেমন: <code>facebook.com/YourPage</code> বা <code>profile.php?id=...</code>) অ্যাডমিন হিসেবে উপরের বক্সে বসালেই সব পোস্ট ও ছবি লাইভ দেখাবে।
@@ -1404,7 +1404,7 @@
 
     
     // ---------- Facebook Live Embed Sync ----------
-    let fbPageUrl = "";
+    let fbPageUrl = "https://www.facebook.com/tmmemorialacademy";
     let fbPostLinks = [];
     let unsubFbSettings = null;
     let unsubFbPosts = null;
@@ -1426,7 +1426,7 @@
       if (adminBox) adminBox.classList.toggle("hidden", !isAdmin);
 
       if (isCanonicalFbUrl(fbPageUrl)) {
-        const pluginUrl = `https://www.facebook.com/plugins/page.php?href=${encodeURIComponent(fbPageUrl)}&tabs=timeline&width=500&height=540&small_header=false&adapt_container_width=true&hide_cover=false&show_facepile=true`;
+        const pluginUrl = `https://www.facebook.com/plugins/page.php?href=${encodeURIComponent(fbPageUrl.replace('://web.facebook.com/', '://www.facebook.com/'))}&tabs=timeline&width=500&height=600&small_header=false&adapt_container_width=true&hide_cover=false&show_facepile=true`;
         if (iframe.src !== pluginUrl) iframe.src = pluginUrl;
         iframe.classList.remove("hidden");
         hintBox.classList.add("hidden");
@@ -1537,6 +1537,7 @@
     switchView("home");
     switchFeedTab("web");
     subscribePosts();
+    renderFbSection();
     subscribeFbData();
     listenAuth();
   </script>
