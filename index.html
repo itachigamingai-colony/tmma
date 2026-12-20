@@ -2370,6 +2370,10 @@
     const tmDrawer = document.getElementById("tmAiDrawer");
     const tmMsgs = document.getElementById("tmAiMessages");
 
+    const TM_AI_COLONY_URL = "https://itachigaming.ai-colony.workers.dev/";
+    let tmAiHistory = [];
+    let tmAiBusy = false;
+
     function addAiMsg(who, text) {
       const div = document.createElement("div");
       if (who === "u") {
@@ -2380,15 +2384,109 @@
       div.textContent = text;
       tmMsgs.appendChild(div);
       tmMsgs.scrollTop = tmMsgs.scrollHeight;
+      return div;
+    }
+
+    function getCurrentUserSummary() {
+      if (!currentUser) {
+        return "লগইন করা নেই (গেস্ট ইউজার)।";
+      }
+      const roleMeta = ROLE_META[currentUser.role] || { label: currentUser.role || "সদস্য" };
+      const uName = currentUser.name || "নাম দেওয়া নেই";
+      const uEmail = currentUser.email || "—";
+      return `নাম: ${uName} | ইমেইল: ${uEmail} | রোল/পদবি: ${roleMeta.label} (${currentUser.role || "unknown"})`;
+    }
+
+    function buildTmAiSiteContext() {
+      const teachersText = TEACHERS.length
+        ? TEACHERS.map((t, i) => {
+            const cleanRole = typeof getCleanBengaliRole === "function"
+              ? (getCleanBengaliRole(t.role || "সহকারী শিক্ষক") || "সহকারী শিক্ষক")
+              : (t.role || "সহকারী শিক্ষক");
+            return `${i + 1}. ${t.name} — ${cleanRole} (বিষয়: ${t.subject || "—"})`;
+          }).join("\n")
+        : "কোনো শিক্ষকের তথ্য নেই।";
+
+      const noticesText = NOTICES.length
+        ? NOTICES.slice(0, 8).map((n, i) => `${i + 1}. ${n.title}${n.date ? ` (${n.date})` : ""}${n.body ? ` — ${String(n.body).slice(0, 140)}` : ""}`).join("\n")
+        : "কোনো জরুরি নোটিশ নেই।";
+
+      const visibleAch = (typeof achievementsList !== "undefined" ? achievementsList : []).filter(a => !a.blocked);
+      const achText = visibleAch.length
+        ? visibleAch.slice(0, 8).map((a, i) => `${i + 1}. ${a.title}${a.desc ? ` — ${String(a.desc).slice(0, 100)}` : ""}`).join("\n")
+        : "কোনো অর্জন যুক্ত নেই।";
+
+      const visibleWorks = creativeWorks.filter(c => !c.blocked && c.status !== "pending");
+      const worksText = visibleWorks.length
+        ? visibleWorks.slice(0, 8).map((c, i) => `${i + 1}. ${c.title} (${c.category || "সৃজনশীল"})`).join("\n")
+        : "কোনো অনুমোদিত পোস্ট নেই।";
+
+      const latestPosts = [...webPosts].sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0)).slice(0, 4);
+      const postsText = latestPosts.length
+        ? latestPosts.map((p, i) => `${i + 1}. "${p.title}" — ${p.author || "সদস্য"}: ${String(p.body || "").slice(0, 110)}`).join("\n")
+        : "কোনো ওয়েব পোস্ট নেই।";
+
+      const tickerEl = document.getElementById("noticeTickerText");
+      const tickerText = tickerEl ? tickerEl.textContent.trim() : "";
+
+      return [
+        "=== বিদ্যালয়ের মূল তথ্য ===",
+        "নাম: টি.এম মেমোরিয়াল একাডেমি স্কুল, সোনাতলা, বগুড়া (স্থাপিত: ২০০৮ ইং)",
+        "ঠিকানা: ২এফভিকিউ+এম৯৬ আগুনিয়াতাইড়, সোনাতলা, বগুড়া (ইসলামী ব্যাংক সংলগ্ন)",
+        "ফোন: ০১৩০৯-১৩০৯২৪",
+        "ওয়েবসাইট: https://tmma.pages.dev/",
+        tickerText ? `লাইভ আপডেট: ${tickerText}` : "",
+        "",
+        "=== ওয়েবসাইটের পেজ ও লিংক (কোথায় কী আছে) ===",
+        "- /home : হোম পেজ, লাইভ আপডেট শিরোনাম, জরুরি নোটিশ বোর্ড, ওয়েব পেজ ও ফেসবুক পেজের পোস্ট।",
+        "- /teachers : অভিজ্ঞ শিক্ষকমণ্ডলীর তালিকা ও বিষয়ভিত্তিক ফিল্টার (অ্যাডমিন এখান থেকে শিক্ষক যোগ, এডিট ও বামের নিচের 'সাজান' গিয়ার বাটন দিয়ে সাজাতে পারবেন)।",
+        "- /students : শিক্ষার্থী ও সৃজনশীল কর্নার (পরিচয় গোপন রেখে পোস্ট, লাইক বাটন; অ্যাডমিন অনুমোদন দিলে সবার সামনে দেখায়)।",
+        "- /achievements : স্কুলের অর্জন ও সাফল্য (লাইক বাটনসহ)।",
+        "- /contact : যোগাযোগের ঠিকানা, ফোন নম্বর ও মেসেজ পাঠানোর ফর্ম।",
+        "- /admin : অ্যাডমিন প্যানেল (শুধুমাত্র অ্যাডমিন অ্যাকাউন্টের জন্য)।",
+        "লগইন নিয়ম: উপরের ডান পাশের 'লগইন' বাটন দিয়ে Google (Gmail) অ্যাকাউন্টে লগইন করা যায়।",
+        "",
+        "=== বর্তমান ইউজার (যিনি প্রশ্ন করছেন) ===",
+        getCurrentUserSummary(),
+        `বর্তমানে ইউজার যে পেজে আছেন: /${activeView || "home"}`,
+        "",
+        `=== শিক্ষকমণ্ডলী (মোট ${TEACHERS.length} জন) ===`,
+        teachersText,
+        "",
+        "=== জরুরি নোটিশ বোর্ড ===",
+        noticesText,
+        "",
+        "=== স্কুলের অর্জন ও সাফল্য ===",
+        achText,
+        "",
+        "=== শিক্ষার্থী ও সৃজনশীল কর্নার ===",
+        worksText,
+        "",
+        "=== সাম্প্রতিক ওয়েব পোস্ট ===",
+        postsText
+      ].filter(Boolean).join("\n");
     }
 
     function getTmAiReply(q) {
       const low = String(q || "").toLowerCase();
+      if (/(আমি কে|আমার নাম|আমার পরিচয়|আমার পরিচয়|who am i|my role|আমার রোল|আমার ইমেইল|my email)/.test(low)) {
+        if (!currentUser) {
+          return "আপনি এখন লগইন করা নেই—গেস্ট হিসেবে ওয়েবসাইটটি দেখছেন। উপরের ডান পাশের 'লগইন' বাটন দিয়ে Google অ্যাকাউন্টে লগইন করলে আপনার নাম ও পদবি আমি বলে দিতে পারব।";
+        }
+        const roleMeta = ROLE_META[currentUser.role] || { label: currentUser.role || "সদস্য" };
+        return `👤 আপনার পরিচয়:
+নাম: ${currentUser.name || "নাম দেওয়া নেই"}
+ইমেইল: ${currentUser.email || "—"}
+পদবি/রোল: ${roleMeta.label}`;
+      }
       if (/(ভর্তি|admission|ফর্ম|তারিখ|শেষ)/.test(low)) {
         return "📢 ভর্তি তথ্য:\n২০২৭ শিক্ষাবর্ষে প্লে থেকে নবম শ্রেণি পর্যন্ত ভর্তি চলছে। শেষ তারিখ ৩০ ডিসেম্বর ২০২৬।\n\nফোন: ০১৩০৯-১৩০৯২৪\nঠিকানা: ২এফভিকিউ+এম৯৬ আগুনিয়াতাইড়, সোনাতলা, বগুড়া।";
       }
       if (/(শিক্ষক|টিচার|স্যার|ম্যাডাম|teacher)/.test(low)) {
-        return "👨‍🏫 আমাদের শিক্ষকমণ্ডলী (৮ জন):\n" + TEACHERS.map(t => `• ${t.name} — ${t.subject}`).join("\n");
+        return `👨‍🏫 আমাদের শিক্ষকমণ্ডলী (${TEACHERS.length} জন):\n` + TEACHERS.map(t => {
+          const cleanRole = typeof getCleanBengaliRole === "function" ? (getCleanBengaliRole(t.role || "সহকারী শিক্ষক") || "সহকারী শিক্ষক") : (t.role || "সহকারী শিক্ষক");
+          return `• ${t.name} (${cleanRole}) — ${t.subject}`;
+        }).join("\n");
       }
       if (/(সর্বশেষ|নতুন পোস্ট|পোস্ট|latest|feed|পোস্ট কী)/.test(low)) {
         const newest = [...webPosts].sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0))[0];
@@ -2410,10 +2508,77 @@
       return "হ্যালো! আমি টিএম এআই অ্যাসিস্ট্যান্ট। এই ওয়েবসাইটের ভর্তি তথ্য, নোটিশ, শিক্ষকগণের তালিকা, শিক্ষার্থী কর্নার, সর্বশেষ পোস্ট বা যোগাযোগের ঠিকানা সম্পর্কে যেকোনো প্রশ্ন করুন!";
     }
 
+    async function askTmAi(question) {
+      if (tmAiBusy) return;
+      const q = String(question || "").trim();
+      if (!q) return;
+
+      tmAiBusy = true;
+      addAiMsg("u", q);
+      tmAiHistory.push({ role: "user", text: q });
+      if (tmAiHistory.length > 8) tmAiHistory = tmAiHistory.slice(-8);
+
+      const pendingBubble = addAiMsg("b", "চিন্তা করছি...");
+      const inp = document.getElementById("tmAiInput");
+      if (inp) inp.disabled = true;
+
+      const recentChat = tmAiHistory.slice(-6).map(m => `${m.role === "user" ? "ইউজার" : "টিএম এআই"}: ${m.text}`).join("\n");
+      const fullPrompt = [
+        "তুমি 'টিএম এআই অ্যাসিস্ট্যান্ট' — টি.এম মেমোরিয়াল একাডেমি স্কুল, সোনাতলা, বগুড়া-র অফিসিয়াল ওয়েবসাইট অ্যাসিস্ট্যান্ট।",
+        "নিয়মাবলি:",
+        "১. নিচের লাইভ ওয়েবসাইট ডেটা থেকেই স্কুলের নাম, শিক্ষক সংখ্যা, শিক্ষকদের পদবি/বিষয়, নোটিশ, অর্জন ও পেজের ঠিকানা ব্যবহার করে সঠিক ও সংক্ষিপ্ত উত্তর দেবে। কোনো সংখ্যা বা তথ্য বানিয়ে বলবে না।",
+        "২. ইউজার যদি 'আমি কে?' বা নিজের নাম/ইমেইল/রোল জানতে চায়, তাহলে 'বর্তমান ইউজার' অংশ দেখে স্পষ্টভাবে উত্তর দেবে (লগইন না থাকলে গেস্ট হিসেবে জানাবে)।",
+        "৩. স্কুলের বাইরে সাধারণ পড়াশোনা, অনুবাদ বা বুদ্ধি খাটানোর প্রশ্ন হলে সহজ বাংলায় (অথবা ইউজার যে ভাষায় জিজ্ঞেস করেছে সেই ভাষায়) সুন্দরভাবে উত্তর দেবে।",
+        "৪. উত্তর হবে ভদ্র, স্বাভাবিক, পরিষ্কার ও খুব বেশি লম্বা নয়। কোনো Markdown হ্যাশ/স্টার চিহ্ন অতিরিক্ত ব্যবহার করবে না।",
+        "",
+        buildTmAiSiteContext(),
+        "",
+        "=== সাম্প্রতিক কথোপকথন ===",
+        recentChat,
+        "",
+        `ইউজারের বর্তমান প্রশ্ন: ${q}`,
+        "টিএম এআই-এর উত্তর:"
+      ].join("\n");
+
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), 18000);
+
+      try {
+        const res = await fetch(TM_AI_COLONY_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ prompt: fullPrompt, forceShelf: "general" }),
+          signal: ctrl.signal
+        });
+        const data = await res.json().catch(() => null);
+        const reply = (res.ok && data && data.ok && data.answer) ? String(data.answer).trim() : "";
+        if (reply) {
+          pendingBubble.textContent = reply;
+          tmAiHistory.push({ role: "assistant", text: reply });
+        } else {
+          const fb = getTmAiReply(q);
+          pendingBubble.textContent = fb;
+          tmAiHistory.push({ role: "assistant", text: fb });
+        }
+      } catch (_) {
+        const fb = getTmAiReply(q);
+        pendingBubble.textContent = fb;
+        tmAiHistory.push({ role: "assistant", text: fb });
+      } finally {
+        clearTimeout(timer);
+        tmAiBusy = false;
+        if (inp) {
+          inp.disabled = false;
+          inp.focus();
+        }
+        tmMsgs.scrollTop = tmMsgs.scrollHeight;
+      }
+    }
+
     function toggleAiDrawer(open) {
       tmDrawer.classList.toggle("hidden", !open);
       if (open && tmMsgs.children.length === 0) {
-        addAiMsg("b", "হ্যালো! আমি টিএম এআই অ্যাসিস্ট্যান্ট। টি.এম মেমোরিয়াল একাডেমি স্কুলের ভর্তি, শিক্ষক, নোটিশ, সর্বশেষ পোস্ট বা যোগাযোগ সম্পর্কে যা জানতে চান জিজ্ঞেস করুন।");
+        addAiMsg("b", "হ্যালো! আমি টিএম এআই অ্যাসিস্ট্যান্ট। টি.এম মেমোরিয়াল একাডেমি স্কুলের তথ্য, ওয়েবসাইটের কোথায় কী আছে, আপনার নিজের প্রোফাইল তথ্য বা পড়াশোনার যেকোনো প্রশ্ন করতে পারেন।");
       }
     }
 
@@ -2427,16 +2592,13 @@
       const inp = document.getElementById("tmAiInput");
       const q = inp.value.trim();
       if (!q) return;
-      addAiMsg("u", q);
       inp.value = "";
-      setTimeout(() => addAiMsg("b", getTmAiReply(q)), 250);
+      askTmAi(q);
     });
 
     document.querySelectorAll(".ai-chip").forEach(btn => {
       btn.addEventListener("click", () => {
-        const q = btn.dataset.q;
-        addAiMsg("u", q);
-        setTimeout(() => addAiMsg("b", getTmAiReply(q)), 200);
+        askTmAi(btn.dataset.q);
       });
     });
 
