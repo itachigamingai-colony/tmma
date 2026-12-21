@@ -1723,6 +1723,7 @@
     let activeCreativeFilter = "all";
     let webPosts = [...STARTER_POSTS];
     let usersList = [];
+    let usersLoadState = "idle"; // idle | loading | ok | error
     let contactRequests = [];
 
     let unsubUserDoc = null;
@@ -2316,8 +2317,14 @@
 
     function subscribeUsersDirectory() {
       if (!firebaseReady || !db) return;
-      if (!currentUser || (currentUser.role !== "admin" && !isTeacherRole(currentUser.role))) return;
+      const canReadAllUsers = currentUser && (
+        currentUser.role === "admin" ||
+        isTeacherRole(currentUser.role) ||
+        ["rc_leader", "scout_leader", "gg_leader"].includes(currentUser.role)
+      );
+      if (!canReadAllUsers) return;
       if (unsubUsers) unsubUsers();
+      usersLoadState = "loading";
       unsubUsers = db.collection("users").onSnapshot(
         (snap) => {
           usersList = snap.docs.map(doc => ({ id: doc.id, ...doc.data() }));
@@ -2326,12 +2333,22 @@
             if (isAdminEmail(b.email)) return 1;
             return (b.lastLoginMs || 0) - (a.lastLoginMs || 0);
           });
+          usersLoadState = "ok";
           if (currentUser?.role === "admin") renderAdminUsers();
           if (typeof renderDirectory === "function") renderDirectory();
           if (typeof renderOrganizations === "function") renderOrganizations();
+          const modal = document.getElementById("orgMemberModal");
+          if (modal && !modal.classList.contains("hidden") && !document.getElementById("orgMemberEditId")?.value.trim()) {
+            if (typeof renderOrgMemberPickerList === "function") renderOrgMemberPickerList();
+          }
         },
         (err) => {
+          usersLoadState = "error";
           console.error("Users listener error:", err);
+          const modal = document.getElementById("orgMemberModal");
+          if (modal && !modal.classList.contains("hidden") && !document.getElementById("orgMemberEditId")?.value.trim()) {
+            if (typeof renderOrgMemberPickerList === "function") renderOrgMemberPickerList();
+          }
         }
       );
     }
@@ -2339,7 +2356,7 @@
     function subscribeAdminData() {
       if (!firebaseReady || !db) return;
       stopAdminListeners();
-      if (currentUser?.role === "admin" || isTeacherRole(currentUser?.role)) {
+      if (currentUser?.role === "admin" || isTeacherRole(currentUser?.role) || ["rc_leader", "scout_leader", "gg_leader"].includes(currentUser?.role)) {
         subscribeUsersDirectory();
       }
       if (currentUser?.role !== "admin") return;
@@ -5463,9 +5480,14 @@
         });
 
       if (!available.length) {
-        const emptyMsg = allRegistered.length === 0
-          ? "কোনো রেজিস্টার্ড অ্যাকাউন্ট লোড হয়নি"
-          : "সব রেজিস্টার্ড সদস্য ইতিমধ্যেই এই সংগঠনে যুক্ত আছেন";
+        let emptyMsg = "সব রেজিস্টার্ড সদস্য ইতিমধ্যেই এই সংগঠনে যুক্ত আছেন";
+        if (usersLoadState === "loading") {
+          emptyMsg = "শিক্ষার্থীদের তালিকা লোড হচ্ছে...";
+        } else if (usersLoadState === "error") {
+          emptyMsg = "Firestore Rules-এ তালিকা পড়ার অনুমতি নেই";
+        } else if (allRegistered.length === 0) {
+          emptyMsg = "এখনো অন্য কোনো শিক্ষার্থী/সদস্য রেজিস্টার করেননি";
+        }
         sel.innerHTML = `<option value="">${emptyMsg}</option>`;
         sel.disabled = true;
         addBtn.disabled = true;
@@ -5485,11 +5507,15 @@
     }
 
     async function ensureUsersListForPicker() {
-      if (!firebaseReady || !db || usersList.length > 0) return;
+      if (!firebaseReady || !db) return;
+      if (usersList.length > 0 && usersLoadState === "ok") return;
+      usersLoadState = "loading";
       try {
         const snap = await db.collection("users").get();
         usersList = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        usersLoadState = "ok";
       } catch (err) {
+        usersLoadState = "error";
         console.warn("Could not load users list for org picker:", err);
       }
     }
