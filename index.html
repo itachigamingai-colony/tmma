@@ -5432,7 +5432,7 @@
       }
       const nm = u.name || (u.email ? u.email.split("@")[0] : "সদস্য");
       const initials = nm.slice(0, 1).toUpperCase();
-      const roleLabel = ROLE_LABELS[u.role] || "ভিজিটর";
+      const roleLabel = (ROLE_META[u.role]?.label || "ভিজিটর");
       const acadParts = [];
       if (u.className) acadParts.push(`শ্রেণি: ${u.className}`);
       if (u.section) acadParts.push(`শাখা: ${u.section}`);
@@ -5498,7 +5498,7 @@
       sel.disabled = false;
       sel.innerHTML = `<option value="">-- ড্রপডাউন থেকে সদস্য সিলেক্ট করুন --</option>` + available.map(u => {
         const nm = u.name || (u.email ? u.email.split("@")[0] : "সদস্য");
-        const roleLabel = ROLE_LABELS[u.role] || "ভিজিটর";
+        const roleLabel = (ROLE_META[u.role]?.label || "ভিজিটর");
         const extra = u.className ? ` — শ্রেণি ${u.className}${u.roll ? `, রোল ${u.roll}` : ""}` : ` — ${roleLabel}`;
         return `<option value="${escapeHtml(u.id)}">${escapeHtml(nm + extra)}</option>`;
       }).join("");
