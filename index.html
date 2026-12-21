@@ -1584,11 +1584,14 @@
           <input id="orgMemberRoleInput" type="text" maxlength="40" placeholder="যেমন: সদস্য / দলনেতা / সহ-সম্পাদক" value="সদস্য" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-red-600" />
         </div>
 
-        <!-- Add Mode: Searchable Student/User Picker List -->
-        <div id="orgMemberPickerWrap" class="hidden space-y-2.5">
-          <label class="block text-xs font-bold text-slate-700">শিক্ষার্থী / সদস্য তালিকা থেকে সিলেক্ট করুন</label>
-          <input id="orgMemberSearchInput" type="search" placeholder="🔍 নাম, শ্রেণি, রোল বা ইমেইল দিয়ে খুঁজুন..." class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-xs focus:outline-none focus:ring-2 focus:ring-red-600" />
-          <div id="orgMemberPickerList" class="max-h-72 overflow-y-auto space-y-2 pr-1"></div>
+        <!-- Add Mode: Direct Dropdown Menu of Registered Accounts (excludes already-added members) -->
+        <div id="orgMemberPickerWrap" class="hidden space-y-3">
+          <div>
+            <label for="orgMemberAddSelect" class="block text-xs font-bold text-slate-700 mb-1">রেজিস্টার্ড অ্যাকাউন্ট নির্বাচন করুন *</label>
+            <select id="orgMemberAddSelect" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-red-600"></select>
+          </div>
+          <div id="orgMemberSelectedPreview" class="hidden flex items-center gap-3 p-3 rounded-2xl bg-slate-50 border border-slate-200"></div>
+          <button id="confirmAddOrgMemberBtn" type="button" disabled class="w-full bg-red-600 hover:bg-red-700 disabled:bg-slate-300 disabled:cursor-not-allowed text-white font-bold text-sm py-2.5 rounded-xl transition">সদস্য যোগ করুন</button>
         </div>
 
         <!-- Edit Mode (and self-edit): Manual Fields -->
@@ -5397,26 +5400,61 @@
       });
     }
 
-    function renderOrgMemberPickerList() {
-      const listEl = document.getElementById("orgMemberPickerList");
-      const orgSel = document.getElementById("orgMemberOrgSelect");
-      const searchEl = document.getElementById("orgMemberSearchInput");
-      if (!listEl || !orgSel) return;
-      const targetOrgId = orgSel.value;
-      const q = (searchEl?.value || "").trim().toLowerCase();
+    function renderOrgMemberSelectedPreview() {
+      const sel = document.getElementById("orgMemberAddSelect");
+      const preview = document.getElementById("orgMemberSelectedPreview");
+      const addBtn = document.getElementById("confirmAddOrgMemberBtn");
+      if (!sel || !preview || !addBtn) return;
+      const uid = sel.value;
+      const u = usersList.find(x => x.id === uid);
+      if (!u) {
+        preview.classList.add("hidden");
+        preview.innerHTML = "";
+        addBtn.disabled = true;
+        return;
+      }
+      const nm = u.name || (u.email ? u.email.split("@")[0] : "সদস্য");
+      const initials = nm.slice(0, 1).toUpperCase();
+      const roleLabel = ROLE_LABELS[u.role] || "ভিজিটর";
+      const acadParts = [];
+      if (u.className) acadParts.push(`শ্রেণি: ${u.className}`);
+      if (u.section) acadParts.push(`শাখা: ${u.section}`);
+      if (u.roll) acadParts.push(`রোল: ${u.roll}`);
+      const acadStr = acadParts.join(" • ");
+      const avatarHtml = u.photo
+        ? `<img src="${escapeHtml(u.photo)}" alt="" class="w-12 h-12 rounded-full object-cover border border-slate-200 shrink-0" />`
+        : `<div class="w-12 h-12 rounded-full bg-red-100 text-red-700 font-bold text-base flex items-center justify-center shrink-0">${escapeHtml(initials)}</div>`;
 
+      preview.innerHTML = `
+        ${avatarHtml}
+        <div class="min-w-0 flex-1">
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <span class="font-bold text-sm text-slate-900 truncate">${escapeHtml(nm)}</span>
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-white border border-slate-200 text-slate-600">${escapeHtml(roleLabel)}</span>
+          </div>
+          ${acadStr ? `<div class="text-xs font-medium text-red-700 truncate mt-0.5">${escapeHtml(acadStr)}</div>` : ""}
+          <div class="text-[11px] text-slate-500 truncate">${escapeHtml(u.email || "")}</div>
+        </div>
+      `;
+      preview.classList.remove("hidden");
+      addBtn.disabled = false;
+    }
+
+    function renderOrgMemberPickerList() {
+      const sel = document.getElementById("orgMemberAddSelect");
+      const orgSel = document.getElementById("orgMemberOrgSelect");
+      const addBtn = document.getElementById("confirmAddOrgMemberBtn");
+      if (!sel || !orgSel || !addBtn) return;
+
+      const targetOrgId = orgSel.value;
+      // Exclude anyone already added to this organization
       const existingUids = new Set(
         orgMembersList.filter(m => m.orgId === targetOrgId && m.memberUid).map(m => m.memberUid)
       );
 
-      const candidates = usersList
-        .filter(u => !isAdminEmail(u.email))
-        .filter(u => {
-          if (!q) return true;
-          const hay = [u.name, u.email, u.className, u.section, u.roll, ROLE_LABELS[u.role] || u.role]
-            .filter(Boolean).join(" ").toLowerCase();
-          return hay.includes(q);
-        })
+      const allRegistered = usersList.filter(u => !isAdminEmail(u.email));
+      const available = allRegistered
+        .filter(u => !existingUids.has(u.id))
         .sort((a, b) => {
           const aStu = a.role === "student" ? 0 : 1;
           const bStu = b.role === "student" ? 0 : 1;
@@ -5424,76 +5462,26 @@
           return (a.name || a.email || "").localeCompare(b.name || b.email || "", "bn");
         });
 
-      if (!candidates.length) {
-        listEl.innerHTML = `<div class="text-center py-6 px-3 rounded-2xl bg-slate-50 border border-dashed border-slate-300 text-xs text-slate-500">
-          ${usersList.filter(u => !isAdminEmail(u.email)).length === 0
-            ? "কোনো রেজিস্টার্ড শিক্ষার্থী তালিকা লোড হয়নি। অ্যাডমিন বা শিক্ষক অ্যাকাউন্টে লগইন আছেন কি না যাচাই করুন।"
-            : "সার্চের সাথে মিলে যাওয়া কোনো শিক্ষার্থী পাওয়া যায়নি।"}
-        </div>`;
+      if (!available.length) {
+        const emptyMsg = allRegistered.length === 0
+          ? "কোনো রেজিস্টার্ড অ্যাকাউন্ট লোড হয়নি"
+          : "সব রেজিস্টার্ড সদস্য ইতিমধ্যেই এই সংগঠনে যুক্ত আছেন";
+        sel.innerHTML = `<option value="">${emptyMsg}</option>`;
+        sel.disabled = true;
+        addBtn.disabled = true;
+        renderOrgMemberSelectedPreview();
         return;
       }
 
-      listEl.innerHTML = candidates.map(u => {
-        const added = existingUids.has(u.id);
-        const nm = u.name || (u.email ? u.email.split("@")[0] : "শিক্ষার্থী");
-        const initials = nm.slice(0, 1).toUpperCase();
+      sel.disabled = false;
+      sel.innerHTML = `<option value="">-- ড্রপডাউন থেকে সদস্য সিলেক্ট করুন --</option>` + available.map(u => {
+        const nm = u.name || (u.email ? u.email.split("@")[0] : "সদস্য");
         const roleLabel = ROLE_LABELS[u.role] || "ভিজিটর";
-        const acadParts = [];
-        if (u.className) acadParts.push(`শ্রেণি: ${u.className}`);
-        if (u.section) acadParts.push(`শাখা: ${u.section}`);
-        if (u.roll) acadParts.push(`রোল: ${u.roll}`);
-        const acadStr = acadParts.join(" • ");
-        const avatarHtml = u.photo
-          ? `<img src="${escapeHtml(u.photo)}" alt="" class="w-10 h-10 rounded-full object-cover border border-slate-200 shrink-0" />`
-          : `<div class="w-10 h-10 rounded-full bg-red-100 text-red-700 font-bold text-sm flex items-center justify-center shrink-0">${escapeHtml(initials)}</div>`;
-
-        return `<div class="flex items-center gap-2.5 p-2.5 rounded-2xl border ${added ? "bg-emerald-50/70 border-emerald-200" : "bg-slate-50 border-slate-200 hover:border-red-300"} transition">
-          ${avatarHtml}
-          <div class="min-w-0 flex-1">
-            <div class="flex items-center gap-1.5 flex-wrap">
-              <span class="font-bold text-xs text-slate-900 truncate">${escapeHtml(nm)}</span>
-              <span class="px-1.5 py-0.5 rounded-full text-[9px] font-semibold bg-white border border-slate-200 text-slate-600">${escapeHtml(roleLabel)}</span>
-            </div>
-            ${acadStr ? `<div class="text-[11px] font-medium text-red-700 truncate mt-0.5">${escapeHtml(acadStr)}</div>` : ""}
-            <div class="text-[10px] text-slate-500 truncate">${escapeHtml(u.email || "")}</div>
-          </div>
-          <button type="button" data-pick-uid="${escapeHtml(u.id)}" ${added ? "disabled" : ""} class="shrink-0 px-2.5 py-1.5 rounded-xl text-[11px] font-bold transition ${added ? "bg-emerald-600 text-white cursor-default opacity-90" : "bg-red-600 hover:bg-red-700 text-white"}">
-            ${added ? "✓ যুক্ত" : "+ যোগ করুন"}
-          </button>
-        </div>`;
+        const extra = u.className ? ` — শ্রেণি ${u.className}${u.roll ? `, রোল ${u.roll}` : ""}` : ` — ${roleLabel}`;
+        return `<option value="${escapeHtml(u.id)}">${escapeHtml(nm + extra)}</option>`;
       }).join("");
-
-      listEl.querySelectorAll("[data-pick-uid]").forEach(btn => {
-        btn.addEventListener("click", async () => {
-          const uid = btn.dataset.pickUid;
-          const u = usersList.find(x => x.id === uid);
-          const orgId = orgSel.value;
-          if (!u || !orgId || !canManageOrg(orgId)) return;
-          btn.disabled = true;
-          btn.textContent = "যোগ হচ্ছে...";
-          try {
-            const designation = document.getElementById("orgMemberRoleInput").value.trim() || "সদস্য";
-            await d1Db.collection("orgMembers").add({
-              orgId,
-              memberUid: u.id,
-              name: u.name || (u.email ? u.email.split("@")[0] : "শিক্ষার্থী"),
-              designation,
-              className: u.className || "",
-              section: u.section || "",
-              roll: u.roll || "",
-              photo: u.photo || "",
-              createdAtMs: Date.now()
-            });
-            showToast(`${u.name || "শিক্ষার্থী"} সংগঠনে যুক্ত হয়েছেন!`);
-            renderOrgMemberPickerList();
-          } catch (err) {
-            console.error("Add picked org member error:", err);
-            showToast("সদস্য যোগ করা যায়নি—আবার চেষ্টা করুন।", "err");
-            btn.disabled = false;
-            btn.textContent = "+ যোগ করুন";
-          }
-        });
-      });
+      sel.value = "";
+      renderOrgMemberSelectedPreview();
     }
 
     async function ensureUsersListForPicker() {
@@ -5524,8 +5512,6 @@
       document.getElementById("orgMemberSectionInput").value = member ? (member.section || "") : "";
       document.getElementById("orgMemberRollInput").value = member ? (member.roll || "") : "";
       document.getElementById("orgMemberPhotoInput").value = "";
-      const searchEl = document.getElementById("orgMemberSearchInput");
-      if (searchEl) searchEl.value = "";
 
       const orgSel = document.getElementById("orgMemberOrgSelect");
       const opts = organizationsList.filter(o => isSelfOnly ? o.id === member.orgId : allowed.includes(o.id));
@@ -5541,7 +5527,7 @@
         uidSel.value = member?.memberUid || "";
       }
 
-      // Add mode: show searchable student list, hide manual typing fields
+      // Add mode: pure dropdown of registered accounts, hide manual typing fields
       document.getElementById("orgMemberPickerWrap")?.classList.toggle("hidden", !isAdd);
       document.getElementById("orgMemberManualPhotoWrap")?.classList.toggle("hidden", isAdd);
       document.getElementById("orgMemberManualNameWrap")?.classList.toggle("hidden", isAdd);
@@ -5573,9 +5559,52 @@
       }
     }
 
-    document.getElementById("orgMemberSearchInput")?.addEventListener("input", renderOrgMemberPickerList);
+    document.getElementById("orgMemberAddSelect")?.addEventListener("change", renderOrgMemberSelectedPreview);
     document.getElementById("orgMemberOrgSelect")?.addEventListener("change", () => {
       if (!document.getElementById("orgMemberEditId").value.trim()) renderOrgMemberPickerList();
+    });
+    document.getElementById("confirmAddOrgMemberBtn")?.addEventListener("click", async () => {
+      const sel = document.getElementById("orgMemberAddSelect");
+      const orgSel = document.getElementById("orgMemberOrgSelect");
+      const addBtn = document.getElementById("confirmAddOrgMemberBtn");
+      if (!sel || !orgSel || !addBtn) return;
+      const uid = sel.value;
+      const orgId = orgSel.value;
+      const u = usersList.find(x => x.id === uid);
+      if (!u || !orgId || !canManageOrg(orgId)) return;
+
+      // Double-check not already added in this org
+      if (orgMembersList.some(m => m.orgId === orgId && m.memberUid === u.id)) {
+        showToast("এই সদস্য ইতিমধ্যেই এই সংগঠনে যুক্ত আছেন।", "err");
+        renderOrgMemberPickerList();
+        return;
+      }
+
+      addBtn.disabled = true;
+      addBtn.textContent = "যোগ হচ্ছে...";
+      try {
+        const designation = document.getElementById("orgMemberRoleInput").value.trim() || "সদস্য";
+        await d1Db.collection("orgMembers").add({
+          orgId,
+          memberUid: u.id,
+          name: u.name || (u.email ? u.email.split("@")[0] : "সদস্য"),
+          designation,
+          className: u.className || "",
+          section: u.section || "",
+          roll: u.roll || "",
+          photo: u.photo || "",
+          createdAtMs: Date.now()
+        });
+        showToast(`${u.name || "সদস্য"} সংগঠনে যুক্ত হয়েছেন!`);
+        addBtn.textContent = "সদস্য যোগ করুন";
+        // Refresh dropdown so the newly added member disappears from it immediately
+        renderOrgMemberPickerList();
+      } catch (err) {
+        console.error("Add dropdown org member error:", err);
+        showToast("সদস্য যোগ করা যায়নি—আবার চেষ্টা করুন।", "err");
+        addBtn.textContent = "সদস্য যোগ করুন";
+        addBtn.disabled = false;
+      }
     });
 
     document.getElementById("addOrgMemberBtn")?.addEventListener("click", () => openOrgMemberModal(null));
