@@ -431,6 +431,7 @@
       <div class="relative flex items-center gap-2 shrink-0">
         <button id="themeToggleBtn" type="button" title="থিম পরিবর্তন করুন" aria-label="থিম পরিবর্তন করুন" class="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 border border-slate-200 flex items-center justify-center text-base transition shrink-0">☀️</button>
           <button id="authHeaderBtn" type="button" class="inline-flex items-center gap-2 bg-red-600 hover:bg-red-700 text-white text-sm font-semibold px-4 py-2 rounded-full shadow-sm transition whitespace-nowrap">
+          <img id="authBtnAvatar" src="" alt="" class="hidden w-5 h-5 rounded-full object-cover border border-white/80 shrink-0" />
           <span id="authBtnIcon">🔐</span>
           <span id="authBtnLabel">লগইন</span>
         </button>
@@ -438,7 +439,7 @@
         <!-- Account Popover when logged in -->
         <div id="accountMenu" class="hidden absolute top-12 right-0 w-64 bg-white rounded-2xl shadow-xl border border-slate-200 p-4 z-50">
           <div class="flex items-center gap-3 pb-3 border-b border-slate-100">
-            <div id="accAvatar" class="w-10 h-10 rounded-full bg-red-100 text-red-700 font-bold flex items-center justify-center shrink-0">U</div>
+            <div id="accAvatar" class="w-10 h-10 rounded-full bg-red-100 text-red-700 font-bold flex items-center justify-center shrink-0 overflow-hidden">U</div>
             <div class="min-w-0">
               <div id="accName" class="font-bold text-sm text-slate-900 truncate">ইউজার</div>
               <div id="accEmail" class="text-xs text-slate-500 truncate">user@gmail.com</div>
@@ -449,7 +450,15 @@
             <span id="accRoleBadge" class="px-2.5 py-1 rounded-full font-semibold bg-red-100 text-red-700">ভিজিটর</span>
           </div>
           
-          <button id="changeNameBtn" type="button" class="w-full mb-2 text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-800 py-2 rounded-xl transition">✏️ নাম পরিবর্তন করুন</button>
+          <button id="openDirectoryBtn" type="button" class="hidden w-full mb-2 text-xs font-semibold bg-blue-50 hover:bg-blue-100 text-blue-800 border border-blue-200 py-2 rounded-xl transition">👥 শিক্ষক ও শিক্ষার্থী ডিরেক্টরি</button>
+          <button id="changeNameBtn" type="button" class="w-full mb-2 text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-800 py-2 rounded-xl transition">✏️ প্রোফাইল এডিট করুন</button>
+          <div class="w-full mb-2 flex items-center justify-between gap-2 px-3 py-1.5 rounded-xl bg-slate-50 border border-slate-200">
+            <span id="langToggleLabel" class="text-xs font-semibold text-slate-700">🌐 ভাষা</span>
+            <div class="inline-flex rounded-lg overflow-hidden border border-slate-200 bg-white">
+              <button id="langBtnBn" type="button" class="px-2.5 py-1 text-[11px] font-bold bg-red-600 text-white transition">বাংলা</button>
+              <button id="langBtnEn" type="button" class="px-2.5 py-1 text-[11px] font-bold text-slate-700 hover:bg-slate-100 transition">English</button>
+            </div>
+          </div>
           <button id="logoutBtn" type="button" class="w-full text-xs font-semibold bg-rose-50 hover:bg-rose-100 text-rose-700 py-2 rounded-xl transition">লগআউট</button>
         </div>
       </div>
@@ -789,6 +798,18 @@
         </div>
         <div id="orgPostsList" class="space-y-4"></div>
       </div>
+
+      <!-- Organization Members Section -->
+      <div class="space-y-4 pt-4 border-t border-slate-200">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h3 id="orgMembersHeading" class="text-lg font-bold text-slate-900">👥 সংগঠনের সদস্য তালিকা</h3>
+            <p id="orgMembersSub" class="text-xs text-slate-500 mt-0.5">সংশ্লিষ্ট সংগঠনের দলনেতা, সহকারী শিক্ষক ও অ্যাডমিন সদস্য যোগ, এডিট ও রিমুভ করতে পারবেন। সদস্যরা নিজের নাম ও ছবি এডিট করতে পারবেন।</p>
+          </div>
+          <button id="addOrgMemberBtn" type="button" class="hidden px-4 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-bold shadow-sm transition whitespace-nowrap">＋ সদস্য অ্যাড করুন</button>
+        </div>
+        <div id="orgMembersGrid" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+      </div>
     </section>
 
     <!-- ==================== CONTACT VIEW ==================== -->
@@ -860,6 +881,40 @@
       <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
         <div class="px-5 py-3.5 border-b border-slate-100 font-bold text-sm text-slate-900">যোগাযোগ ও পদবি আবেদনসমূহ</div>
         <div id="adminRequestsList" class="divide-y divide-slate-100"></div>
+      </div>
+
+      <!-- Cloudflare R2 Storage Settings (Admin Only) -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="px-5 py-3.5 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2">
+          <div class="font-bold text-sm text-slate-900">☁️ Cloudflare D1 / R2 স্টোরেজ সেটিংস (ঐচ্ছিক)</div>
+          <span id="r2StatusBadge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600">ফায়ারস্টোর ফলব্যাক চালু</span>
+        </div>
+        <form id="r2SettingsForm" class="p-5 space-y-3">
+          <p class="text-xs text-slate-600 leading-relaxed">
+            আপনার Cloudflare R2 Worker আপলোড URL ও Public URL এখানে বসালে নতুন আপলোড করা সব পোস্ট, প্রোফাইল ও সংগঠনের ছবি সরাসরি <b>R2</b>-তে সেভ হবে। খালি রাখলে আগের মতোই কম্প্রেসড ছবি Firestore-এ সেভ হবে।
+          </p>
+          <div class="grid sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">R2 Worker Upload URL</label>
+              <input id="r2UploadUrlInput" type="url" placeholder="https://tmma-r2.yourname.workers.dev/upload" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-xs focus:outline-none focus:ring-2 focus:ring-red-600" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">R2 Public Base URL</label>
+              <input id="r2PublicUrlInput" type="url" placeholder="https://pub-xxxxx.r2.dev" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-xs focus:outline-none focus:ring-2 focus:ring-red-600" />
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Upload Secret Key (ঐচ্ছিক)</label>
+            <input id="r2ApiKeyInput" type="password" autocomplete="off" placeholder="Worker-এ X-Upload-Key সেট করা থাকলে দিন" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-xs focus:outline-none focus:ring-2 focus:ring-red-600" />
+          </div>
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+            <label class="inline-flex items-center gap-2 text-xs font-semibold text-slate-700 cursor-pointer">
+              <input id="r2EnabledToggle" type="checkbox" class="rounded border-slate-300 text-red-600 focus:ring-red-500" />
+              <span>D1 / R2 আপলোড চালু করুন</span>
+            </label>
+            <button type="submit" class="px-5 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-bold transition">D1 / R2 সেটিংস সেভ করুন</button>
+          </div>
+        </form>
       </div>
     </section>
 
@@ -1063,7 +1118,17 @@
       <p class="text-xs text-slate-600 leading-relaxed">
         এই নামটি আপনার অ্যাকাউন্ট ও ওয়েবসাইটের পোস্টে দেখাবে। একাধিক ব্যবহারকারী একই নাম ব্যবহার করতে পারবেন—কারণ আপনার <b>Gmail</b>-ই আপনার ইউনিক পরিচয়।
       </p>
-      <form id="nameSetupForm" class="space-y-3">
+      <form id="nameSetupForm" class="space-y-3 max-h-[75vh] overflow-y-auto pr-1">
+        <div class="flex flex-col items-center gap-2 pb-1">
+          <label for="profilePhotoInput" class="cursor-pointer group relative">
+            <div class="w-20 h-20 rounded-full bg-slate-100 border-2 border-dashed border-red-300 flex items-center justify-center overflow-hidden group-hover:border-red-500 transition">
+              <img id="profilePhotoPreview" src="" alt="প্রোফাইল ছবি" class="hidden w-full h-full object-cover" />
+              <span id="profilePhotoPlaceholder" class="text-center px-1 text-[10px] font-semibold text-red-600 leading-tight">📷<br/>প্রোফাইল ছবি</span>
+            </div>
+          </label>
+          <input id="profilePhotoInput" type="file" accept="image/*" class="hidden" />
+          <label for="profilePhotoInput" class="cursor-pointer text-[11px] font-semibold text-red-600 hover:underline">ছবি যোগ বা পরিবর্তন করুন</label>
+        </div>
         <div>
           <label class="block text-xs font-bold text-slate-700 mb-1">আপনার নাম</label>
           <input id="displayNameInput" type="text" required maxlength="60" placeholder="যেমন: রাফি আহমেদ / Rafi Ahmed" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-red-600" />
@@ -1079,6 +1144,20 @@
             <option value="student">শিক্ষার্থী</option>
             <option value="teacher">শিক্ষক</option>
           </select>
+        </div>
+        <div id="studentAcademicWrap" class="hidden grid grid-cols-3 gap-2">
+          <div>
+            <label class="block text-[11px] font-bold text-slate-700 mb-1">শ্রেণি</label>
+            <input id="studentClassInput" type="text" maxlength="20" placeholder="যেমন: নবম" class="w-full px-2.5 py-2 rounded-xl border border-slate-300 text-xs focus:outline-none focus:ring-2 focus:ring-red-600" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-slate-700 mb-1">শাখা</label>
+            <input id="studentSectionInput" type="text" maxlength="20" placeholder="যেমন: ক / A" class="w-full px-2.5 py-2 rounded-xl border border-slate-300 text-xs focus:outline-none focus:ring-2 focus:ring-red-600" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-slate-700 mb-1">রোল</label>
+            <input id="studentRollInput" type="text" maxlength="10" placeholder="যেমন: ০৫" class="w-full px-2.5 py-2 rounded-xl border border-slate-300 text-xs focus:outline-none focus:ring-2 focus:ring-red-600" />
+          </div>
         </div>
         <div id="requestedOrgRoleWrap" class="hidden">
           <label id="requestedOrgRoleLabel" class="block text-xs font-bold text-slate-700 mb-1">সংগঠনের পদবি (ঐচ্ছিক অনুরোধ)</label>
@@ -1313,6 +1392,106 @@
         <div class="flex items-center justify-end gap-2 pt-2">
           <button id="cancelOrgPostBtn" type="button" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">বাতিল</button>
           <button type="submit" class="px-5 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-bold shadow-sm transition">পোস্ট করুন</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+
+  <!-- ==================== READ-ONLY DIRECTORY MODAL (Teachers & Admin) ==================== -->
+  <div id="directoryModal" class="hidden fixed inset-0 z-[90] bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl shadow-2xl border border-slate-200 w-full max-w-3xl max-h-[88vh] flex flex-col overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between gap-2">
+        <div>
+          <h3 id="directoryModalTitle" class="text-lg font-bold text-slate-900">👥 শিক্ষক ও শিক্ষার্থী ডিরেক্টরি</h3>
+          <p id="directoryModalSub" class="text-xs text-slate-500">শিক্ষকগণ শুধু দেখতে পারবেন। পরিবর্তন করার ক্ষমতা শুধু অ্যাডমিনের।</p>
+        </div>
+        <button id="closeDirectoryModal" type="button" class="w-8 h-8 rounded-full hover:bg-slate-100 flex items-center justify-center text-slate-500">✕</button>
+      </div>
+      <div class="px-5 py-3 border-b border-slate-100 bg-slate-50 flex flex-wrap items-center gap-2">
+        <input id="directorySearchInput" type="search" placeholder="নাম, ইমেইল, শ্রেণি বা রোল খুঁজুন..." class="flex-1 min-w-[180px] px-3.5 py-2 rounded-xl border border-slate-300 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-red-600" />
+        <select id="directoryRoleFilter" class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold bg-white focus:outline-none focus:ring-2 focus:ring-red-600">
+          <option value="all">সকল সদস্য</option>
+          <option value="teachers">শুধু শিক্ষক</option>
+          <option value="students">শুধু শিক্ষার্থী</option>
+          <option value="pending">ভিজিটর / পেন্ডিং</option>
+        </select>
+      </div>
+      <div id="directoryList" class="flex-1 overflow-y-auto divide-y divide-slate-100 p-2"></div>
+    </div>
+  </div>
+
+  <!-- ==================== ANNUAL CLASS/SECTION/ROLL ROLLOVER MODAL (Jan 1 Auto Prompt) ==================== -->
+  <div id="annualRolloverModal" class="hidden fixed inset-0 z-[96] bg-black/65 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl shadow-2xl border border-slate-200 w-full max-w-md p-6 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 id="rolloverTitle" class="text-lg font-bold text-slate-900">📅 বার্ষিক শ্রেণি ও রোল আপডেট</h3>
+      </div>
+      <p id="rolloverDesc" class="text-xs text-slate-600 leading-relaxed">
+        নতুন শিক্ষাবর্ষ শুরু হয়েছে! আপনার নতুন শ্রেণি, শাখা ও রোল নম্বর আপডেট করুন। আগের বছরের তথ্য সংরক্ষিত থাকবে।
+      </p>
+      <form id="annualRolloverForm" class="space-y-3">
+        <div class="grid grid-cols-3 gap-2">
+          <div>
+            <label class="block text-[11px] font-bold text-slate-700 mb-1">নতুন শ্রেণি *</label>
+            <input id="rolloverClassInput" type="text" required maxlength="20" placeholder="যেমন: দশম" class="w-full px-2.5 py-2 rounded-xl border border-slate-300 text-xs focus:outline-none focus:ring-2 focus:ring-red-600" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-slate-700 mb-1">শাখা</label>
+            <input id="rolloverSectionInput" type="text" maxlength="20" placeholder="যেমন: ক / A" class="w-full px-2.5 py-2 rounded-xl border border-slate-300 text-xs focus:outline-none focus:ring-2 focus:ring-red-600" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-slate-700 mb-1">নতুন রোল *</label>
+            <input id="rolloverRollInput" type="text" required maxlength="10" placeholder="যেমন: ০১" class="w-full px-2.5 py-2 rounded-xl border border-slate-300 text-xs focus:outline-none focus:ring-2 focus:ring-red-600" />
+          </div>
+        </div>
+        <button id="saveRolloverBtn" type="submit" class="w-full bg-red-600 hover:bg-red-700 text-white font-bold text-sm py-2.5 rounded-xl transition">আপডেট সেভ করুন</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== ORGANIZATION MEMBER ADD/EDIT MODAL ==================== -->
+  <div id="orgMemberModal" class="hidden fixed inset-0 z-[88] bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl shadow-2xl border border-slate-200 w-full max-w-md p-6 space-y-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <h3 id="orgMemberModalTitle" class="text-lg font-bold text-slate-900">সংগঠনের সদস্য যোগ করুন</h3>
+        <button id="closeOrgMemberModal" type="button" class="w-8 h-8 rounded-full hover:bg-slate-100 flex items-center justify-center text-slate-500">✕</button>
+      </div>
+      <form id="orgMemberForm" class="space-y-3">
+        <input type="hidden" id="orgMemberEditId" value="" />
+        <div class="flex flex-col items-center gap-2">
+          <label for="orgMemberPhotoInput" class="cursor-pointer group relative">
+            <div class="w-20 h-20 rounded-full bg-slate-100 border-2 border-dashed border-red-300 flex items-center justify-center overflow-hidden group-hover:border-red-500 transition">
+              <img id="orgMemberPhotoPreview" src="" alt="সদস্যের ছবি" class="hidden w-full h-full object-cover" />
+              <span id="orgMemberPhotoPlaceholder" class="text-center px-1 text-[10px] font-semibold text-red-600 leading-tight">📷<br/>ছবি দিন</span>
+            </div>
+          </label>
+          <input id="orgMemberPhotoInput" type="file" accept="image/*" class="hidden" />
+        </div>
+        <div id="orgMemberOrgWrap">
+          <label class="block text-xs font-bold text-slate-700 mb-1">সংগঠন *</label>
+          <select id="orgMemberOrgSelect" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-red-600"></select>
+        </div>
+        <div id="orgMemberAccountWrap">
+          <label class="block text-xs font-bold text-slate-700 mb-1">রেজিস্টার্ড অ্যাকাউন্ট লিংক (ঐচ্ছিক)</label>
+          <select id="orgMemberUidSelect" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-red-600"></select>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">সদস্যের নাম *</label>
+          <input id="orgMemberNameInput" type="text" required maxlength="60" placeholder="যেমন: তানভীর হাসান" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-red-600" />
+        </div>
+        <div id="orgMemberRoleWrap">
+          <label class="block text-xs font-bold text-slate-700 mb-1">দলীয় পদবি / দায়িত্ব</label>
+          <input id="orgMemberRoleInput" type="text" maxlength="40" placeholder="যেমন: সদস্য / দলনেতা / সহ-সম্পাদক" value="সদস্য" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-red-600" />
+        </div>
+        <div id="orgMemberAcademicWrap" class="grid grid-cols-3 gap-2">
+          <input id="orgMemberClassInput" type="text" maxlength="20" placeholder="শ্রেণি" class="w-full px-2.5 py-2 rounded-xl border border-slate-300 text-xs focus:outline-none focus:ring-2 focus:ring-red-600" />
+          <input id="orgMemberSectionInput" type="text" maxlength="20" placeholder="শাখা" class="w-full px-2.5 py-2 rounded-xl border border-slate-300 text-xs focus:outline-none focus:ring-2 focus:ring-red-600" />
+          <input id="orgMemberRollInput" type="text" maxlength="10" placeholder="রোল" class="w-full px-2.5 py-2 rounded-xl border border-slate-300 text-xs focus:outline-none focus:ring-2 focus:ring-red-600" />
+        </div>
+        <div class="flex items-center gap-2 pt-1">
+          <button id="saveOrgMemberBtn" type="submit" class="flex-1 bg-red-600 hover:bg-red-700 text-white font-bold text-sm py-2.5 rounded-xl transition">সেভ করুন</button>
+          <button id="deleteOrgMemberBtn" type="button" class="hidden bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold text-sm px-4 py-2.5 rounded-xl transition">রিমুভ</button>
         </div>
       </form>
     </div>
@@ -1588,6 +1767,208 @@
     document.getElementById("feedTabWeb").addEventListener("click", () => switchFeedTab("web"));
     document.getElementById("feedTabFb").addEventListener("click", () => switchFeedTab("fb"));
 
+    let uiLang = "bn";
+    try { const _savedLang = localStorage.getItem("tmma_lang"); if (_savedLang === "en" || _savedLang === "bn") uiLang = _savedLang; } catch (_) {}
+    const D1_DEFAULT_BASE = "https://tmma-d1-api.t25338774.workers.dev";
+    let storageSettings = {
+      r2Enabled: true,
+      r2UploadUrl: D1_DEFAULT_BASE + "/upload",
+      r2PublicUrl: D1_DEFAULT_BASE + "/img",
+      r2ApiKey: ""
+    };
+
+    // ---------- Cloudflare D1 Hybrid Content Client ----------
+    // All website posts/content -> Cloudflare D1 (5 GB free, zero egress).
+    // Profiles (users, teachers) & settings -> Firebase Firestore (1 GiB free).
+    const D1_COLLECTIONS = new Set([
+      "posts", "achievements", "creativeWorks", "gallery", "notices",
+      "organizations", "orgPosts", "orgMembers", "fbPosts",
+      "contactRequests", "reactions"
+    ]);
+    const _d1Listeners = new Map();
+    const _d1Cache = new Map();
+
+    function getD1BaseUrl() {
+      const u = (storageSettings.r2UploadUrl || D1_DEFAULT_BASE).trim().replace(/\/+$/, "");
+      return u.endsWith("/upload") ? u.slice(0, -7) : u;
+    }
+
+    function _d1Headers(extra = {}) {
+      const h = { ...extra };
+      if (storageSettings.r2ApiKey) h["X-Upload-Key"] = storageSettings.r2ApiKey;
+      return h;
+    }
+
+    function _d1BuildSnap(docs) {
+      return {
+        empty: docs.length === 0,
+        size: docs.length,
+        docs: docs.map((d) => ({
+          id: d.id,
+          exists: true,
+          data: () => {
+            const copy = { ...d };
+            delete copy.id;
+            return copy;
+          }
+        })),
+        forEach(fn) {
+          this.docs.forEach(fn);
+        }
+      };
+    }
+
+    async function _d1FetchCollection(col) {
+      const base = getD1BaseUrl();
+      const res = await fetch(`${base}/api/${encodeURIComponent(col)}`, {
+        method: "GET",
+        cache: "no-store"
+      });
+      if (!res.ok) throw new Error(`D1 GET ${col} failed (${res.status})`);
+      const rows = await res.json();
+      return Array.isArray(rows) ? rows : [];
+    }
+
+    function _d1Notify(col, rows) {
+      _d1Cache.set(col, rows);
+      const list = _d1Listeners.get(col);
+      if (!list || !list.length) return;
+      list.forEach((entry) => {
+        let sorted = [...rows];
+        if (entry.orderField) {
+          const f = entry.orderField;
+          const mult = entry.orderDir === "asc" ? 1 : -1;
+          sorted.sort((a, b) => ((a[f] || 0) - (b[f] || 0)) * mult);
+        }
+        try {
+          entry.cb(_d1BuildSnap(sorted));
+        } catch (e) {
+          console.error("D1 snapshot handler error:", col, e);
+        }
+      });
+    }
+
+    async function _d1Refresh(col) {
+      try {
+        const rows = await _d1FetchCollection(col);
+        _d1Notify(col, rows);
+        return rows;
+      } catch (err) {
+        console.warn("D1 refresh error:", col, err);
+        const list = _d1Listeners.get(col) || [];
+        list.forEach((entry) => {
+          if (typeof entry.errCb === "function") entry.errCb(err);
+        });
+        return _d1Cache.get(col) || [];
+      }
+    }
+
+    const d1Db = {
+      collection(col) {
+        const base = getD1BaseUrl();
+        const makeColApi = (orderField = null, orderDir = "desc") => ({
+          orderBy(field, dir = "desc") {
+            return makeColApi(field, dir);
+          },
+          onSnapshot(cb, errCb) {
+            const entry = { cb, errCb, orderField, orderDir };
+            if (!_d1Listeners.has(col)) _d1Listeners.set(col, []);
+            _d1Listeners.get(col).push(entry);
+            // Emit cached data immediately if available, then fetch fresh
+            if (_d1Cache.has(col)) {
+              _d1Notify(col, _d1Cache.get(col));
+            }
+            _d1Refresh(col);
+            const timer = setInterval(() => {
+              if (!document.hidden && _d1Listeners.has(col) && _d1Listeners.get(col).includes(entry)) {
+                _d1Refresh(col);
+              }
+            }, 30000);
+            return () => {
+              clearInterval(timer);
+              const arr = _d1Listeners.get(col);
+              if (arr) {
+                const idx = arr.indexOf(entry);
+                if (idx >= 0) arr.splice(idx, 1);
+              }
+            };
+          },
+          async get() {
+            const rows = await _d1Refresh(col);
+            return _d1BuildSnap(rows);
+          },
+          async add(data) {
+            const payload = { ...data };
+            if (payload.createdAtMs === undefined) payload.createdAtMs = Date.now();
+            const res = await fetch(`${base}/api/${encodeURIComponent(col)}`, {
+              method: "POST",
+              headers: _d1Headers({ "Content-Type": "application/json" }),
+              body: JSON.stringify(payload)
+            });
+            if (!res.ok) throw new Error(`D1 ADD ${col} failed (${res.status})`);
+            const saved = await res.json();
+            await _d1Refresh(col);
+            return { id: saved.id };
+          },
+          doc(id) {
+            const safeId = encodeURIComponent(String(id));
+            return {
+              id: String(id),
+              async get() {
+                const res = await fetch(`${base}/api/${encodeURIComponent(col)}/${safeId}`, {
+                  method: "GET",
+                  cache: "no-store"
+                });
+                if (res.status === 404) {
+                  return { id: String(id), exists: false, data: () => undefined };
+                }
+                if (!res.ok) throw new Error(`D1 GET ${col}/${id} failed (${res.status})`);
+                const row = await res.json();
+                return {
+                  id: row.id || String(id),
+                  exists: true,
+                  data: () => {
+                    const c = { ...row };
+                    delete c.id;
+                    return c;
+                  }
+                };
+              },
+              async set(data, opts) {
+                const method = opts && opts.merge ? "PUT" : "POST";
+                const res = await fetch(`${base}/api/${encodeURIComponent(col)}/${safeId}`, {
+                  method,
+                  headers: _d1Headers({ "Content-Type": "application/json" }),
+                  body: JSON.stringify(data || {})
+                });
+                if (!res.ok) throw new Error(`D1 SET ${col}/${id} failed (${res.status})`);
+                await _d1Refresh(col);
+              },
+              async update(data) {
+                const res = await fetch(`${base}/api/${encodeURIComponent(col)}/${safeId}`, {
+                  method: "PUT",
+                  headers: _d1Headers({ "Content-Type": "application/json" }),
+                  body: JSON.stringify(data || {})
+                });
+                if (!res.ok) throw new Error(`D1 UPDATE ${col}/${id} failed (${res.status})`);
+                await _d1Refresh(col);
+              },
+              async delete() {
+                const res = await fetch(`${base}/api/${encodeURIComponent(col)}/${safeId}`, {
+                  method: "DELETE",
+                  headers: _d1Headers()
+                });
+                if (!res.ok) throw new Error(`D1 DELETE ${col}/${id} failed (${res.status})`);
+                await _d1Refresh(col);
+              }
+            };
+          }
+        });
+        return makeColApi();
+      }
+    };
+    let orgMembersList = [];
+
     // ---------- Auth & Role UI ----------
     function updateAuthUI() {
       const btnIcon = document.getElementById("authBtnIcon");
@@ -1599,17 +1980,39 @@
       const roleTag = document.getElementById("composerRoleTag");
 
       if (!currentUser) {
+        document.getElementById("authBtnAvatar")?.classList.add("hidden");
+        btnIcon.classList.remove("hidden");
         btnIcon.textContent = "🔐";
-        btnLabel.textContent = "লগইন";
+        btnLabel.textContent = uiLang === "en" ? "Login" : "লগইন";
+        document.getElementById("openDirectoryBtn")?.classList.add("hidden");
         deskAdmin.classList.add("hidden");
         mobAdmin.classList.add("hidden");
         lockedMsg.classList.remove("hidden");
         form.classList.add("hidden");
       } else {
         const meta = ROLE_META[currentUser.role] || ROLE_META.pending;
-        btnIcon.textContent = currentUser.role === "admin" ? "👑" : (currentUser.role === "teacher" ? "👨‍🏫" : (currentUser.role === "student" ? "🎓" : "👤"));
+        const hdrAvatar = document.getElementById("authBtnAvatar");
+        const accAvatar = document.getElementById("accAvatar");
+        const userPhoto = currentUser.photo || "";
+        if (hdrAvatar) {
+          if (userPhoto) {
+            hdrAvatar.src = userPhoto;
+            hdrAvatar.classList.remove("hidden");
+            btnIcon.classList.add("hidden");
+          } else {
+            hdrAvatar.classList.add("hidden");
+            btnIcon.classList.remove("hidden");
+            btnIcon.textContent = currentUser.role === "admin" ? "👑" : (isTeacherRole(currentUser.role) ? "👨‍🏫" : (currentUser.role === "student" ? "🎓" : "👤"));
+          }
+        }
         btnLabel.textContent = (currentUser.name || "User").split(" ")[0];
-        document.getElementById("accAvatar").textContent = (currentUser.name || "U")[0].toUpperCase();
+        if (accAvatar) {
+          if (userPhoto) {
+            accAvatar.innerHTML = `<img src="${userPhoto}" alt="${escapeHtml(currentUser.name || "U")}" class="w-full h-full object-cover" />`;
+          } else {
+            accAvatar.textContent = (currentUser.name || "U")[0].toUpperCase();
+          }
+        }
         document.getElementById("accName").textContent = currentUser.name || "User";
         document.getElementById("accEmail").textContent = currentUser.email || "";
         const badge = document.getElementById("accRoleBadge");
@@ -1617,10 +2020,12 @@
         badge.className = `px-2.5 py-1 rounded-full font-semibold ${meta.badgeClass}`;
 
         const isAdmin = currentUser.role === "admin";
+        const isTeacherOrAdminUser = isAdmin || isTeacherRole(currentUser.role);
         deskAdmin.classList.toggle("hidden", !isAdmin);
         mobAdmin.classList.toggle("hidden", !isAdmin);
+        document.getElementById("openDirectoryBtn")?.classList.toggle("hidden", !isTeacherOrAdminUser);
 
-        const canPost = ["admin", "teacher", "student"].includes(currentUser.role);
+        const canPost = ["admin", "teacher", "student", "rc_leader", "scout_leader", "gg_leader", "rc_teacher", "scout_teacher", "gg_teacher"].includes(currentUser.role);
         lockedMsg.classList.toggle("hidden", canPost);
         form.classList.toggle("hidden", !canPost);
         if (canPost) {
@@ -1711,7 +2116,7 @@
     function subscribePosts() {
       if (!firebaseReady || !db) return;
       if (unsubPosts) unsubPosts();
-      unsubPosts = db.collection("posts").onSnapshot(
+      unsubPosts = d1Db.collection("posts").onSnapshot(
         (snap) => {
           const starterOverrides = new Map();
           const realPosts = [];
@@ -1727,6 +2132,7 @@
               author: d.author || "ব্যবহারকারী",
               authorUid: d.authorUid || "",
               authorEmail: d.authorEmail || "",
+              authorPhoto: d.authorPhoto || "",
               role: d.role || "student",
               category: d.category || "সাধারণ",
               title: d.title || "",
@@ -1771,10 +2177,17 @@
       if (unsubRequests) { unsubRequests(); unsubRequests = null; }
     }
 
-    function subscribeAdminData() {
-      if (!firebaseReady || !db || currentUser?.role !== "admin") return;
-      stopAdminListeners();
+    function isTeacherRole(role) {
+      return ["teacher", "rc_teacher", "scout_teacher", "gg_teacher"].includes(role);
+    }
+    function isStudentRole(role) {
+      return ["student", "rc_leader", "scout_leader", "gg_leader"].includes(role);
+    }
 
+    function subscribeUsersDirectory() {
+      if (!firebaseReady || !db) return;
+      if (!currentUser || (currentUser.role !== "admin" && !isTeacherRole(currentUser.role))) return;
+      if (unsubUsers) unsubUsers();
       unsubUsers = db.collection("users").onSnapshot(
         (snap) => {
           usersList = snap.docs.map(doc => ({ id: doc.id, ...doc.data() }));
@@ -1783,15 +2196,25 @@
             if (isAdminEmail(b.email)) return 1;
             return (b.lastLoginMs || 0) - (a.lastLoginMs || 0);
           });
-          renderAdminUsers();
+          if (currentUser?.role === "admin") renderAdminUsers();
+          if (typeof renderDirectory === "function") renderDirectory();
+          if (typeof renderOrganizations === "function") renderOrganizations();
         },
         (err) => {
-          console.error("Admin users listener error:", err);
-          showToast("Firestore Rules সেট করা হয়নি—অ্যাডমিন তালিকা লোড হয়নি।", "err");
+          console.error("Users listener error:", err);
         }
       );
+    }
 
-      unsubRequests = db.collection("contactRequests").orderBy("createdAtMs", "desc").onSnapshot(
+    function subscribeAdminData() {
+      if (!firebaseReady || !db) return;
+      stopAdminListeners();
+      if (currentUser?.role === "admin" || isTeacherRole(currentUser?.role)) {
+        subscribeUsersDirectory();
+      }
+      if (currentUser?.role !== "admin") return;
+
+      unsubRequests = d1Db.collection("contactRequests").orderBy("createdAtMs", "desc").onSnapshot(
         (snap) => {
           contactRequests = snap.docs.map(doc => ({ id: doc.id, ...doc.data() }));
           renderAdminRequests();
@@ -1867,6 +2290,13 @@
               uid: user.uid,
               name: d.name || user.displayName || user.email.split("@")[0],
               username: d.username || "",
+              photo: d.photo || "",
+              className: d.className || "",
+              section: d.section || "",
+              roll: d.roll || "",
+              academicYear: Number(d.academicYear) || 0,
+              classHistory: d.classHistory || {},
+              linkedTeacherId: d.linkedTeacherId || "",
               requestedCategory: d.requestedCategory || "viewer",
               requestedRole: d.requestedRole || "",
               email: user.email,
@@ -1874,12 +2304,15 @@
               nameConfirmed: isNameConfirmed
             };
             updateAuthUI();
+            const curYear = new Date().getFullYear();
             if (!isNameConfirmed && typeof openNameModal === "function") {
               openNameModal(true);
+            } else if (isStudentRole(resolvedRole) && currentUser.academicYear !== curYear && typeof openAnnualRolloverModal === "function") {
+              openAnnualRolloverModal();
             }
-            if (resolvedRole === "admin") {
+            if (resolvedRole === "admin" || isTeacherRole(resolvedRole)) {
               subscribeAdminData();
-            } else if (prevRole === "admin") {
+            } else if (prevRole === "admin" || isTeacherRole(prevRole)) {
               stopAdminListeners();
               if (activeView === "admin") switchView("home");
             }
@@ -1960,6 +2393,12 @@
             ${blockedBanner}
             <div class="flex flex-wrap items-start justify-between gap-2">
               <div class="flex flex-wrap items-center gap-2">
+                ${(() => {
+                  const resolvedPhoto = resolveAuthorPhoto(p);
+                  return resolvedPhoto
+                    ? `<img src="${resolvedPhoto}" alt="${escapeHtml(p.author)}" class="w-8 h-8 rounded-full object-cover border border-slate-200 shrink-0" />`
+                    : `<div class="w-8 h-8 rounded-full bg-red-50 text-red-700 font-bold text-xs flex items-center justify-center border border-red-100 shrink-0">${escapeHtml((p.author || "U")[0])}</div>`;
+                })()}
                 <span class="font-bold text-sm text-slate-900">${escapeHtml(p.author)}</span>
                 <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full ${meta.badgeClass}">${meta.label}</span>
                 <span class="text-[11px] text-slate-500">• ${escapeHtml(timeText)}</span>
@@ -2006,7 +2445,7 @@
           const targetPost = webPosts.find(x => x.id === pid);
           try {
             if (targetPost?.isStarter) {
-              await db.collection("posts").doc(pid).set({
+              await d1Db.collection("posts").doc(pid).set({
                 author: targetPost.author || "অ্যাডমিন",
                 role: targetPost.role || "admin",
                 category: targetPost.category || "সাধারণ",
@@ -2017,7 +2456,7 @@
                 updatedAtMs: Date.now()
               }, { merge: true });
             } else {
-              await db.collection("posts").doc(pid).update({ blocked: nextBlocked });
+              await d1Db.collection("posts").doc(pid).update({ blocked: nextBlocked });
             }
             showToast(nextBlocked ? "পোস্টটি ব্লক করা হয়েছে।" : "পোস্টটি পুনরায় চালু (আনব্লক) করা হয়েছে।");
           } catch (err) {
@@ -2034,7 +2473,7 @@
           const targetPost = webPosts.find(x => x.id === pid);
           try {
             if (targetPost?.isStarter) {
-              await db.collection("posts").doc(pid).set({
+              await d1Db.collection("posts").doc(pid).set({
                 deleted: true,
                 title: targetPost.title || "",
                 createdAtMs: targetPost.createdAt || Date.now(),
@@ -2043,7 +2482,7 @@
               webPosts = webPosts.filter(x => x.id !== pid);
               renderWebPosts();
             } else {
-              await db.collection("posts").doc(pid).delete();
+              await d1Db.collection("posts").doc(pid).delete();
             }
             showToast("পোস্টটি মুছে ফেলা হয়েছে।");
           } catch (err) {
@@ -2069,7 +2508,7 @@
       const targetPost = webPosts.find(x => x.id === pid);
       try {
         if (targetPost?.isStarter) {
-          await db.collection("posts").doc(pid).set({
+          await d1Db.collection("posts").doc(pid).set({
             author: targetPost.author || "অ্যাডমিন",
             role: targetPost.role || "admin",
             title,
@@ -2080,7 +2519,7 @@
             editedAtMs: Date.now()
           }, { merge: true });
         } else {
-          await db.collection("posts").doc(pid).update({
+          await d1Db.collection("posts").doc(pid).update({
             title,
             category,
             body,
@@ -2097,7 +2536,7 @@
 
     document.getElementById("newPostForm").addEventListener("submit", async (e) => {
       e.preventDefault();
-      if (!currentUser || !["admin", "teacher", "student"].includes(currentUser.role)) {
+      if (!currentUser || !["admin", "teacher", "student", "rc_leader", "scout_leader", "gg_leader", "rc_teacher", "scout_teacher", "gg_teacher"].includes(currentUser.role)) {
         showToast("পোস্ট করার অনুমতি নেই। অ্যাডমিনের অনুমোদনের অপেক্ষা করুন।", "err");
         return;
       }
@@ -2117,10 +2556,11 @@
       if (submitBtn) submitBtn.disabled = true;
 
       try {
-        await db.collection("posts").add({
+        await d1Db.collection("posts").add({
           author: currentUser.name,
           authorUid: currentUser.uid,
           authorEmail: currentUser.email,
+          authorPhoto: currentUser.photo || "",
           role: currentUser.role,
           category: cat,
           title,
@@ -2259,7 +2699,8 @@
         const profileLinkHtml = t.profileUrl && !teacherReorderMode
           ? `<a href="${escapeHtml(t.profileUrl)}" target="_blank" rel="noopener" class="inline-flex items-center gap-1 text-[11px] font-semibold text-blue-600 hover:underline mt-1">প্রোফাইল দেখুন ↗</a>`
           : "";
-        const pencilBtn = isAdmin && !teacherReorderMode
+        const isLinkedOwner = Boolean(currentUser && isTeacherRole(currentUser.role) && (currentUser.linkedTeacherId === t.id || (t.linkedUid && t.linkedUid === currentUser.uid)));
+        const pencilBtn = (isAdmin || isLinkedOwner) && !teacherReorderMode
           ? `<button type="button" data-edit-teacher="${escapeHtml(t.id)}" title="এডিট করুন" aria-label="শিক্ষক এডিট করুন" class="edit-teacher-btn absolute top-3 right-3 w-8 h-8 rounded-full bg-white/95 hover:bg-red-50 text-slate-700 hover:text-red-600 border border-slate-200 shadow-sm flex items-center justify-center text-sm opacity-90 sm:opacity-60 sm:group-hover:opacity-100 transition z-10">✏️</button>`
           : "";
         return `
@@ -2455,7 +2896,7 @@
         ph.classList.remove("hidden");
       }
       const delBtn = document.getElementById("deleteTeacherInModalBtn");
-      if (delBtn) delBtn.classList.toggle("hidden", !teacher);
+      if (delBtn) delBtn.classList.toggle("hidden", !teacher || currentUser?.role !== "admin");
       modal.classList.remove("hidden");
     }
 
@@ -2482,44 +2923,32 @@
       document.getElementById("teacherModal").classList.add("hidden");
     });
 
-    // Compress selected gallery image to crisp 240x240 JPEG Data URL for Firestore
-    document.getElementById("teacherPhotoInput").addEventListener("change", (e) => {
+    // Upload teacher photo (R2 if enabled, else crisp compressed JPEG base64)
+    document.getElementById("teacherPhotoInput").addEventListener("change", async (e) => {
       const file = e.target.files?.[0];
       if (!file) return;
-      const reader = new FileReader();
-      reader.onload = (ev) => {
-        const img = new Image();
-        img.onload = () => {
-          const size = 360;
-          const canvas = document.createElement("canvas");
-          canvas.width = size;
-          canvas.height = size;
-          const ctx = canvas.getContext("2d");
-          const minSide = Math.min(img.width, img.height);
-          const sx = (img.width - minSide) / 2;
-          const sy = (img.height - minSide) / 2;
-          ctx.fillStyle = "#ffffff";
-          ctx.fillRect(0, 0, size, size);
-          ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
-          selectedTeacherPhotoData = canvas.toDataURL("image/jpeg", 0.86);
-          const prev = document.getElementById("teacherPhotoPreview");
-          const ph = document.getElementById("teacherPhotoPlaceholder");
-          prev.src = selectedTeacherPhotoData;
-          prev.classList.remove("hidden");
-          ph.classList.add("hidden");
-        };
-        img.src = ev.target.result;
-      };
-      reader.readAsDataURL(file);
+      try {
+        selectedTeacherPhotoData = await uploadMedia(file, "teachers", 360, 360, 0.86, true);
+        const prev = document.getElementById("teacherPhotoPreview");
+        const ph = document.getElementById("teacherPhotoPlaceholder");
+        prev.src = selectedTeacherPhotoData;
+        prev.classList.remove("hidden");
+        ph.classList.add("hidden");
+      } catch (err) {
+        console.error("Teacher photo error:", err);
+        showToast("ছবি আপলোড করা যায়নি।", "err");
+      }
     });
 
     document.getElementById("teacherForm").addEventListener("submit", async (e) => {
       e.preventDefault();
-      if (!db || currentUser?.role !== "admin") {
-        showToast("শুধুমাত্র অ্যাডমিন শিক্ষকের তথ্য পরিবর্তন করতে পারবেন।", "err");
+      const editId = document.getElementById("teacherEditId").value.trim();
+      const targetT = TEACHERS.find(x => x.id === editId);
+      const isLinkedSelf = Boolean(currentUser && editId && isTeacherRole(currentUser.role) && (currentUser.linkedTeacherId === editId || targetT?.linkedUid === currentUser.uid));
+      if (!db || (currentUser?.role !== "admin" && !isLinkedSelf)) {
+        showToast("শুধুমাত্র অ্যাডমিন অথবা সংশ্লিষ্ট শিক্ষক নিজের প্রোফাইল পরিবর্তন করতে পারবেন।", "err");
         return;
       }
-      const editId = document.getElementById("teacherEditId").value.trim();
       const name = document.getElementById("teacherNameInput").value.trim();
       const role = document.getElementById("teacherRoleInput").value.trim() || "সহকারী শিক্ষক";
       const subject = document.getElementById("teacherSubjectInput").value.trim();
@@ -2539,6 +2968,7 @@
         subject,
         profileUrl,
         photo: selectedTeacherPhotoData || "",
+        linkedUid: targetT?.linkedUid || "",
         deleted: false,
         updatedAtMs: Date.now()
       };
@@ -2658,7 +3088,7 @@
       }
 
       try {
-        await db.collection("contactRequests").add({
+        await d1Db.collection("contactRequests").add({
           name,
           email,
           roleReq,
@@ -2689,31 +3119,50 @@
         const reqBadgeHtml = reqMeta && u.requestedRole !== "pending" && needsApprove
           ? `<div class="mt-1 inline-flex items-center gap-1.5 flex-wrap"><span class="text-[11px] font-bold bg-amber-50 text-amber-700 border border-amber-200 px-2 py-0.5 rounded-full">অনুরোধ: ${escapeHtml(reqMeta.label)}</span><button type="button" data-approve-uid="${escapeHtml(u.id)}" data-approve-role="${escapeHtml(u.requestedRole)}" class="approve-req-btn text-[11px] font-bold bg-emerald-600 hover:bg-emerald-700 text-white px-2.5 py-0.5 rounded-full transition">অনুমোদন করুন</button></div>`
           : "";
+        const uPhoto = u.photo
+          ? `<img src="${u.photo}" alt="${escapeHtml(u.name || "U")}" class="w-9 h-9 rounded-full object-cover border border-slate-200 shrink-0" />`
+          : `<div class="w-9 h-9 rounded-full bg-red-50 text-red-700 font-bold text-xs flex items-center justify-center border border-red-100 shrink-0">${escapeHtml((u.name || "U")[0])}</div>`;
+        const acadInfo = isStudentRole(u.role) && (u.className || u.section || u.roll)
+          ? `<div class="text-[11px] text-slate-600 mt-0.5">শ্রেণি: ${escapeHtml(u.className || "-")} • শাখা: ${escapeHtml(u.section || "-")} • রোল: ${escapeHtml(u.roll || "-")} (${escapeHtml(u.academicYear || new Date().getFullYear())})</div>`
+          : "";
+        const teacherLinkSelect = (!permanentAdmin && isTeacherRole(u.role))
+          ? `<select data-link-uid="${escapeHtml(u.id)}" title="কোন শিক্ষকের কার্ড লিংক করবেন" class="teacher-link-sel text-xs font-semibold border border-blue-200 bg-blue-50 text-blue-900 rounded-xl px-2.5 py-1.5">
+              <option value="">-- শিক্ষক কার্ড সিলেক্ট --</option>
+              ${TEACHERS.map(t => `<option value="${escapeHtml(t.id)}" ${u.linkedTeacherId === t.id ? "selected" : ""}>${escapeHtml(t.name)} (${escapeHtml(t.subject || "")})</option>`).join("")}
+            </select>`
+          : "";
         return `
           <div class="px-5 py-3.5 flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <div class="font-bold text-sm text-slate-900">${escapeHtml(u.name || "ব্যবহারকারী")}${u.username ? ` <span class="text-xs font-normal text-slate-500">@${escapeHtml(u.username)}</span>` : ""}</div>
-              <div class="text-xs text-slate-500">${escapeHtml(u.email || "")}</div>
-              ${reqBadgeHtml}
+            <div class="flex items-center gap-3 min-w-0">
+              ${uPhoto}
+              <div class="min-w-0">
+                <div class="font-bold text-sm text-slate-900 truncate">${escapeHtml(u.name || "ব্যবহারকারী")}${u.username ? ` <span class="text-xs font-normal text-slate-500">@${escapeHtml(u.username)}</span>` : ""}</div>
+                <div class="text-xs text-slate-500 truncate">${escapeHtml(u.email || "")}</div>
+                ${acadInfo}
+                ${reqBadgeHtml}
+              </div>
             </div>
-            ${permanentAdmin
-              ? `<span class="text-xs font-bold bg-red-100 text-red-700 px-3 py-1 rounded-full">👑 স্থায়ী অ্যাডমিন</span>`
-              : `<select data-uid="${escapeHtml(u.id)}" class="role-assign-sel text-xs font-semibold border border-slate-200 rounded-xl px-3 py-1.5 bg-white">
-                  <option value="pending" ${(u.role || "pending") === "pending" ? "selected" : ""}>ভিজিটর (Pending)</option>
-                  <option value="student" ${u.role === "student" ? "selected" : ""}>শিক্ষার্থী (Student)</option>
-                  <option value="teacher" ${u.role === "teacher" ? "selected" : ""}>শিক্ষক (Teacher)</option>
-                  <optgroup label="শিক্ষার্থী সংগঠন লিডার">
-                    <option value="rc_leader" ${u.role === "rc_leader" ? "selected" : ""}>⛑️ রেড ক্রিসেন্টের লিডার</option>
-                    <option value="scout_leader" ${u.role === "scout_leader" ? "selected" : ""}>⚜️ স্কাউটের লিডার</option>
-                    <option value="gg_leader" ${u.role === "gg_leader" ? "selected" : ""}>🌼 গার্লস গাইডের লিডার</option>
-                  </optgroup>
-                  <optgroup label="সংগঠন সহকারী শিক্ষক">
-                    <option value="rc_teacher" ${u.role === "rc_teacher" ? "selected" : ""}>রেড ক্রিসেন্টের সহকারী শিক্ষক</option>
-                    <option value="scout_teacher" ${u.role === "scout_teacher" ? "selected" : ""}>স্কাউটের সহকারী শিক্ষক</option>
-                    <option value="gg_teacher" ${u.role === "gg_teacher" ? "selected" : ""}>গার্লস গাইডের সহকারী শিক্ষক</option>
-                  </optgroup>
-                </select>`
-            }
+            <div class="flex flex-wrap items-center gap-2">
+              ${permanentAdmin
+                ? `<span class="text-xs font-bold bg-red-100 text-red-700 px-3 py-1 rounded-full">👑 স্থায়ী অ্যাডমিন</span>`
+                : `<select data-uid="${escapeHtml(u.id)}" class="role-assign-sel text-xs font-semibold border border-slate-200 rounded-xl px-3 py-1.5 bg-white">
+                    <option value="pending" ${(u.role || "pending") === "pending" ? "selected" : ""}>ভিজিটর (Pending)</option>
+                    <option value="student" ${u.role === "student" ? "selected" : ""}>শিক্ষার্থী (Student)</option>
+                    <option value="teacher" ${u.role === "teacher" ? "selected" : ""}>শিক্ষক (Teacher)</option>
+                    <optgroup label="শিক্ষার্থী সংগঠন লিডার">
+                      <option value="rc_leader" ${u.role === "rc_leader" ? "selected" : ""}>⛑️ রেড ক্রিসেন্টের লিডার</option>
+                      <option value="scout_leader" ${u.role === "scout_leader" ? "selected" : ""}>⚜️ স্কাউটের লিডার</option>
+                      <option value="gg_leader" ${u.role === "gg_leader" ? "selected" : ""}>🌼 গার্লস গাইডের লিডার</option>
+                    </optgroup>
+                    <optgroup label="সংগঠন সহকারী শিক্ষক">
+                      <option value="rc_teacher" ${u.role === "rc_teacher" ? "selected" : ""}>রেড ক্রিসেন্টের সহকারী শিক্ষক</option>
+                      <option value="scout_teacher" ${u.role === "scout_teacher" ? "selected" : ""}>স্কাউটের সহকারী শিক্ষক</option>
+                      <option value="gg_teacher" ${u.role === "gg_teacher" ? "selected" : ""}>গার্লস গাইডের সহকারী শিক্ষক</option>
+                    </optgroup>
+                  </select>`
+              }
+              ${teacherLinkSelect}
+            </div>
           </div>
         `;
       }).join("");
@@ -2751,6 +3200,29 @@
           }
         });
       });
+
+      box.querySelectorAll(".teacher-link-sel").forEach(sel => {
+        sel.addEventListener("change", async () => {
+          const uid = sel.dataset.linkUid;
+          const newTid = sel.value || "";
+          const uObj = usersList.find(x => x.id === uid);
+          const oldTid = uObj?.linkedTeacherId || "";
+          try {
+            if (oldTid && oldTid !== newTid) {
+              await db.collection("teachers").doc(oldTid).set({ linkedUid: "", updatedAtMs: Date.now() }, { merge: true });
+            }
+            await db.collection("users").doc(uid).update({ linkedTeacherId: newTid });
+            if (newTid) {
+              await db.collection("teachers").doc(newTid).set({ linkedUid: uid, updatedAtMs: Date.now() }, { merge: true });
+            }
+            if (uObj) uObj.linkedTeacherId = newTid;
+            showToast(newTid ? "শিক্ষকের প্রোফাইল কার্ড সফলভাবে লিংক করা হয়েছে!" : "শিক্ষক কার্ড লিংক সরানো হয়েছে।");
+          } catch (err) {
+            console.error("Teacher link error:", err);
+            showToast("লিংক করা যায়নি—Firestore Rules চেক করুন।", "err");
+          }
+        });
+      });
     }
 
     function renderAdminRequests() {
@@ -2776,7 +3248,7 @@
       box.querySelectorAll(".del-req-btn").forEach(btn => {
         btn.addEventListener("click", async () => {
           try {
-            await db.collection("contactRequests").doc(btn.dataset.delReq).delete();
+            await d1Db.collection("contactRequests").doc(btn.dataset.delReq).delete();
             showToast("আবেদনটি মুছে ফেলা হয়েছে।");
           } catch (err) {
             console.error("Delete request error:", err);
@@ -2827,7 +3299,10 @@
       if (/(লগইন|পদবি|রোল|login|role|ফেসবুক|facebook)/.test(low)) {
         return "🔐 ডান পাশের উপরের 'লগইন' বাটন দিয়ে Google (Gmail) লগইন করা যাবে। অ্যাডমিন পদবি অনুমোদন করলে স্টুডেন্ট ও টিচাররা 'ওয়েব পেজ' ট্যাবে পোস্ট করতে পারবেন। আর 'ফেসবুক পেজ' ট্যাবে স্কুলের পাবলিক পেজের আপডেট আলাদাভাবে থাকবে।";
       }
-      return "হ্যালো! আমি টিএম এআই অ্যাসিস্ট্যান্ট। এই ওয়েবসাইটের ভর্তি তথ্য, নোটিশ, শিক্ষকগণের তালিকা, শিক্ষার্থী কর্নার, সর্বশেষ পোস্ট বা যোগাযোগের ঠিকানা সম্পর্কে যেকোনো প্রশ্ন করুন!";
+      if (/(সংগঠন|রেড ক্রিসেন্ট|স্কাউট|গার্লস গাইড|organization|scout|guide|crescent)/.test(low)) {
+        return "🛡️ আমাদের সংগঠনসমূহ:\n" + organizationsList.map(o => `• ${o.name}`).join("\n");
+      }
+      return uiLang === "en" ? "Answering this type of question is disabled." : "এই ধরনের প্রশ্নের উত্তর দেওয়া বন্ধ রয়েছে।";
     }
 
     function toggleAiDrawer(open) {
@@ -2917,7 +3392,7 @@
             btn.addEventListener("click", async () => {
               if (!db || currentUser?.role !== "admin") return;
               try {
-                await db.collection("fbPosts").doc(btn.dataset.delFb).delete();
+                await d1Db.collection("fbPosts").doc(btn.dataset.delFb).delete();
                 showToast("ফেসবুক পোস্টটি সরানো হয়েছে।");
               } catch (err) {
                 console.error("Delete fb post error:", err);
@@ -2943,7 +3418,7 @@
       );
 
       if (unsubFbPosts) unsubFbPosts();
-      unsubFbPosts = db.collection("fbPosts").orderBy("createdAtMs", "desc").onSnapshot(
+      unsubFbPosts = d1Db.collection("fbPosts").orderBy("createdAtMs", "desc").onSnapshot(
         (snap) => {
           fbPostLinks = snap.docs.map(d => ({ id: d.id, ...d.data() }));
           renderFbSection();
@@ -2976,7 +3451,7 @@
         return;
       }
       try {
-        await db.collection("fbPosts").add({ url: val, createdAtMs: Date.now() });
+        await d1Db.collection("fbPosts").add({ url: val, createdAtMs: Date.now() });
         document.getElementById("fbPostUrlInput").value = "";
         showToast("ফেসবুক পোস্টটি যুক্ত হয়েছে!");
       } catch (err) {
@@ -3081,10 +3556,10 @@
       if (!title || !desc) return;
       try {
         if (eid) {
-          await db.collection("achievements").doc(eid).set({ icon, title, desc, deleted: false, updatedAtMs: Date.now() }, { merge: true });
+          await d1Db.collection("achievements").doc(eid).set({ icon, title, desc, deleted: false, updatedAtMs: Date.now() }, { merge: true });
           showToast("অর্জন আপডেট করা হয়েছে!");
         } else {
-          await db.collection("achievements").add({ icon, title, desc, blocked: false, deleted: false, createdAtMs: Date.now() });
+          await d1Db.collection("achievements").add({ icon, title, desc, blocked: false, deleted: false, createdAtMs: Date.now() });
           showToast("নতুন অর্জন যুক্ত হয়েছে!");
         }
         document.getElementById("achievementModal").classList.add("hidden");
@@ -3101,7 +3576,7 @@
       if (!eid || !item) return;
       const nextBlocked = !item.blocked;
       try {
-        await db.collection("achievements").doc(eid).set({ icon: item.icon, title: item.title, desc: item.desc, blocked: nextBlocked, deleted: false, updatedAtMs: Date.now() }, { merge: true });
+        await d1Db.collection("achievements").doc(eid).set({ icon: item.icon, title: item.title, desc: item.desc, blocked: nextBlocked, deleted: false, updatedAtMs: Date.now() }, { merge: true });
         document.getElementById("achievementModal").classList.add("hidden");
         showToast(nextBlocked ? "ব্লক করা হয়েছে।" : "আনব্লক করা হয়েছে।");
       } catch (err) {
@@ -3116,9 +3591,9 @@
       if (!eid) return;
       try {
         if (eid.startsWith("default_")) {
-          await db.collection("achievements").doc(eid).set({ deleted: true, updatedAtMs: Date.now() }, { merge: true });
+          await d1Db.collection("achievements").doc(eid).set({ deleted: true, updatedAtMs: Date.now() }, { merge: true });
         } else {
-          await db.collection("achievements").doc(eid).delete();
+          await d1Db.collection("achievements").doc(eid).delete();
         }
         document.getElementById("achievementModal").classList.add("hidden");
         showToast("মুছে ফেলা হয়েছে।");
@@ -3131,7 +3606,7 @@
     function subscribeAchievements() {
       if (!firebaseReady || !db) return;
       if (unsubAchievements) unsubAchievements();
-      unsubAchievements = db.collection("achievements").onSnapshot(
+      unsubAchievements = d1Db.collection("achievements").onSnapshot(
         (snap) => {
           const overrides = new Map();
           const custom = [];
@@ -3219,7 +3694,7 @@
       const file = e.target.files?.[0];
       if (!file) return;
       try {
-        pendingCrPhoto = await compressImageFile(file, 960, 720, 0.80);
+        pendingCrPhoto = await uploadMedia(file, "creative", 960, 720, 0.80);
         document.getElementById("crPhotoPreview").src = pendingCrPhoto;
         document.getElementById("crPhotoPreview").classList.remove("hidden");
         document.getElementById("crPhotoPlaceholder").classList.add("hidden");
@@ -3248,7 +3723,7 @@
       if (!payload.title || !payload.desc) return;
       try {
         if (eid && isAdmin) {
-          await db.collection("creativeWorks").doc(eid).set(payload, { merge: true });
+          await d1Db.collection("creativeWorks").doc(eid).set(payload, { merge: true });
           showToast("আপডেট করা হয়েছে!");
         } else {
           payload.authorUid = currentUser.uid;
@@ -3256,7 +3731,7 @@
           payload.status = isAdmin ? "approved" : "pending";
           payload.baseLikes = 0;
           payload.createdAtMs = Date.now();
-          await db.collection("creativeWorks").add(payload);
+          await d1Db.collection("creativeWorks").add(payload);
           showToast(isAdmin ? "নতুন কাজ প্রকাশিত হয়েছে!" : "আপনার কাজ জমা হয়েছে! অ্যাডমিন অনুমোদন করলে সবাই দেখতে পাবে।");
         }
         document.getElementById("creativeModal").classList.add("hidden");
@@ -3271,7 +3746,7 @@
       const eid = document.getElementById("creativeEditId").value.trim();
       if (!eid) return;
       try {
-        await db.collection("creativeWorks").doc(eid).update({ status: "approved", blocked: false, updatedAtMs: Date.now() });
+        await d1Db.collection("creativeWorks").doc(eid).update({ status: "approved", blocked: false, updatedAtMs: Date.now() });
         document.getElementById("creativeModal").classList.add("hidden");
         showToast("অনুমোদন করা হয়েছে — এখন সবাই দেখতে পাবে!");
       } catch (err) {
@@ -3287,7 +3762,7 @@
       if (!eid || !item) return;
       const nextBlocked = !item.blocked;
       try {
-        await db.collection("creativeWorks").doc(eid).set({
+        await d1Db.collection("creativeWorks").doc(eid).set({
           title: item.title, category: item.category, desc: item.desc, photo: item.photo || "",
           status: item.status || "approved", blocked: nextBlocked, deleted: false, updatedAtMs: Date.now()
         }, { merge: true });
@@ -3305,9 +3780,9 @@
       if (!eid) return;
       try {
         if (eid.startsWith("default_")) {
-          await db.collection("creativeWorks").doc(eid).set({ deleted: true, updatedAtMs: Date.now() }, { merge: true });
+          await d1Db.collection("creativeWorks").doc(eid).set({ deleted: true, updatedAtMs: Date.now() }, { merge: true });
         } else {
-          await db.collection("creativeWorks").doc(eid).delete();
+          await d1Db.collection("creativeWorks").doc(eid).delete();
         }
         document.getElementById("creativeModal").classList.add("hidden");
         showToast("মুছে ফেলা হয়েছে।");
@@ -3320,7 +3795,7 @@
     function subscribeCreative() {
       if (!firebaseReady || !db) return;
       if (unsubCreative) unsubCreative();
-      unsubCreative = db.collection("creativeWorks").onSnapshot(
+      unsubCreative = d1Db.collection("creativeWorks").onSnapshot(
         (snap) => {
           const overrides = new Map();
           const custom = [];
@@ -3401,6 +3876,8 @@
       if (!catSel || !wrap || !sel) return;
 
       const cat = catSel.value;
+      const acadWrap = document.getElementById("studentAcademicWrap");
+      if (acadWrap) acadWrap.classList.toggle("hidden", cat !== "student");
       if (cat === "viewer") {
         wrap.classList.add("hidden");
         sel.innerHTML = "";
@@ -3446,7 +3923,27 @@
       closeBtn.classList.toggle("hidden", mandatory);
       inp.value = currentUser?.name || "";
       if (uInp) uInp.value = currentUser?.username || (currentUser?.email ? currentUser.email.split("@")[0] : "");
-      if (catSel) catSel.value = currentUser?.requestedCategory || (currentUser?.role === "teacher" ? "teacher" : currentUser?.role === "student" ? "student" : "viewer");
+      if (catSel) catSel.value = currentUser?.requestedCategory || (isTeacherRole(currentUser?.role) ? "teacher" : isStudentRole(currentUser?.role) ? "student" : "viewer");
+      pendingProfilePhoto = currentUser?.photo || "";
+      const pPrev = document.getElementById("profilePhotoPreview");
+      const pPh = document.getElementById("profilePhotoPlaceholder");
+      if (pPrev && pPh) {
+        if (pendingProfilePhoto) {
+          pPrev.src = pendingProfilePhoto;
+          pPrev.classList.remove("hidden");
+          pPh.classList.add("hidden");
+        } else {
+          pPrev.src = "";
+          pPrev.classList.add("hidden");
+          pPh.classList.remove("hidden");
+        }
+      }
+      const cInp = document.getElementById("studentClassInput");
+      const sInp = document.getElementById("studentSectionInput");
+      const rInp = document.getElementById("studentRollInput");
+      if (cInp) cInp.value = currentUser?.className || "";
+      if (sInp) sInp.value = currentUser?.section || "";
+      if (rInp) rInp.value = currentUser?.roll || "";
       populateRequestedOrgRoles();
       modal.classList.remove("hidden");
       setTimeout(() => inp.focus(), 80);
@@ -3474,17 +3971,36 @@
       btn.disabled = true;
       btn.textContent = "সেভ হচ্ছে...";
       try {
-        await db.collection("users").doc(currentUser.uid).set({
+        const newClass = (document.getElementById("studentClassInput")?.value || "").trim();
+        const newSection = (document.getElementById("studentSectionInput")?.value || "").trim();
+        const newRoll = (document.getElementById("studentRollInput")?.value || "").trim();
+        const curYear = new Date().getFullYear();
+        const payload = {
           name: newName,
           username: newUsername,
+          photo: pendingProfilePhoto || "",
           requestedCategory: reqCat,
           requestedRole,
           email: currentUser.email,
           nameConfirmed: true,
           lastLoginMs: Date.now()
-        }, { merge: true });
+        };
+        if (reqCat === "student" || isStudentRole(currentUser.role)) {
+          payload.className = newClass;
+          payload.section = newSection;
+          payload.roll = newRoll;
+          payload.academicYear = curYear;
+        }
+        await db.collection("users").doc(currentUser.uid).set(payload, { merge: true });
         currentUser.name = newName;
         currentUser.username = newUsername;
+        currentUser.photo = pendingProfilePhoto || "";
+        if (reqCat === "student" || isStudentRole(currentUser.role)) {
+          currentUser.className = newClass;
+          currentUser.section = newSection;
+          currentUser.roll = newRoll;
+          currentUser.academicYear = curYear;
+        }
         currentUser.requestedCategory = reqCat;
         currentUser.requestedRole = requestedRole;
         currentUser.nameConfirmed = true;
@@ -3754,10 +4270,10 @@
       }
       try {
         if (eid) {
-          await db.collection("gallery").doc(eid).set({ caption, photo: pendingGalleryPhoto, deleted: false, updatedAtMs: Date.now() }, { merge: true });
+          await d1Db.collection("gallery").doc(eid).set({ caption, photo: pendingGalleryPhoto, deleted: false, updatedAtMs: Date.now() }, { merge: true });
           showToast("গ্যালারি ছবি আপডেট হয়েছে!");
         } else {
-          await db.collection("gallery").add({ caption, photo: pendingGalleryPhoto, deleted: false, createdAtMs: Date.now() });
+          await d1Db.collection("gallery").add({ caption, photo: pendingGalleryPhoto, deleted: false, createdAtMs: Date.now() });
           showToast("নতুন ছবি গ্যালারিতে যুক্ত হয়েছে!");
         }
         document.getElementById("galleryModal").classList.add("hidden");
@@ -3772,9 +4288,9 @@
       if (!eid) return;
       try {
         if (eid.startsWith("default_")) {
-          await db.collection("gallery").doc(eid).set({ deleted: true, updatedAtMs: Date.now() }, { merge: true });
+          await d1Db.collection("gallery").doc(eid).set({ deleted: true, updatedAtMs: Date.now() }, { merge: true });
         } else {
-          await db.collection("gallery").doc(eid).delete();
+          await d1Db.collection("gallery").doc(eid).delete();
         }
         document.getElementById("galleryModal").classList.add("hidden");
         showToast("ছবিটি মুছে ফেলা হয়েছে।");
@@ -3787,7 +4303,7 @@
     function subscribeGallery() {
       if (!firebaseReady || !db) return;
       if (unsubGallery) unsubGallery();
-      unsubGallery = db.collection("gallery").onSnapshot(
+      unsubGallery = d1Db.collection("gallery").onSnapshot(
         (snap) => {
           const overrides = new Map();
           const custom = [];
@@ -3839,11 +4355,11 @@
       };
       try {
         if (eid) {
-          await db.collection("notices").doc(eid).set(payload, { merge: true });
+          await d1Db.collection("notices").doc(eid).set(payload, { merge: true });
           showToast("নোটিশ আপডেট হয়েছে!");
         } else {
           payload.createdAtMs = Date.now();
-          await db.collection("notices").add(payload);
+          await d1Db.collection("notices").add(payload);
           showToast("নতুন নোটিশ যুক্ত হয়েছে!");
         }
         document.getElementById("noticeModal").classList.add("hidden");
@@ -3858,9 +4374,9 @@
       if (!eid) return;
       try {
         if (eid.startsWith("default_")) {
-          await db.collection("notices").doc(eid).set({ deleted: true, updatedAtMs: Date.now() }, { merge: true });
+          await d1Db.collection("notices").doc(eid).set({ deleted: true, updatedAtMs: Date.now() }, { merge: true });
         } else {
-          await db.collection("notices").doc(eid).delete();
+          await d1Db.collection("notices").doc(eid).delete();
         }
         document.getElementById("noticeModal").classList.add("hidden");
         showToast("নোটিশটি মুছে ফেলা হয়েছে।");
@@ -3873,7 +4389,7 @@
     function subscribeNotices() {
       if (!firebaseReady || !db) return;
       if (unsubNotices) unsubNotices();
-      unsubNotices = db.collection("notices").onSnapshot(
+      unsubNotices = d1Db.collection("notices").onSnapshot(
         (snap) => {
           const overrides = new Map();
           const custom = [];
@@ -3936,43 +4452,40 @@
     }
 
     async function toggleReactionLike(key, baseLikes = 0) {
-      if (!firebaseReady || !db) return;
       const myId = getViewerId();
-      const ref = db.collection("reactions").doc(key);
+      const ref = d1Db.collection("reactions").doc(key);
       try {
-        await db.runTransaction(async (tx) => {
-          const snap = await tx.get(ref);
-          if (!snap.exists) {
-            tx.set(ref, {
-              likesCount: (Number(baseLikes) || 0) + 1,
-              likedBy: [myId],
-              updatedAtMs: Date.now()
-            });
+        const snap = await ref.get();
+        if (!snap.exists) {
+          await ref.set({
+            likesCount: (Number(baseLikes) || 0) + 1,
+            likedBy: [myId],
+            updatedAtMs: Date.now()
+          });
+        } else {
+          const d = snap.data() || {};
+          const arr = Array.isArray(d.likedBy) ? [...d.likedBy] : [];
+          const idx = arr.indexOf(myId);
+          let nextCount = typeof d.likesCount === "number" ? d.likesCount : arr.length;
+          if (idx >= 0) {
+            arr.splice(idx, 1);
+            nextCount = Math.max(0, nextCount - 1);
           } else {
-            const d = snap.data() || {};
-            const arr = Array.isArray(d.likedBy) ? [...d.likedBy] : [];
-            const idx = arr.indexOf(myId);
-            let nextCount = typeof d.likesCount === "number" ? d.likesCount : arr.length;
-            if (idx >= 0) {
-              arr.splice(idx, 1);
-              nextCount = Math.max(0, nextCount - 1);
-            } else {
-              arr.push(myId);
-              nextCount = nextCount + 1;
-            }
-            tx.update(ref, { likesCount: nextCount, likedBy: arr, updatedAtMs: Date.now() });
+            arr.push(myId);
+            nextCount = nextCount + 1;
           }
-        });
+          await ref.update({ likesCount: nextCount, likedBy: arr, updatedAtMs: Date.now() });
+        }
       } catch (err) {
         console.error("Like toggle error:", err);
-        showToast("লাইক সেভ করা যায়নি—Firestore Rules চেক করুন।", "err");
+        showToast("লাইক সেভ করা যায়নি—D1 Worker সংযোগ চেক করুন।", "err");
       }
     }
 
     function subscribeReactions() {
       if (!firebaseReady || !db) return;
       if (unsubReactions) unsubReactions();
-      unsubReactions = db.collection("reactions").onSnapshot(
+      unsubReactions = d1Db.collection("reactions").onSnapshot(
         (snap) => {
           const next = {};
           snap.docs.forEach(doc => { next[doc.id] = doc.data() || {}; });
@@ -4113,7 +4626,8 @@
         .sort((a, b) => (b.createdAtMs || 0) - (a.createdAtMs || 0));
 
       if (visible.length === 0) {
-        list.innerHTML = `<div class="bg-white rounded-2xl p-6 border border-slate-200 text-center text-sm text-slate-500">এই সংগঠনে এখনো কোনো পোস্ট নেই।</div>`;
+        list.innerHTML = `<div class="bg-white rounded-2xl p-6 border border-slate-200 text-center text-sm text-slate-500">${uiLang === "en" ? "No posts in this organization yet." : "এই সংগঠনে এখনো কোনো পোস্ট নেই।"}</div>`;
+        if (typeof renderOrgMembers === "function") renderOrgMembers();
         return;
       }
 
@@ -4138,6 +4652,12 @@
             ${blockedBanner}
             <div class="flex flex-wrap items-start justify-between gap-2">
               <div class="flex flex-wrap items-center gap-2">
+                ${(() => {
+                  const resolvedPhoto = resolveAuthorPhoto(p);
+                  return resolvedPhoto
+                    ? `<img src="${resolvedPhoto}" alt="${escapeHtml(p.author || "সদস্য")}" class="w-8 h-8 rounded-full object-cover border border-slate-200 shrink-0" />`
+                    : `<div class="w-8 h-8 rounded-full bg-red-50 text-red-700 font-bold text-xs flex items-center justify-center border border-red-100 shrink-0">${escapeHtml((p.author || "স")[0])}</div>`;
+                })()}
                 <span class="font-bold text-sm text-slate-900">${escapeHtml(p.author || "সদস্য")}</span>
                 <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full ${meta.badgeClass}">${meta.label}</span>
                 <span class="text-[11px] text-slate-500">• ${escapeHtml(formatTimeAgo(p.createdAtMs))}</span>
@@ -4168,7 +4688,7 @@
           if (!db || currentUser?.role !== "admin") return;
           const nextBlocked = btn.dataset.isBlocked !== "1";
           try {
-            await db.collection("orgPosts").doc(btn.dataset.blockOrgPost).update({ blocked: nextBlocked });
+            await d1Db.collection("orgPosts").doc(btn.dataset.blockOrgPost).update({ blocked: nextBlocked });
             showToast(nextBlocked ? "পোস্টটি ব্লক করা হয়েছে।" : "পোস্টটি আনব্লক করা হয়েছে।");
           } catch (err) {
             console.error("Block orgPost error:", err);
@@ -4181,7 +4701,7 @@
         btn.addEventListener("click", async () => {
           if (!db || currentUser?.role !== "admin") return;
           try {
-            await db.collection("orgPosts").doc(btn.dataset.delOrgPost).delete();
+            await d1Db.collection("orgPosts").doc(btn.dataset.delOrgPost).delete();
             showToast("সংগঠনের পোস্টটি মুছে ফেলা হয়েছে।");
           } catch (err) {
             console.error("Delete orgPost error:", err);
@@ -4189,6 +4709,7 @@
           }
         });
       });
+      if (typeof renderOrgMembers === "function") renderOrgMembers();
     }
 
     function openOrgModal(org = null) {
@@ -4251,7 +4772,7 @@
       const file = e.target.files?.[0];
       if (!file) return;
       try {
-        pendingOrgLogo = await compressImageFile(file, 360, 360, 0.85);
+        pendingOrgLogo = await uploadMedia(file, "orgs", 360, 360, 0.85);
         const prev = document.getElementById("orgLogoPreview");
         const ph = document.getElementById("orgLogoPlaceholder");
         prev.src = pendingOrgLogo;
@@ -4273,11 +4794,11 @@
       try {
         const payload = { name, icon, desc, logo: pendingOrgLogo || "", deleted: false, updatedAtMs: Date.now() };
         if (editId) {
-          await db.collection("organizations").doc(editId).set(payload, { merge: true });
+          await d1Db.collection("organizations").doc(editId).set(payload, { merge: true });
           showToast("সংগঠনের তথ্য আপডেট হয়েছে।");
         } else {
           payload.createdAtMs = Date.now();
-          await db.collection("organizations").add(payload);
+          await d1Db.collection("organizations").add(payload);
           showToast("নতুন সংগঠন যুক্ত হয়েছে।");
         }
         document.getElementById("orgModal").classList.add("hidden");
@@ -4292,9 +4813,9 @@
       if (!db || !editId || currentUser?.role !== "admin") return;
       try {
         if (editId.startsWith("org_")) {
-          await db.collection("organizations").doc(editId).set({ deleted: true, updatedAtMs: Date.now() }, { merge: true });
+          await d1Db.collection("organizations").doc(editId).set({ deleted: true, updatedAtMs: Date.now() }, { merge: true });
         } else {
-          await db.collection("organizations").doc(editId).delete();
+          await d1Db.collection("organizations").doc(editId).delete();
         }
         if (activeOrgFilter === editId) activeOrgFilter = "all";
         document.getElementById("orgModal").classList.add("hidden");
@@ -4313,7 +4834,7 @@
       const file = e.target.files?.[0];
       if (!file) return;
       try {
-        pendingOrgPostPhoto = await compressImageFile(file, 960, 720, 0.80);
+        pendingOrgPostPhoto = await uploadMedia(file, "org-posts", 960, 720, 0.80);
         const prev = document.getElementById("orgPostPhotoPreview");
         prev.src = pendingOrgPostPhoto;
         prev.classList.remove("hidden");
@@ -4332,7 +4853,7 @@
       if (!orgId || !title || !body) return;
       try {
         if (editId) {
-          await db.collection("orgPosts").doc(editId).update({
+          await d1Db.collection("orgPosts").doc(editId).update({
             orgId,
             title,
             body,
@@ -4341,13 +4862,14 @@
           });
           showToast("পোস্টটি আপডেট হয়েছে।");
         } else {
-          await db.collection("orgPosts").add({
+          await d1Db.collection("orgPosts").add({
             orgId,
             title,
             body,
             photo: pendingOrgPostPhoto || "",
             author: currentUser.name || "সদস্য",
             authorUid: currentUser.uid || "",
+            authorPhoto: currentUser.photo || "",
             role: currentUser.role || "student",
             blocked: false,
             createdAtMs: Date.now()
@@ -4364,7 +4886,7 @@
     function subscribeOrganizations() {
       if (!firebaseReady || !db) return;
       if (unsubOrgs) unsubOrgs();
-      unsubOrgs = db.collection("organizations").onSnapshot(
+      unsubOrgs = d1Db.collection("organizations").onSnapshot(
         (snap) => {
           const overrides = new Map();
           const custom = [];
@@ -4390,7 +4912,7 @@
     function subscribeOrgPosts() {
       if (!firebaseReady || !db) return;
       if (unsubOrgPosts) unsubOrgPosts();
-      unsubOrgPosts = db.collection("orgPosts").onSnapshot(
+      unsubOrgPosts = d1Db.collection("orgPosts").onSnapshot(
         (snap) => {
           orgPostsList = snap.docs.map(doc => ({ id: doc.id, ...doc.data() }));
           renderOrganizations();
@@ -4426,6 +4948,613 @@
     subscribeOrgPosts();
     subscribeTakenOrgRoles();
     listenAuth();
+
+
+    // ---------- Cloudflare R2 Upload Helper (with automatic base64 fallback) ----------
+    let unsubStorageSettings = null;
+
+    function updateR2StatusBadge() {
+      const badge = document.getElementById("r2StatusBadge");
+      if (!badge) return;
+      const active = storageSettings.r2Enabled && storageSettings.r2UploadUrl && storageSettings.r2PublicUrl;
+      badge.textContent = active ? (uiLang === "en" ? "R2 Active" : "R2 চালু আছে") : (uiLang === "en" ? "Firestore fallback" : "ফায়ারস্টোর ফলব্যাক চালু");
+      badge.className = active
+        ? "text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200"
+        : "text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600";
+    }
+
+    function subscribeStorageSettings() {
+      if (!firebaseReady || !db) return;
+      if (unsubStorageSettings) unsubStorageSettings();
+      unsubStorageSettings = db.collection("settings").doc("storage").onSnapshot(
+        (doc) => {
+          const _d = doc.exists ? (doc.data() || {}) : {};
+          const _u = (_d.r2UploadUrl || "").trim().replace(/\/+$/, "");
+          const _p = (_d.r2PublicUrl || "").trim().replace(/\/+$/, "");
+          storageSettings = {
+            r2Enabled: _u ? Boolean(_d.r2Enabled) : true,
+            r2UploadUrl: _u || (D1_DEFAULT_BASE + "/upload"),
+            r2PublicUrl: _p || (D1_DEFAULT_BASE + "/img"),
+            r2ApiKey: (_d.r2ApiKey || "").trim()
+          };
+          const enEl = document.getElementById("r2EnabledToggle");
+          const upEl = document.getElementById("r2UploadUrlInput");
+          const pubEl = document.getElementById("r2PublicUrlInput");
+          const keyEl = document.getElementById("r2ApiKeyInput");
+          if (enEl) enEl.checked = Boolean(storageSettings.r2Enabled);
+          if (upEl && document.activeElement !== upEl) upEl.value = storageSettings.r2UploadUrl || "";
+          if (pubEl && document.activeElement !== pubEl) pubEl.value = storageSettings.r2PublicUrl || "";
+          if (keyEl && document.activeElement !== keyEl) keyEl.value = storageSettings.r2ApiKey || "";
+          updateR2StatusBadge();
+        },
+        () => {}
+      );
+    }
+
+    document.getElementById("r2SettingsForm")?.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!db || currentUser?.role !== "admin") return;
+      const payload = {
+        r2Enabled: Boolean(document.getElementById("r2EnabledToggle")?.checked),
+        r2UploadUrl: (document.getElementById("r2UploadUrlInput")?.value || "").trim(),
+        r2PublicUrl: (document.getElementById("r2PublicUrlInput")?.value || "").trim().replace(/\/+$/, ""),
+        r2ApiKey: (document.getElementById("r2ApiKeyInput")?.value || "").trim(),
+        updatedAtMs: Date.now()
+      };
+      try {
+        await db.collection("settings").doc("storage").set(payload, { merge: true });
+        showToast("Cloudflare R2 সেটিংস সেভ হয়েছে!");
+      } catch (err) {
+        console.error("Save R2 settings error:", err);
+        showToast("সেটিংস সেভ করা যায়নি—Firestore Rules চেক করুন।", "err");
+      }
+    });
+
+    async function compressSquareImage(file, size = 360, quality = 0.85) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = reject;
+        reader.onload = (ev) => {
+          const img = new Image();
+          img.onerror = reject;
+          img.onload = () => {
+            const canvas = document.createElement("canvas");
+            canvas.width = size;
+            canvas.height = size;
+            const ctx = canvas.getContext("2d");
+            const minSide = Math.min(img.width, img.height);
+            const sx = (img.width - minSide) / 2;
+            const sy = (img.height - minSide) / 2;
+            ctx.fillStyle = "#ffffff";
+            ctx.fillRect(0, 0, size, size);
+            ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
+            resolve(canvas.toDataURL("image/jpeg", quality));
+          };
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function dataUrlToBlob(dataUrl) {
+      const parts = dataUrl.split(",");
+      const mime = (parts[0].match(/:(.*?);/) || [])[1] || "image/jpeg";
+      const bin = atob(parts[1]);
+      const arr = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+      return new Blob([arr], { type: mime });
+    }
+
+    async function uploadMedia(file, folder = "uploads", maxW = 960, maxH = 720, quality = 0.80, square = false) {
+      const dataUrl = square
+        ? await compressSquareImage(file, maxW, quality)
+        : await compressImageFile(file, maxW, maxH, quality);
+      const keepInFirestore = (folder === "profiles" || folder === "teachers");
+      if (!keepInFirestore && storageSettings.r2Enabled && storageSettings.r2UploadUrl && storageSettings.r2PublicUrl) {
+        try {
+          const blob = dataUrlToBlob(dataUrl);
+          const key = `${folder}/${Date.now()}_${Math.random().toString(36).slice(2, 8)}.jpg`;
+          const headers = { "Content-Type": "image/jpeg", "X-Object-Key": key };
+          if (storageSettings.r2ApiKey) headers["X-Upload-Key"] = storageSettings.r2ApiKey;
+          const res = await fetch(storageSettings.r2UploadUrl, { method: "POST", headers, body: blob });
+          if (res.ok) {
+            const ct = res.headers.get("content-type") || "";
+            if (ct.includes("application/json")) {
+              const json = await res.json();
+              if (json.url) return json.url;
+            }
+            return `${storageSettings.r2PublicUrl}/${key}`;
+          }
+          console.warn("R2 upload failed, falling back to base64:", res.status);
+        } catch (err) {
+          console.warn("R2 upload unreachable, falling back to base64:", err);
+        }
+      }
+      return dataUrl;
+    }
+
+    function resolveAuthorPhoto(post) {
+      if (post.authorPhoto) return post.authorPhoto;
+      if (post.authorUid) {
+        const u = usersList.find(x => x.id === post.authorUid);
+        if (u?.photo) return u.photo;
+        const linkedT = TEACHERS.find(t => t.linkedUid === post.authorUid || (u?.linkedTeacherId && t.id === u.linkedTeacherId));
+        if (linkedT?.photo) return linkedT.photo;
+      }
+      const byNameT = TEACHERS.find(t => t.name && post.author && String(post.author).includes(t.name));
+      return byNameT?.photo || "";
+    }
+
+    // ---------- Profile Picture Upload inside nameSetupModal ----------
+    let pendingProfilePhoto = "";
+    document.getElementById("profilePhotoInput")?.addEventListener("change", async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      try {
+        pendingProfilePhoto = await uploadMedia(file, "profiles", 240, 240, 0.84, true);
+        const prev = document.getElementById("profilePhotoPreview");
+        const ph = document.getElementById("profilePhotoPlaceholder");
+        if (prev && ph) {
+          prev.src = pendingProfilePhoto;
+          prev.classList.remove("hidden");
+          ph.classList.add("hidden");
+        }
+      } catch (err) {
+        console.error("Profile photo error:", err);
+        showToast("ছবি পড়া যায়নি।", "err");
+      }
+    });
+
+    // ---------- Read-Only Directory Modal (Teachers & Admin) ----------
+    function renderDirectory() {
+      const list = document.getElementById("directoryList");
+      if (!list) return;
+      const q = (document.getElementById("directorySearchInput")?.value || "").trim().toLowerCase();
+      const rf = document.getElementById("directoryRoleFilter")?.value || "all";
+      const items = usersList.filter(u => {
+        if (rf === "teachers" && !isTeacherRole(u.role)) return false;
+        if (rf === "students" && !isStudentRole(u.role)) return false;
+        if (rf === "pending" && u.role && u.role !== "pending") return false;
+        if (!q) return true;
+        return [u.name, u.username, u.email, u.className, u.section, u.roll].some(v => String(v || "").toLowerCase().includes(q));
+      });
+      if (items.length === 0) {
+        list.innerHTML = `<div class="p-6 text-center text-xs text-slate-500">${uiLang === "en" ? "No members found." : "কোনো সদস্য পাওয়া যায়নি।"}</div>`;
+        return;
+      }
+      list.innerHTML = items.map(u => {
+        const meta = ROLE_META[u.role] || ROLE_META.pending;
+        const avatar = u.photo
+          ? `<img src="${u.photo}" alt="${escapeHtml(u.name || "U")}" class="w-10 h-10 rounded-full object-cover border border-slate-200 shrink-0" />`
+          : `<div class="w-10 h-10 rounded-full bg-red-50 text-red-700 font-bold text-sm flex items-center justify-center border border-red-100 shrink-0">${escapeHtml((u.name || "U")[0])}</div>`;
+        const acad = isStudentRole(u.role) && (u.className || u.section || u.roll)
+          ? `<div class="text-[11px] font-medium text-slate-600">শ্রেণি: ${escapeHtml(u.className || "-")} • শাখা: ${escapeHtml(u.section || "-")} • রোল: ${escapeHtml(u.roll || "-")} (${escapeHtml(u.academicYear || new Date().getFullYear())})</div>`
+          : "";
+        return `
+          <div class="px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+              ${avatar}
+              <div class="min-w-0">
+                <div class="font-bold text-sm text-slate-900 truncate">${escapeHtml(u.name || "ব্যবহারকারী")}${u.username ? ` <span class="text-xs font-normal text-slate-500">@${escapeHtml(u.username)}</span>` : ""}</div>
+                <div class="text-xs text-slate-500 truncate">${escapeHtml(u.email || "")}</div>
+                ${acad}
+              </div>
+            </div>
+            <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full ${meta.badgeClass}">${meta.label}</span>
+          </div>
+        `;
+      }).join("");
+    }
+
+    document.getElementById("openDirectoryBtn")?.addEventListener("click", () => {
+      document.getElementById("accountMenu")?.classList.add("hidden");
+      if (!currentUser || (currentUser.role !== "admin" && !isTeacherRole(currentUser.role))) return;
+      subscribeUsersDirectory();
+      renderDirectory();
+      document.getElementById("directoryModal")?.classList.remove("hidden");
+    });
+    document.getElementById("closeDirectoryModal")?.addEventListener("click", () => {
+      document.getElementById("directoryModal")?.classList.add("hidden");
+    });
+    document.getElementById("directorySearchInput")?.addEventListener("input", renderDirectory);
+    document.getElementById("directoryRoleFilter")?.addEventListener("change", renderDirectory);
+
+    // ---------- Jan 1 Annual Student Class/Section/Roll Rollover ----------
+    function openAnnualRolloverModal() {
+      const modal = document.getElementById("annualRolloverModal");
+      if (!modal || !currentUser) return;
+      const yr = new Date().getFullYear();
+      document.getElementById("rolloverTitle").textContent = uiLang === "en" ? `📅 Annual Update (${yr})` : `📅 বার্ষিক শ্রেণি ও রোল আপডেট (${yr})`;
+      document.getElementById("rolloverClassInput").value = currentUser.className || "";
+      document.getElementById("rolloverSectionInput").value = currentUser.section || "";
+      document.getElementById("rolloverRollInput").value = currentUser.roll || "";
+      modal.classList.remove("hidden");
+    }
+
+    document.getElementById("annualRolloverForm")?.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!db || !currentUser) return;
+      const curYear = new Date().getFullYear();
+      const prevYear = String(currentUser.academicYear || curYear - 1);
+      const history = { ...(currentUser.classHistory || {}) };
+      if (currentUser.className || currentUser.section || currentUser.roll) {
+        history[prevYear] = {
+          className: currentUser.className || "",
+          section: currentUser.section || "",
+          roll: currentUser.roll || ""
+        };
+      }
+      const nextClass = document.getElementById("rolloverClassInput").value.trim();
+      const nextSection = document.getElementById("rolloverSectionInput").value.trim();
+      const nextRoll = document.getElementById("rolloverRollInput").value.trim();
+      try {
+        await db.collection("users").doc(currentUser.uid).set({
+          className: nextClass,
+          section: nextSection,
+          roll: nextRoll,
+          academicYear: curYear,
+          classHistory: history,
+          updatedAtMs: Date.now()
+        }, { merge: true });
+        currentUser.className = nextClass;
+        currentUser.section = nextSection;
+        currentUser.roll = nextRoll;
+        currentUser.academicYear = curYear;
+        currentUser.classHistory = history;
+        document.getElementById("annualRolloverModal").classList.add("hidden");
+        showToast("নতুন শিক্ষাবর্ষের তথ্য আপডেট হয়েছে!");
+      } catch (err) {
+        console.error("Annual rollover error:", err);
+        showToast("আপডেট করা যায়নি।", "err");
+      }
+    });
+
+    // ---------- Organization Members (orgMembers collection) ----------
+    let unsubOrgMembers = null;
+    let pendingOrgMemberPhoto = "";
+
+    function canManageOrg(orgId) {
+      if (!currentUser) return false;
+      if (currentUser.role === "admin") return true;
+      const meta = ROLE_META[currentUser.role];
+      return Boolean(meta && meta.orgId && meta.orgId === orgId);
+    }
+
+    function renderOrgMembers() {
+      const grid = document.getElementById("orgMembersGrid");
+      const addBtn = document.getElementById("addOrgMemberBtn");
+      if (!grid) return;
+      const allowed = getAllowedOrgIdsForCurrentUser();
+      if (addBtn) addBtn.classList.toggle("hidden", allowed.length === 0);
+
+      const visible = orgMembersList
+        .filter(m => activeOrgFilter === "all" || m.orgId === activeOrgFilter)
+        .sort((a, b) => (a.createdAtMs || 0) - (b.createdAtMs || 0));
+
+      if (visible.length === 0) {
+        grid.innerHTML = `<div class="col-span-full bg-white rounded-2xl p-5 border border-slate-200 text-center text-xs text-slate-500">${uiLang === "en" ? "No members added yet." : "এখনো কোনো সদস্য যুক্ত নেই।"}</div>`;
+        return;
+      }
+
+      grid.innerHTML = visible.map(m => {
+        const org = organizationsList.find(o => o.id === m.orgId);
+        const canAdminEdit = canManageOrg(m.orgId);
+        const isSelfMember = Boolean(currentUser && m.memberUid && m.memberUid === currentUser.uid);
+        const canEdit = canAdminEdit || isSelfMember;
+        const avatar = m.photo
+          ? `<img src="${m.photo}" alt="${escapeHtml(m.name)}" class="w-12 h-12 rounded-full object-cover border border-slate-200 shrink-0" />`
+          : `<div class="w-12 h-12 rounded-full bg-red-50 text-red-700 font-bold text-base flex items-center justify-center border border-red-100 shrink-0">${escapeHtml((m.name || "M")[0])}</div>`;
+        const acad = (m.className || m.section || m.roll)
+          ? `<div class="text-[11px] text-slate-500 mt-0.5">${escapeHtml([m.className, m.section, m.roll ? "রোল " + m.roll : ""].filter(Boolean).join(" • "))}</div>`
+          : "";
+        return `
+          <div class="relative bg-white rounded-2xl p-4 border border-slate-200 shadow-sm flex items-center gap-3">
+            ${canEdit ? `<button type="button" data-edit-member="${escapeHtml(m.id)}" title="এডিট" class="edit-org-member-btn absolute top-2.5 right-2.5 w-7 h-7 rounded-full bg-white hover:bg-red-50 text-slate-700 hover:text-red-600 border border-slate-200 flex items-center justify-center text-xs transition">✏️</button>` : ""}
+            ${avatar}
+            <div class="min-w-0 pr-6">
+              <div class="font-bold text-sm text-slate-900 truncate">${escapeHtml(m.name || "")}</div>
+              <div class="text-[11px] font-semibold text-red-700">${escapeHtml(m.designation || "সদস্য")}</div>
+              ${acad}
+              ${org ? `<div class="text-[10px] text-slate-400 mt-0.5">${escapeHtml(org.name)}</div>` : ""}
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      grid.querySelectorAll(".edit-org-member-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const item = orgMembersList.find(x => x.id === btn.dataset.editMember);
+          if (item) openOrgMemberModal(item);
+        });
+      });
+    }
+
+    function openOrgMemberModal(member = null) {
+      const allowed = getAllowedOrgIdsForCurrentUser();
+      const isManager = member ? canManageOrg(member.orgId) : allowed.length > 0;
+      const isSelfOnly = Boolean(member && !isManager && currentUser && member.memberUid === currentUser.uid);
+      if (!isManager && !isSelfOnly) return;
+
+      document.getElementById("orgMemberModalTitle").textContent = member
+        ? (isSelfOnly ? "আমার সদস্য প্রোফাইল এডিট করুন" : "সদস্য এডিট করুন")
+        : "সংগঠনের সদস্য যোগ করুন";
+      document.getElementById("orgMemberEditId").value = member ? member.id : "";
+      document.getElementById("orgMemberNameInput").value = member ? (member.name || "") : "";
+      document.getElementById("orgMemberRoleInput").value = member ? (member.designation || "সদস্য") : "সদস্য";
+      document.getElementById("orgMemberClassInput").value = member ? (member.className || "") : "";
+      document.getElementById("orgMemberSectionInput").value = member ? (member.section || "") : "";
+      document.getElementById("orgMemberRollInput").value = member ? (member.roll || "") : "";
+      document.getElementById("orgMemberPhotoInput").value = "";
+
+      const orgSel = document.getElementById("orgMemberOrgSelect");
+      const opts = organizationsList.filter(o => isSelfOnly ? o.id === member.orgId : allowed.includes(o.id));
+      orgSel.innerHTML = opts.map(o => `<option value="${escapeHtml(o.id)}">${escapeHtml(o.name)}</option>`).join("");
+      if (member?.orgId) orgSel.value = member.orgId;
+      else if (activeOrgFilter !== "all" && allowed.includes(activeOrgFilter)) orgSel.value = activeOrgFilter;
+
+      const uidSel = document.getElementById("orgMemberUidSelect");
+      if (uidSel) {
+        uidSel.innerHTML = `<option value="">-- কোনোটি নয় --</option>` + usersList
+          .filter(u => !isAdminEmail(u.email))
+          .map(u => `<option value="${escapeHtml(u.id)}">${escapeHtml(u.name || u.email)} (${escapeHtml(u.email || "")})</option>`).join("");
+        uidSel.value = member?.memberUid || "";
+      }
+
+      document.getElementById("orgMemberOrgWrap")?.classList.toggle("hidden", isSelfOnly);
+      document.getElementById("orgMemberAccountWrap")?.classList.toggle("hidden", isSelfOnly || usersList.length === 0);
+      document.getElementById("orgMemberRoleWrap")?.classList.toggle("hidden", isSelfOnly);
+      document.getElementById("orgMemberAcademicWrap")?.classList.toggle("hidden", isSelfOnly);
+      document.getElementById("deleteOrgMemberBtn")?.classList.toggle("hidden", !member || !isManager);
+
+      pendingOrgMemberPhoto = member ? (member.photo || "") : "";
+      const prev = document.getElementById("orgMemberPhotoPreview");
+      const ph = document.getElementById("orgMemberPhotoPlaceholder");
+      if (pendingOrgMemberPhoto) {
+        prev.src = pendingOrgMemberPhoto;
+        prev.classList.remove("hidden");
+        ph.classList.add("hidden");
+      } else {
+        prev.src = "";
+        prev.classList.add("hidden");
+        ph.classList.remove("hidden");
+      }
+      document.getElementById("orgMemberModal")?.classList.remove("hidden");
+    }
+
+    document.getElementById("addOrgMemberBtn")?.addEventListener("click", () => openOrgMemberModal(null));
+    document.getElementById("closeOrgMemberModal")?.addEventListener("click", () => {
+      document.getElementById("orgMemberModal")?.classList.add("hidden");
+    });
+    document.getElementById("orgMemberPhotoInput")?.addEventListener("change", async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      try {
+        pendingOrgMemberPhoto = await uploadMedia(file, "org-members", 240, 240, 0.84, true);
+        const prev = document.getElementById("orgMemberPhotoPreview");
+        const ph = document.getElementById("orgMemberPhotoPlaceholder");
+        prev.src = pendingOrgMemberPhoto;
+        prev.classList.remove("hidden");
+        ph.classList.add("hidden");
+      } catch (_) {
+        showToast("ছবি পড়া যায়নি।", "err");
+      }
+    });
+    document.getElementById("orgMemberUidSelect")?.addEventListener("change", (e) => {
+      const u = usersList.find(x => x.id === e.target.value);
+      if (!u) return;
+      if (!document.getElementById("orgMemberNameInput").value.trim()) document.getElementById("orgMemberNameInput").value = u.name || "";
+      if (!document.getElementById("orgMemberClassInput").value.trim()) document.getElementById("orgMemberClassInput").value = u.className || "";
+      if (!document.getElementById("orgMemberSectionInput").value.trim()) document.getElementById("orgMemberSectionInput").value = u.section || "";
+      if (!document.getElementById("orgMemberRollInput").value.trim()) document.getElementById("orgMemberRollInput").value = u.roll || "";
+    });
+
+    document.getElementById("orgMemberForm")?.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!db || !currentUser) return;
+      const eid = document.getElementById("orgMemberEditId").value.trim();
+      const existing = orgMembersList.find(x => x.id === eid);
+      const isManager = existing ? canManageOrg(existing.orgId) : canManageOrg(document.getElementById("orgMemberOrgSelect").value);
+      const isSelfOnly = Boolean(existing && !isManager && existing.memberUid === currentUser.uid);
+      if (!isManager && !isSelfOnly) return;
+
+      const name = document.getElementById("orgMemberNameInput").value.trim();
+      if (!name) return;
+      try {
+        if (eid && isSelfOnly) {
+          await d1Db.collection("orgMembers").doc(eid).update({
+            name,
+            photo: pendingOrgMemberPhoto || "",
+            updatedAtMs: Date.now()
+          });
+          showToast("আপনার নাম ও ছবি আপডেট হয়েছে!");
+        } else if (eid) {
+          await d1Db.collection("orgMembers").doc(eid).set({
+            orgId: document.getElementById("orgMemberOrgSelect").value,
+            memberUid: document.getElementById("orgMemberUidSelect").value || "",
+            name,
+            designation: document.getElementById("orgMemberRoleInput").value.trim() || "সদস্য",
+            className: document.getElementById("orgMemberClassInput").value.trim(),
+            section: document.getElementById("orgMemberSectionInput").value.trim(),
+            roll: document.getElementById("orgMemberRollInput").value.trim(),
+            photo: pendingOrgMemberPhoto || "",
+            updatedAtMs: Date.now()
+          }, { merge: true });
+          showToast("সদস্যের তথ্য আপডেট হয়েছে!");
+        } else {
+          await d1Db.collection("orgMembers").add({
+            orgId: document.getElementById("orgMemberOrgSelect").value,
+            memberUid: document.getElementById("orgMemberUidSelect").value || "",
+            name,
+            designation: document.getElementById("orgMemberRoleInput").value.trim() || "সদস্য",
+            className: document.getElementById("orgMemberClassInput").value.trim(),
+            section: document.getElementById("orgMemberSectionInput").value.trim(),
+            roll: document.getElementById("orgMemberRollInput").value.trim(),
+            photo: pendingOrgMemberPhoto || "",
+            createdAtMs: Date.now(),
+            updatedAtMs: Date.now()
+          });
+          showToast("নতুন সদস্য যুক্ত হয়েছে!");
+        }
+        document.getElementById("orgMemberModal").classList.add("hidden");
+      } catch (err) {
+        console.error("Save orgMember error:", err);
+        showToast("সেভ করা যায়নি—Firestore Rules চেক করুন।", "err");
+      }
+    });
+
+    document.getElementById("deleteOrgMemberBtn")?.addEventListener("click", async () => {
+      const eid = document.getElementById("orgMemberEditId").value.trim();
+      const existing = orgMembersList.find(x => x.id === eid);
+      if (!db || !eid || !existing || !canManageOrg(existing.orgId)) return;
+      try {
+        await d1Db.collection("orgMembers").doc(eid).delete();
+        document.getElementById("orgMemberModal").classList.add("hidden");
+        showToast("সদস্যকে রিমুভ করা হয়েছে।");
+      } catch (err) {
+        console.error("Delete orgMember error:", err);
+        showToast("রিমুভ করা যায়নি—Firestore Rules চেক করুন।", "err");
+      }
+    });
+
+    function subscribeOrgMembers() {
+      if (!firebaseReady || !db) return;
+      if (unsubOrgMembers) unsubOrgMembers();
+      unsubOrgMembers = d1Db.collection("orgMembers").onSnapshot(
+        (snap) => {
+          orgMembersList = snap.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+          renderOrgMembers();
+        },
+        (err) => console.error("OrgMembers listener:", err)
+      );
+    }
+
+    // ---------- Global UI Language Switcher (বাংলা / English — UI chrome only!) ----------
+    try {
+      const savedLang = localStorage.getItem("tmma_lang");
+      if (savedLang === "en" || savedLang === "bn") uiLang = savedLang;
+    } catch (_) {}
+
+    const UI_TEXT = {
+      bn: {
+        nav_home: "হোম",
+        nav_achievements: "স্কুলের অর্জন",
+        nav_teachers: "শিক্ষকগণ",
+        nav_students: "শিক্ষার্থী",
+        nav_organizations: "সংগঠন",
+        nav_contact: "যোগাযোগ",
+        nav_admin: "👑 অ্যাডমিন",
+        login: "লগইন",
+        logout: "লগআউট",
+        changeName: "✏️ প্রোফাইল এডিট করুন",
+        dirBtn: "👥 শিক্ষক ও শিক্ষার্থী ডিরেক্টরি",
+        langLabel: "🌐 ভাষা",
+        tabWeb: "ওয়েব পেজ",
+        tabFb: "ফেসবুক পেজ",
+        heroContact: "ভর্তি ও যোগাযোগ",
+        heroAi: "🤖 টিএম এআই-কে জিজ্ঞেস করুন",
+        sidebarContact: "যোগাযোগ পেজ খুলুন",
+        aiBtn: "টিএম এআই",
+        aiPlaceholder: "টিএম এআই-কে প্রশ্ন করুন...",
+        aiSend: "পাঠান",
+        addOrgPost: "＋ সংগঠনে পোস্ট করুন",
+        addOrgMember: "＋ সদস্য অ্যাড করুন",
+        orgMembersHeading: "👥 সংগঠনের সদস্য তালিকা",
+        dirTitle: "👥 শিক্ষক ও শিক্ষার্থী ডিরেক্টরি",
+        dirSub: "শিক্ষকগণ শুধু দেখতে পারবেন। পরিবর্তন করার ক্ষমতা শুধু অ্যাডমিনের।"
+      },
+      en: {
+        nav_home: "Home",
+        nav_achievements: "Achievements",
+        nav_teachers: "Teachers",
+        nav_students: "Students",
+        nav_organizations: "Organizations",
+        nav_contact: "Contact",
+        nav_admin: "👑 Admin",
+        login: "Login",
+        logout: "Logout",
+        changeName: "✏️ Edit Profile",
+        dirBtn: "👥 Directory (Teachers & Students)",
+        langLabel: "🌐 Language",
+        tabWeb: "Web Feed",
+        tabFb: "Facebook Page",
+        heroContact: "Admission & Contact",
+        heroAi: "🤖 Ask TM AI",
+        sidebarContact: "Open Contact Page",
+        aiBtn: "TM AI",
+        aiPlaceholder: "Ask TM AI...",
+        aiSend: "Send",
+        addOrgPost: "＋ Post in Organization",
+        addOrgMember: "＋ Add Member",
+        orgMembersHeading: "👥 Organization Members",
+        dirTitle: "👥 Teachers & Students Directory",
+        dirSub: "Read-only for teachers. Only Admin can edit roles or profiles."
+      }
+    };
+
+    function applyLanguage(lang) {
+      uiLang = lang === "en" ? "en" : "bn";
+      try { localStorage.setItem("tmma_lang", uiLang); } catch (_) {}
+      const t = UI_TEXT[uiLang];
+      document.documentElement.lang = uiLang;
+
+      document.querySelectorAll(".desk-nav-item").forEach(btn => {
+        const key = "nav_" + btn.dataset.nav;
+        if (t[key]) btn.textContent = t[key];
+      });
+      document.querySelectorAll(".mobile-nav-item").forEach(btn => {
+        const key = "nav_" + btn.dataset.nav;
+        const span = btn.querySelector("span");
+        if (span && t[key]) span.textContent = t[key].replace(/^👑\s*/, "");
+      });
+
+      const setTxt = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+      if (!currentUser) setTxt("authBtnLabel", t.login);
+      setTxt("logoutBtn", t.logout);
+      setTxt("changeNameBtn", t.changeName);
+      setTxt("openDirectoryBtn", t.dirBtn);
+      setTxt("langToggleLabel", t.langLabel);
+      setTxt("heroContactBtn", t.heroContact);
+      setTxt("heroAskAiBtn", t.heroAi);
+      setTxt("sidebarContactBtn", t.sidebarContact);
+      setTxt("addOrgPostBtn", t.addOrgPost);
+      setTxt("addOrgMemberBtn", t.addOrgMember);
+      setTxt("orgMembersHeading", t.orgMembersHeading);
+      setTxt("directoryModalTitle", t.dirTitle);
+      setTxt("directoryModalSub", t.dirSub);
+
+      const tw = document.getElementById("feedTabWeb")?.querySelector("span:last-child");
+      if (tw) tw.textContent = t.tabWeb;
+      const tf = document.getElementById("feedTabFb")?.querySelector("span:last-child");
+      if (tf) tf.textContent = t.tabFb;
+
+      const aiFabSpan = document.getElementById("tmAiFab")?.querySelector("span:last-child");
+      if (aiFabSpan) aiFabSpan.textContent = t.aiBtn;
+      const aiInp = document.getElementById("tmAiInput");
+      if (aiInp) aiInp.placeholder = t.aiPlaceholder;
+      const aiSend = document.getElementById("tmAiForm")?.querySelector('button[type="submit"]');
+      if (aiSend) aiSend.textContent = t.aiSend;
+
+      const bnBtn = document.getElementById("langBtnBn");
+      const enBtn = document.getElementById("langBtnEn");
+      if (bnBtn && enBtn) {
+        bnBtn.className = uiLang === "bn"
+          ? "px-2.5 py-1 text-[11px] font-bold bg-red-600 text-white transition"
+          : "px-2.5 py-1 text-[11px] font-bold text-slate-700 hover:bg-slate-100 transition";
+        enBtn.className = uiLang === "en"
+          ? "px-2.5 py-1 text-[11px] font-bold bg-red-600 text-white transition"
+          : "px-2.5 py-1 text-[11px] font-bold text-slate-700 hover:bg-slate-100 transition";
+      }
+      updateR2StatusBadge();
+      if (typeof renderOrgMembers === "function") renderOrgMembers();
+      if (typeof renderDirectory === "function") renderDirectory();
+    }
+
+    document.getElementById("langBtnBn")?.addEventListener("click", () => applyLanguage("bn"));
+    document.getElementById("langBtnEn")?.addEventListener("click", () => applyLanguage("en"));
+
+    subscribeStorageSettings();
+    subscribeOrgMembers();
+    applyLanguage(uiLang);
 
     // ---------- Theme Toggle (Default: Satisfying Charcoal-Slate Dark) ----------
     (function initThemeToggle() {
