@@ -3312,15 +3312,14 @@
         const acadInfo = isStudentRole(effectiveRole) && (u.className || u.section || u.roll)
           ? `<div class="text-[11px] text-slate-600 mt-0.5">শ্রেণি: ${escapeHtml(u.className || "-")} • শাখা: ${escapeHtml(u.section || "-")} • রোল: ${escapeHtml(u.roll || "-")} (${escapeHtml(u.academicYear || new Date().getFullYear())})</div>`
           : "";
-        const isTakenByOther = (roleKey) => usersList.some(other => other.id !== u.id && other.role === roleKey);
         const uIsTeacher = !stealthSuperAsStudent && (targetIsCo || (!permanentAdmin && isTeacherRole(u.role)));
         const canLinkTeacher = uIsTeacher;
         const teacherSubRoleSelect = (!stealthSuperAsStudent && !permanentAdmin && isTeacherRole(u.role))
           ? `<select data-uid="${escapeHtml(u.id)}" title="শিক্ষকের ধরন সিলেক্ট করুন" class="teacher-subrole-sel text-xs font-semibold border border-indigo-200 bg-indigo-50 text-indigo-900 rounded-xl px-2.5 py-1.5">
               <option value="teacher" ${u.role === "teacher" ? "selected" : ""}>👨‍🏫 সাধারণ শিক্ষক</option>
-              ${(!isTakenByOther("rc_teacher") || u.role === "rc_teacher") ? `<option value="rc_teacher" ${u.role === "rc_teacher" ? "selected" : ""}>⛑️ রেড ক্রিসেন্টের শিক্ষক</option>` : ""}
-              ${(!isTakenByOther("scout_teacher") || u.role === "scout_teacher") ? `<option value="scout_teacher" ${u.role === "scout_teacher" ? "selected" : ""}>⚜️ স্কাউটের শিক্ষক</option>` : ""}
-              ${(!isTakenByOther("gg_teacher") || u.role === "gg_teacher") ? `<option value="gg_teacher" ${u.role === "gg_teacher" ? "selected" : ""}>🌼 গার্লস গাইডের শিক্ষক</option>` : ""}
+              <option value="rc_teacher" ${u.role === "rc_teacher" ? "selected" : ""}>⛑️ রেড ক্রিসেন্টের শিক্ষক</option>
+              <option value="scout_teacher" ${u.role === "scout_teacher" ? "selected" : ""}>⚜️ স্কাউটের শিক্ষক</option>
+              <option value="gg_teacher" ${u.role === "gg_teacher" ? "selected" : ""}>🌼 গার্লস গাইডের শিক্ষক</option>
             </select>`
           : "";
         const teacherLinkSelect = canLinkTeacher
@@ -3362,9 +3361,9 @@
                       <option value="student" ${u.role === "student" ? "selected" : ""}>শিক্ষার্থী (Student)</option>
                       <option value="teacher" ${isTeacherRole(u.role) ? "selected" : ""}>শিক্ষক (Teacher)</option>
                       <optgroup label="শিক্ষার্থী সংগঠন লিডার">
-                        ${(!isTakenByOther("rc_leader") || u.role === "rc_leader") ? `<option value="rc_leader" ${u.role === "rc_leader" ? "selected" : ""}>⛑️ রেড ক্রিসেন্টের লিডার</option>` : ""}
-                        ${(!isTakenByOther("scout_leader") || u.role === "scout_leader") ? `<option value="scout_leader" ${u.role === "scout_leader" ? "selected" : ""}>⚜️ স্কাউটের লিডার</option>` : ""}
-                        ${(!isTakenByOther("gg_leader") || u.role === "gg_leader") ? `<option value="gg_leader" ${u.role === "gg_leader" ? "selected" : ""}>🌼 গার্লস গাইডের লিডার</option>` : ""}
+                        <option value="rc_leader" ${u.role === "rc_leader" ? "selected" : ""}>⛑️ রেড ক্রিসেন্টের লিডার</option>
+                        <option value="scout_leader" ${u.role === "scout_leader" ? "selected" : ""}>⚜️ স্কাউটের লিডার</option>
+                        <option value="gg_leader" ${u.role === "gg_leader" ? "selected" : ""}>🌼 গার্লস গাইডের লিডার</option>
                       </optgroup>
                     </select>`
                 }
@@ -4105,18 +4104,11 @@
             { value: "gg_leader", label: "গার্লস গাইডের লিডার" }
           ];
 
-      const vacant = candidates.filter(c => !takenOrgRoles[c.value]);
-      if (vacant.length === 0) {
-        wrap.classList.add("hidden");
-        sel.innerHTML = "";
-        return;
-      }
-
       const baseOpt = cat === "teacher"
         ? `<option value="teacher">সাধারণ শিক্ষক</option>`
         : `<option value="student">সাধারণ শিক্ষার্থী</option>`;
-      lbl.textContent = cat === "teacher" ? "সংগঠনের সহকারী শিক্ষক (ফাঁকা পদবি)" : "সংগঠনের লিডার (ফাঁকা পদবি)";
-      sel.innerHTML = baseOpt + vacant.map(v => `<option value="${v.value}">${v.label}</option>`).join("");
+      lbl.textContent = cat === "teacher" ? "শিক্ষকের ধরন / সংগঠন পদবি" : "শিক্ষার্থীর ধরন / সংগঠন পদবি";
+      sel.innerHTML = baseOpt + candidates.map(v => `<option value="${v.value}">${v.label}</option>`).join("");
       wrap.classList.remove("hidden");
     }
 
