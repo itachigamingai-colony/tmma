@@ -520,6 +520,7 @@
           <button type="button" data-nav="students" class="mobile-nav-item w-full text-left px-4 py-2.5 text-sm font-medium hover:bg-red-50 flex items-center gap-2.5">🎓 <span>স্কুলের শিক্ষার্থী</span></button>
           <button type="button" data-nav="organizations" class="mobile-nav-item w-full text-left px-4 py-2.5 text-sm font-medium hover:bg-red-50 flex items-center gap-2.5">🛡️ <span>সংগঠন</span></button>
           <button type="button" data-nav="contact" class="mobile-nav-item w-full text-left px-4 py-2.5 text-sm font-medium hover:bg-red-50 flex items-center gap-2.5">📞 <span>যোগাযোগ</span></button>
+          <button type="button" data-nav="mail" class="mobile-nav-item w-full text-left px-4 py-2.5 text-sm font-medium hover:bg-red-50 flex items-center gap-2.5">✉️ <span>মেইল</span></button>
           <div class="border-t border-slate-100 my-1"></div>
           <button id="mobileAdminMenuBtn" type="button" data-nav="admin" class="hidden mobile-nav-item w-full text-left px-4 py-2.5 text-sm font-semibold text-red-800 hover:bg-red-50 flex items-center gap-2.5">👑 <span>অ্যাডমিন প্যানেল</span></button>
           <button id="mobileAiBtn" type="button" class="w-full text-left px-4 py-2.5 text-sm font-semibold text-red-800 hover:bg-red-50 flex items-center gap-2.5">🤖 <span>টিএম এআই অ্যাসিস্ট্যান্ট</span></button>
@@ -537,6 +538,7 @@
             <button type="button" data-nav="students" class="desk-nav-item shrink-0 px-3 py-1.5 rounded-xl text-sm font-medium text-slate-700 hover:bg-red-50 hover:text-red-700 transition whitespace-nowrap">শিক্ষার্থী</button>
             <button type="button" data-nav="organizations" class="desk-nav-item shrink-0 px-3 py-1.5 rounded-xl text-sm font-medium text-slate-700 hover:bg-red-50 hover:text-red-700 transition whitespace-nowrap">সংগঠন</button>
             <button type="button" data-nav="contact" class="desk-nav-item shrink-0 px-3 py-1.5 rounded-xl text-sm font-medium text-slate-700 hover:bg-red-50 hover:text-red-700 transition whitespace-nowrap">যোগাযোগ</button>
+            <button type="button" data-nav="mail" class="desk-nav-item shrink-0 px-3 py-1.5 rounded-xl text-sm font-medium text-slate-700 hover:bg-red-50 hover:text-red-700 transition whitespace-nowrap">মেইল</button>
             <button id="deskAdminBtn" type="button" data-nav="admin" class="hidden desk-nav-item shrink-0 px-3 py-1.5 rounded-xl text-sm font-semibold text-red-800 bg-red-50 hover:bg-red-100 border border-red-200 transition whitespace-nowrap">👑 অ্যাডমিন</button>
           </nav>
           <button id="deskNavNext" type="button" aria-label="ডানে স্ক্রল করুন" class="desk-nav-arrow hidden shrink-0 w-7 h-7 rounded-xl flex items-center justify-center text-sm font-bold transition select-none">&gt;</button>
@@ -564,6 +566,10 @@
           <div class="py-2.5 flex items-center justify-between text-xs">
             <span class="text-slate-500">পদবি:</span>
             <span id="accRoleBadge" class="px-2.5 py-1 rounded-full font-semibold bg-red-100 text-red-700">ভিজিটর</span>
+          </div>
+          <div id="accSchoolEmailBox" class="hidden mb-2.5 p-2.5 rounded-xl bg-red-50 border border-red-200 space-y-1.5">
+            <div class="text-[10px] font-bold text-red-800">স্কুল ইমেইল (@tmma.eu.org)</div>
+            <div id="accSchoolEmailList" class="space-y-1"></div>
           </div>
           
           <button id="openDirectoryBtn" type="button" class="hidden w-full mb-2 text-xs font-semibold bg-blue-50 hover:bg-blue-100 text-blue-800 border border-blue-200 py-2 rounded-xl transition">👥 শিক্ষক ও শিক্ষার্থী ডিরেক্টরি</button>
@@ -1034,6 +1040,65 @@
       </div>
     </section>
 
+
+    <!-- ==================== SCHOOL MAIL VIEW (@tmma.eu.org) ==================== -->
+    <section id="view-mail" class="view-section hidden view-anim space-y-5">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-2xl font-bold text-slate-900">✉️ স্কুল ইমেইল (@tmma.eu.org)</h2>
+          <p class="text-sm text-slate-600 mt-1">আপনার রোল ও পার্মানেন্ট ইউজারনেম অনুযায়ী স্বয়ংক্রিয়ভাবে তৈরি ইমেইল ইনবক্স।</p>
+        </div>
+        <div id="mailHeaderActions" class="hidden flex items-center gap-2">
+          <button id="refreshMailBtn" type="button" class="px-3.5 py-2 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 text-xs font-bold transition">↻ রিফ্রেশ</button>
+          <button id="openComposeMailBtn" type="button" class="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-bold shadow-sm transition">＋ নতুন মেইল</button>
+        </div>
+      </div>
+
+      <!-- Locked state for logged-out or pending users -->
+      <div id="mailLockedCard" class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm text-center space-y-3">
+        <div class="text-3xl">🔒</div>
+        <h3 id="mailLockedTitle" class="font-bold text-slate-900 text-base">লগইন করুন আপনার স্কুল ইমেইল দেখতে</h3>
+        <p id="mailLockedDesc" class="text-sm text-slate-600 max-w-md mx-auto leading-relaxed">
+          Google (Gmail) দিয়ে লগইন করে একবার ইউজারনেম সেট করলে এবং অ্যাডমিন আপনার পদবি অনুমোদন করলে আপনি আপনার <b>@tmma.eu.org</b> ইমেইল পেয়ে যাবেন।
+        </p>
+        <button id="mailLoginBtn" type="button" class="px-5 py-2.5 rounded-full bg-red-600 hover:bg-red-700 text-white text-sm font-bold transition">Gmail দিয়ে লগইন</button>
+      </div>
+
+      <!-- Active Mail Workspace -->
+      <div id="mailWorkspace" class="hidden space-y-4">
+        <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="text-xs font-bold text-slate-600">আপনার নির্ধারিত ইমেইল ঠিকানা:</span>
+            <span id="mailWorkerStatus" class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600">ডোমেইন যাচাই অপেক্ষমাণ</span>
+          </div>
+          <div id="mySchoolEmailChips" class="flex flex-wrap gap-2"></div>
+        </div>
+
+        <div class="bg-white p-2 rounded-2xl border border-slate-200 shadow-sm flex gap-2">
+          <button id="mailTabInbox" type="button" class="tab-active flex-1 py-2 px-3 rounded-xl text-xs sm:text-sm font-bold transition">📥 ইনবক্স</button>
+          <button id="mailTabSent" type="button" class="flex-1 py-2 px-3 rounded-xl text-xs sm:text-sm font-bold text-slate-700 hover:bg-red-50 transition">📤 পাঠানো মেইল</button>
+          <button id="mailTabGuide" type="button" class="flex-1 py-2 px-3 rounded-xl text-xs sm:text-sm font-bold text-slate-700 hover:bg-red-50 transition">⚙️ Gmail সেটআপ</button>
+        </div>
+
+        <div id="mailListPanel" class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <div id="mailListBox" class="divide-y divide-slate-100">
+            <div class="p-6 text-center text-sm text-slate-500">কোনো মেইল নেই।</div>
+          </div>
+        </div>
+
+        <div id="mailGuidePanel" class="hidden bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 shadow-sm space-y-3 text-sm text-slate-700 leading-relaxed">
+          <h3 class="font-bold text-slate-900 text-base">আপনার Gmail-এ @tmma.eu.org যুক্ত করার নিয়ম</h3>
+          <p class="text-xs text-slate-500">ডোমেইন <b>tmma.eu.org</b> Cloudflare-এ Active হওয়ার পর অ্যাডমিন আপনার ফরোয়ার্ডিং চালু করে দিলে নিচের ধাপগুলো অনুসরণ করুন:</p>
+          <ol class="list-decimal list-inside space-y-2 text-xs sm:text-sm">
+            <li>ফোন/পিসির ব্রাউজারে <b>Gmail Desktop Site</b> ওপেন করে <b>Settings → See all settings → Accounts and Import</b> ট্যাবে যান।</li>
+            <li><b>Send mail as</b> সেকশনে <b>Add another email address</b> ক্লিক করে আপনার <b>@tmma.eu.org</b> ঠিকানা দিন।</li>
+            <li>SMTP ঘরে ফ্রি অপশন হিসেবে <code>smtp.gmail.com</code> (Port <b>587</b>, TLS), আপনার আসল Gmail এবং আপনার Google <b>App Password</b> দিন।</li>
+            <li>ভেরিফিকেশন কোড আপনার ইনবক্সে এলে তা বসিয়ে <b>Verify</b> করলেই Compose করার সময় <b>From</b> ড্রপডাউনে দুটি মেইল পাবেন!</li>
+          </ol>
+        </div>
+      </div>
+    </section>
+
   </main>
 
   <!-- Footer -->
@@ -1250,8 +1315,15 @@
           <input id="displayNameInput" type="text" required maxlength="60" placeholder="যেমন: রাফি আহমেদ / Rafi Ahmed" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-red-600" />
         </div>
         <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1">ইউজারনেম</label>
-          <input id="usernameInput" type="text" required maxlength="30" placeholder="যেমন: rafi_ahmed" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-red-600" />
+          <div class="flex items-center justify-between gap-2 mb-1">
+            <label for="usernameInput" class="block text-xs font-bold text-slate-700">ইউজারনেম (পার্মানেন্ট)</label>
+            <span id="usernameLockBadge" class="hidden text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-200">🔒 লক করা</span>
+          </div>
+          <input id="usernameInput" type="text" required maxlength="30" autocomplete="off" spellcheck="false" placeholder="যেমন: rafi.ahmed" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm lowercase focus:outline-none focus:ring-2 focus:ring-red-600 disabled:opacity-65 disabled:cursor-not-allowed" />
+          <p id="usernamePermanentHint" class="text-[11px] text-amber-700 bg-amber-50 border border-amber-200 rounded-lg px-2.5 py-1.5 mt-1.5 leading-snug">
+            ⚠️ সাবধান! ইউজারনেমটি একবার সেভ করলে <b>আর কখনো পরিবর্তন করা যাবে না।</b> শুধু ছোট হাতের ইংরেজি অক্ষর (a-z), সংখ্যা (0-9) ও ডট (.) ব্যবহার করুন।
+          </p>
+          <div id="usernameEmailPreview" class="hidden mt-1.5 text-[11px] text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-lg px-2.5 py-1.5 break-all"></div>
         </div>
         <div>
           <label class="block text-xs font-bold text-slate-700 mb-1">আপনি কে?</label>
@@ -1625,6 +1697,52 @@
     </div>
   </div>
 
+  <!-- ==================== COMPOSE SCHOOL MAIL MODAL ==================== -->
+  <div id="composeMailModal" class="hidden fixed inset-0 z-[92] bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl shadow-2xl border border-slate-200 w-full max-w-lg p-6 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-bold text-slate-900">✉️ নতুন মেইল পাঠান</h3>
+        <button id="closeComposeMailModal" type="button" class="w-8 h-8 rounded-full hover:bg-slate-100 flex items-center justify-center text-slate-500">✕</button>
+      </div>
+      <form id="composeMailForm" class="space-y-3">
+        <div>
+          <label for="mailFromSelect" class="block text-xs font-bold text-slate-700 mb-1">প্রেরক (From)</label>
+          <select id="mailFromSelect" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm bg-white focus:outline-none focus:ring-2 focus:ring-red-600"></select>
+        </div>
+        <div>
+          <label for="mailToInput" class="block text-xs font-bold text-slate-700 mb-1">প্রাপক (To) *</label>
+          <input id="mailToInput" type="email" required placeholder="যেমন: admin@tmma.eu.org বা example@gmail.com" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-red-600" />
+        </div>
+        <div>
+          <label for="mailSubjectInput" class="block text-xs font-bold text-slate-700 mb-1">বিষয় (Subject) *</label>
+          <input id="mailSubjectInput" type="text" required maxlength="160" placeholder="মেইলের বিষয় লিখুন..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-red-600" />
+        </div>
+        <div>
+          <label for="mailBodyInput" class="block text-xs font-bold text-slate-700 mb-1">বার্তা (Message) *</label>
+          <textarea id="mailBodyInput" rows="5" required placeholder="আপনার বার্তা লিখুন..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-red-600 resize-none"></textarea>
+        </div>
+        <button id="sendMailSubmitBtn" type="submit" class="w-full bg-red-600 hover:bg-red-700 text-white font-bold text-sm py-2.5 rounded-xl transition">মেইল পাঠান</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== READ MAIL MODAL ==================== -->
+  <div id="readMailModal" class="hidden fixed inset-0 z-[92] bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl shadow-2xl border border-slate-200 w-full max-w-lg p-6 space-y-4 max-h-[85vh] flex flex-col">
+      <div class="flex items-start justify-between gap-2 pb-3 border-b border-slate-100">
+        <div class="min-w-0">
+          <h3 id="readMailSubject" class="text-base sm:text-lg font-bold text-slate-900 break-words"></h3>
+          <div id="readMailMeta" class="text-xs text-slate-500 mt-1 break-all"></div>
+        </div>
+        <button id="closeReadMailModal" type="button" class="shrink-0 w-8 h-8 rounded-full hover:bg-slate-100 flex items-center justify-center text-slate-500">✕</button>
+      </div>
+      <div id="readMailBody" class="flex-1 overflow-y-auto text-sm text-slate-700 whitespace-pre-line leading-relaxed break-words"></div>
+      <div class="pt-3 border-t border-slate-100 flex items-center justify-end gap-2">
+        <button id="replyMailBtn" type="button" class="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-bold transition">↩ উত্তর দিন</button>
+      </div>
+    </div>
+  </div>
+
   <script>
     // ---------- Firebase Configuration (tmma-school) ----------
     const firebaseConfig = {
@@ -1802,6 +1920,48 @@
       return actualRole || "pending";
     }
 
+
+    // ---------- Role-Based School Email (@tmma.eu.org) Helpers ----------
+    const SCHOOL_MAIL_DOMAIN = "tmma.eu.org";
+
+    function sanitizeEmailUsername(raw) {
+      return String(raw || "")
+        .trim()
+        .toLowerCase()
+        .replace(/^@+/, "")
+        .replace(/[^a-z0-9.]/g, "")
+        .replace(/\.{2,}/g, ".")
+        .replace(/^\.+|\.+$/g, "")
+        .slice(0, 30);
+    }
+
+    function isValidEmailUsername(u) {
+      return /^[a-z0-9](?:[a-z0-9.]{1,28}[a-z0-9])$/.test(u) && !u.includes("..");
+    }
+
+    function getSchoolEmails(username, role) {
+      const r = String(role || "pending");
+      if (r === "admin") return [`admin@${SCHOOL_MAIL_DOMAIN}`];
+      const u = sanitizeEmailUsername(username);
+      if (!u) return [];
+      if (["teacher", "rc_teacher", "scout_teacher", "gg_teacher"].includes(r)) {
+        return [`${u}.teacher@${SCHOOL_MAIL_DOMAIN}`];
+      }
+      if (r === "student") return [`${u}.student@${SCHOOL_MAIL_DOMAIN}`];
+      if (r === "rc_leader") return [`rc.leader@${SCHOOL_MAIL_DOMAIN}`, `${u}.student@${SCHOOL_MAIL_DOMAIN}`];
+      if (r === "scout_leader") return [`scout.leader@${SCHOOL_MAIL_DOMAIN}`, `${u}.student@${SCHOOL_MAIL_DOMAIN}`];
+      if (r === "gg_leader") return [`gg.leader@${SCHOOL_MAIL_DOMAIN}`, `${u}.student@${SCHOOL_MAIL_DOMAIN}`];
+      return [];
+    }
+
+    function copyTextToClipboard(text) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast(`কপি হয়েছে: ${text}`)).catch(() => showToast(text));
+      } else {
+        showToast(text);
+      }
+    }
+
     // ---------- Navigation & Clean URL Routing ----------
     const ROUTE_ALIASES = {
       "": "home",
@@ -1818,6 +1978,8 @@
       "/organization": "organizations",
       "/org": "organizations",
       "/contact": "contact",
+      "/mail": "mail",
+      "/inbox": "mail",
       "/admin": "admin"
     };
 
@@ -1867,6 +2029,7 @@
       if (validView === "achievements" && typeof renderAchievements === "function") renderAchievements();
       if (validView === "students" && typeof renderCreative === "function") renderCreative();
       if (validView === "organizations" && typeof renderOrganizations === "function") renderOrganizations();
+      if (validView === "mail" && typeof renderMailView === "function") renderMailView();
     }
 
     window.addEventListener("popstate", () => {
@@ -2168,6 +2331,26 @@
         }
         document.getElementById("accName").textContent = currentUser.name || "User";
         document.getElementById("accEmail").textContent = currentUser.email || "";
+        const seBox = document.getElementById("accSchoolEmailBox");
+        const seList = document.getElementById("accSchoolEmailList");
+        const myEmails = getSchoolEmails(currentUser.username, currentUser.role);
+        if (seBox && seList) {
+          if (myEmails.length > 0) {
+            seBox.classList.remove("hidden");
+            seList.innerHTML = myEmails.map(em => `
+              <div class="flex items-center justify-between gap-1.5 text-[11px] font-semibold text-red-900">
+                <span class="truncate">${escapeHtml(em)}</span>
+                <button type="button" data-copy-email="${escapeHtml(em)}" class="copy-school-email-btn shrink-0 px-1.5 py-0.5 rounded bg-white border border-red-200 text-[10px] hover:bg-red-100 transition">কপি</button>
+              </div>
+            `).join("");
+            seList.querySelectorAll(".copy-school-email-btn").forEach(b => {
+              b.addEventListener("click", (ev) => { ev.stopPropagation(); copyTextToClipboard(b.dataset.copyEmail); });
+            });
+          } else {
+            seBox.classList.add("hidden");
+            seList.innerHTML = "";
+          }
+        }
         const badge = document.getElementById("accRoleBadge");
         badge.textContent = meta.label;
         badge.className = `px-2.5 py-1 rounded-full font-semibold ${meta.badgeClass}`;
@@ -2197,6 +2380,7 @@
       if (typeof renderSiteContent === 'function') renderSiteContent();
       if (typeof renderGallery === 'function') renderGallery();
       if (typeof renderNotices === 'function') renderNotices();
+      if (typeof renderMailView === 'function') renderMailView();
     }
 
     document.getElementById("authHeaderBtn").addEventListener("click", (e) => {
@@ -2468,6 +2652,9 @@
               uid: user.uid,
               name: d.name || user.displayName || user.email.split("@")[0],
               username: d.username || "",
+              usernameLocked: Boolean(d.usernameLocked || (d.nameConfirmed === true && d.username)),
+              schoolEmail: d.schoolEmail || "",
+              schoolEmails: Array.isArray(d.schoolEmails) ? d.schoolEmails : [],
               photo: d.photo || "",
               className: d.className || "",
               section: d.section || "",
@@ -3347,6 +3534,7 @@
                 <div class="min-w-0">
                   <div class="font-bold text-sm text-slate-900 truncate">${escapeHtml(u.name || "ব্যবহারকারী")}${u.username ? ` <span class="text-xs font-normal text-slate-500">@${escapeHtml(u.username)}</span>` : ""}</div>
                   <div class="text-xs text-slate-500 truncate">${escapeHtml(u.email || "")}</div>
+                  ${(() => { const ems = getSchoolEmails(u.username, effectiveRole); return ems.length ? `<div class="text-[11px] font-semibold text-red-700 break-all mt-0.5">✉️ ${ems.map(escapeHtml).join(" • ")}</div>` : ""; })()}
                   ${acadInfo}
                   ${reqBadgeHtml}
                 </div>
@@ -3381,9 +3569,11 @@
           return;
         }
         try {
-          await db.collection("users").doc(uid).update({ role: newRole });
           const uObj = usersList.find(x => x.id === uid);
-          if (uObj) uObj.role = newRole;
+          const nextEmails = getSchoolEmails(uObj?.username || "", newRole);
+          const roleUpdateData = { role: newRole, schoolEmail: nextEmails[0] || "", schoolEmails: nextEmails };
+          await db.collection("users").doc(uid).update(roleUpdateData);
+          if (uObj) { uObj.role = newRole; uObj.schoolEmail = roleUpdateData.schoolEmail; uObj.schoolEmails = nextEmails; }
           await syncTakenOrgRolesFromUsers();
           renderAdminUsers();
           showToast(`${toastPrefix}: ${ROLE_META[newRole]?.label || newRole}`);
@@ -4123,7 +4313,20 @@
       const catSel = document.getElementById("requestedCategorySelect");
       closeBtn.classList.toggle("hidden", mandatory);
       inp.value = currentUser?.name || "";
-      if (uInp) uInp.value = currentUser?.username || (currentUser?.email ? currentUser.email.split("@")[0] : "");
+      const isUsernameLocked = Boolean(currentUser?.usernameLocked && currentUser?.username);
+      if (uInp) {
+        uInp.value = currentUser?.username || sanitizeEmailUsername(currentUser?.email ? currentUser.email.split("@")[0] : "");
+        uInp.disabled = isUsernameLocked;
+        uInp.readOnly = isUsernameLocked;
+      }
+      const lockBadge = document.getElementById("usernameLockBadge");
+      const permHint = document.getElementById("usernamePermanentHint");
+      if (lockBadge) lockBadge.classList.toggle("hidden", !isUsernameLocked);
+      if (permHint) {
+        permHint.innerHTML = isUsernameLocked
+          ? "🔒 আপনার ইউজারনেমটি স্থায়ীভাবে লক করা হয়েছে — এটি আর পরিবর্তন করা যাবে না।"
+          : "⚠️ সাবধান! ইউজারনেমটি একবার সেভ করলে <b>আর কখনো পরিবর্তন করা যাবে না।</b> শুধু ছোট হাতের ইংরেজি অক্ষর (a-z), সংখ্যা (0-9) ও ডট (.) ব্যবহার করুন।";
+      }
       if (catSel) catSel.value = currentUser?.requestedCategory || (isTeacherRole(currentUser?.role) ? "teacher" : isStudentRole(currentUser?.role) ? "student" : "viewer");
       pendingProfilePhoto = currentUser?.photo || "";
       const pPrev = document.getElementById("profilePhotoPreview");
@@ -4146,6 +4349,7 @@
       if (sInp) sInp.value = currentUser?.section || "";
       if (rInp) rInp.value = currentUser?.roll || "";
       populateRequestedOrgRoles();
+      updateUsernameEmailPreview();
       modal.classList.remove("hidden");
       setTimeout(() => inp.focus(), 80);
     }
@@ -4158,14 +4362,52 @@
       openNameModal(false);
     });
 
+    function updateUsernameEmailPreview() {
+      const uInp = document.getElementById("usernameInput");
+      const catSel = document.getElementById("requestedCategorySelect");
+      const orgSel = document.getElementById("requestedOrgRoleSelect");
+      const prevEl = document.getElementById("usernameEmailPreview");
+      if (!uInp || !prevEl) return;
+      const clean = sanitizeEmailUsername(uInp.value);
+      if (!clean) { prevEl.classList.add("hidden"); return; }
+      const effectiveRole = (currentUser?.role && currentUser.role !== "pending")
+        ? currentUser.role
+        : (catSel?.value === "viewer" ? "pending" : (orgSel?.value || catSel?.value || "student"));
+      const emails = getSchoolEmails(clean, effectiveRole === "pending" ? "student" : effectiveRole);
+      if (!emails.length) { prevEl.classList.add("hidden"); return; }
+      prevEl.innerHTML = `✉️ আপনার স্কুল ইমেইল হবে: <b>${emails.map(escapeHtml).join("</b> এবং <b>")}</b>`;
+      prevEl.classList.remove("hidden");
+    }
+
+    document.getElementById("usernameInput")?.addEventListener("input", (e) => {
+      if (currentUser?.usernameLocked) return;
+      const sanitized = e.target.value.toLowerCase().replace(/[^a-z0-9.]/g, "").replace(/\.{2,}/g, ".");
+      if (e.target.value !== sanitized) e.target.value = sanitized;
+      updateUsernameEmailPreview();
+    });
+    document.getElementById("requestedCategorySelect")?.addEventListener("change", updateUsernameEmailPreview);
+    document.getElementById("requestedOrgRoleSelect")?.addEventListener("change", updateUsernameEmailPreview);
+
     document.getElementById("nameSetupForm")?.addEventListener("submit", async (e) => {
       e.preventDefault();
       if (!currentUser || !db) return;
       const newName = document.getElementById("displayNameInput").value.trim();
-      const newUsername = (document.getElementById("usernameInput")?.value || "").trim().replace(/^@+/, "");
+      const isAlreadyLocked = Boolean(currentUser.usernameLocked && currentUser.username);
+      const rawUsername = isAlreadyLocked ? currentUser.username : (document.getElementById("usernameInput")?.value || "");
+      const newUsername = sanitizeEmailUsername(rawUsername);
       const reqCat = document.getElementById("requestedCategorySelect")?.value || "viewer";
       const reqOrgRole = document.getElementById("requestedOrgRoleSelect")?.value || "";
       if (!newName) return;
+      if (!isAlreadyLocked) {
+        if (!isValidEmailUsername(newUsername)) {
+          showToast("সঠিক ইউজারনেম দিন (কমপক্ষে ৩ অক্ষর; শুধু a-z, 0-9 ও . ব্যবহার করুন)।", "err");
+          return;
+        }
+        const okConfirm = window.confirm(
+          `আপনি কি নিশ্চিত?\n\nআপনার ইউজারনেম: ${newUsername}\n\nএকবার সেভ করলে এই ইউজারনেমটি আর কখনো পরিবর্তন করা যাবে না। এটি দিয়েই আপনার @tmma.eu.org ইমেইল তৈরি হবে।`
+        );
+        if (!okConfirm) return;
+      }
       const requestedRole = reqCat === "viewer" ? "pending" : (reqOrgRole || reqCat);
 
       const btn = document.getElementById("saveDisplayNameBtn");
@@ -4176,9 +4418,29 @@
         const newSection = (document.getElementById("studentSectionInput")?.value || "").trim();
         const newRoll = (document.getElementById("studentRollInput")?.value || "").trim();
         const curYear = new Date().getFullYear();
+        if (!isAlreadyLocked) {
+          // Check uniqueness in usernames collection (fail-open only if rules aren't deployed yet)
+          try {
+            const unameRef = db.collection("usernames").doc(newUsername);
+            const unameSnap = await unameRef.get();
+            if (unameSnap.exists && unameSnap.data()?.uid !== currentUser.uid) {
+              showToast(`"${newUsername}" ইউজারনেমটি আগেই অন্য কেউ নিয়েছে। অন্য একটি দিন।`, "err");
+              return;
+            }
+            if (!unameSnap.exists) {
+              await unameRef.set({ uid: currentUser.uid, email: currentUser.email, createdAtMs: Date.now() });
+            }
+          } catch (uErr) {
+            console.warn("Username uniqueness check skipped:", uErr);
+          }
+        }
+        const assignedEmails = getSchoolEmails(newUsername, currentUser.role);
         const payload = {
           name: newName,
           username: newUsername,
+          usernameLocked: true,
+          schoolEmail: assignedEmails[0] || "",
+          schoolEmails: assignedEmails,
           photo: pendingProfilePhoto || "",
           requestedCategory: reqCat,
           requestedRole,
@@ -4195,6 +4457,9 @@
         await db.collection("users").doc(currentUser.uid).set(payload, { merge: true });
         currentUser.name = newName;
         currentUser.username = newUsername;
+        currentUser.usernameLocked = true;
+        currentUser.schoolEmail = assignedEmails[0] || "";
+        currentUser.schoolEmails = assignedEmails;
         currentUser.photo = pendingProfilePhoto || "";
         if (reqCat === "student" || isStudentRole(currentUser.role)) {
           currentUser.className = newClass;
@@ -5346,6 +5611,7 @@
               <div class="min-w-0">
                 <div class="font-bold text-sm text-slate-900 truncate">${escapeHtml(u.name || "ব্যবহারকারী")}${u.username ? ` <span class="text-xs font-normal text-slate-500">@${escapeHtml(u.username)}</span>` : ""}</div>
                 <div class="text-xs text-slate-500 truncate">${escapeHtml(u.email || "")}</div>
+                ${(() => { const ems = getSchoolEmails(u.username, effRole); return ems.length ? `<div class="text-[11px] font-semibold text-red-700 break-all">✉️ ${ems.map(escapeHtml).join(" • ")}</div>` : ""; })()}
                 ${acad}
               </div>
             </div>
@@ -5803,6 +6069,232 @@
       );
     }
 
+
+    // ---------- School Mail (@tmma.eu.org) Client Logic ----------
+    let activeMailTab = "inbox"; // inbox | sent | guide
+    let mailItems = [];
+    let currentOpenedMail = null;
+
+    async function getMailAuthHeaders(extra = {}) {
+      const h = { ...extra };
+      if (auth && auth.currentUser) {
+        try {
+          const tok = await auth.currentUser.getIdToken();
+          if (tok) h["Authorization"] = `Bearer ${tok}`;
+        } catch (_) {}
+      }
+      if (storageSettings.r2ApiKey) h["X-Upload-Key"] = storageSettings.r2ApiKey;
+      return h;
+    }
+
+    function renderMailList() {
+      const box = document.getElementById("mailListBox");
+      if (!box) return;
+      if (!mailItems.length) {
+        box.innerHTML = `<div class="p-6 text-center text-xs sm:text-sm text-slate-500">${activeMailTab === "sent" ? "এখনো কোনো মেইল পাঠানো হয়নি।" : "ইনবক্সে এখনো কোনো মেইল নেই।"}</div>`;
+        return;
+      }
+      box.innerHTML = mailItems.map(m => {
+        const unread = activeMailTab === "inbox" && Number(m.is_read) === 0;
+        const counterpart = activeMailTab === "sent" ? `প্রাপক: ${m.to_addr || ""}` : `প্রেরক: ${m.from_addr || ""}`;
+        const tStr = formatTimeAgo(Number(m.created_at) || Date.now());
+        return `
+          <button type="button" data-open-mail="${escapeHtml(m.id)}" class="open-mail-row w-full text-left px-4 sm:px-5 py-3.5 hover:bg-red-50 transition flex flex-col gap-1 ${unread ? "bg-red-50/40" : ""}">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-sm ${unread ? "font-bold text-slate-900" : "font-semibold text-slate-700"} truncate">${unread ? "🔵 " : ""}${escapeHtml(m.subject || "(কোনো বিষয় নেই)")}</span>
+              <span class="text-[11px] text-slate-500 shrink-0">${escapeHtml(tStr)}</span>
+            </div>
+            <div class="text-xs text-slate-500 truncate">${escapeHtml(counterpart)}</div>
+          </button>
+        `;
+      }).join("");
+      box.querySelectorAll(".open-mail-row").forEach(btn => {
+        btn.addEventListener("click", () => openMailReader(btn.dataset.openMail));
+      });
+    }
+
+    async function fetchSchoolMails() {
+      const statusEl = document.getElementById("mailWorkerStatus");
+      if (!currentUser) return;
+      const myEmails = getSchoolEmails(currentUser.username, currentUser.role);
+      if (!myEmails.length) return;
+      const folder = activeMailTab === "sent" ? "sent" : "inbox";
+      if (statusEl) {
+        statusEl.textContent = "লোড হচ্ছে...";
+        statusEl.className = "text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600";
+      }
+      try {
+        const base = getD1BaseUrl();
+        const url = `${base}/emails?folder=${encodeURIComponent(folder)}&addresses=${encodeURIComponent(myEmails.join(","))}`;
+        const res = await fetch(url, { headers: await getMailAuthHeaders(), cache: "no-store" });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        mailItems = Array.isArray(data) ? data : (Array.isArray(data.emails) ? data.emails : []);
+        if (statusEl) {
+          statusEl.textContent = "সংযুক্ত";
+          statusEl.className = "text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200";
+        }
+      } catch (_) {
+        mailItems = [];
+        if (statusEl) {
+          statusEl.textContent = "Worker আপডেট বাকি";
+          statusEl.className = "text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200";
+        }
+      }
+      renderMailList();
+    }
+
+    function openMailReader(mailId) {
+      const m = mailItems.find(x => String(x.id) === String(mailId));
+      if (!m) return;
+      currentOpenedMail = m;
+      document.getElementById("readMailSubject").textContent = m.subject || "(কোনো বিষয় নেই)";
+      document.getElementById("readMailMeta").textContent = `প্রেরক: ${m.from_addr || ""} • প্রাপক: ${m.to_addr || ""} • ${formatTimeAgo(Number(m.created_at))}`;
+      document.getElementById("readMailBody").textContent = m.body_text || "(কোনো টেক্সট নেই)";
+      document.getElementById("replyMailBtn").classList.toggle("hidden", activeMailTab === "sent");
+      document.getElementById("readMailModal").classList.remove("hidden");
+      if (activeMailTab === "inbox" && Number(m.is_read) === 0) {
+        m.is_read = 1;
+        renderMailList();
+        getMailAuthHeaders({ "Content-Type": "application/json" }).then(headers => {
+          fetch(`${getD1BaseUrl()}/emails/read`, {
+            method: "POST",
+            headers,
+            body: JSON.stringify({ id: m.id })
+          }).catch(() => {});
+        });
+      }
+    }
+
+    function switchMailTab(tab) {
+      activeMailTab = tab;
+      document.getElementById("mailTabInbox").classList.toggle("tab-active", tab === "inbox");
+      document.getElementById("mailTabInbox").classList.toggle("text-slate-700", tab !== "inbox");
+      document.getElementById("mailTabSent").classList.toggle("tab-active", tab === "sent");
+      document.getElementById("mailTabSent").classList.toggle("text-slate-700", tab !== "sent");
+      document.getElementById("mailTabGuide").classList.toggle("tab-active", tab === "guide");
+      document.getElementById("mailTabGuide").classList.toggle("text-slate-700", tab !== "guide");
+      document.getElementById("mailListPanel").classList.toggle("hidden", tab === "guide");
+      document.getElementById("mailGuidePanel").classList.toggle("hidden", tab !== "guide");
+      if (tab !== "guide") fetchSchoolMails();
+    }
+
+    function renderMailView() {
+      const lockedCard = document.getElementById("mailLockedCard");
+      const workspace = document.getElementById("mailWorkspace");
+      const actions = document.getElementById("mailHeaderActions");
+      const loginBtn = document.getElementById("mailLoginBtn");
+      const titleEl = document.getElementById("mailLockedTitle");
+      const descEl = document.getElementById("mailLockedDesc");
+      if (!lockedCard || !workspace) return;
+
+      if (!currentUser) {
+        lockedCard.classList.remove("hidden");
+        workspace.classList.add("hidden");
+        actions?.classList.add("hidden");
+        loginBtn?.classList.remove("hidden");
+        if (titleEl) titleEl.textContent = "লগইন করুন আপনার স্কুল ইমেইল দেখতে";
+        if (descEl) descEl.innerHTML = "Google (Gmail) দিয়ে লগইন করে ইউজারনেম সেট করলে এবং অ্যাডমিন আপনার পদবি অনুমোদন করলে আপনি আপনার <b>@tmma.eu.org</b> ইমেইল পেয়ে যাবেন।";
+        return;
+      }
+
+      const myEmails = getSchoolEmails(currentUser.username, currentUser.role);
+      if (!myEmails.length) {
+        lockedCard.classList.remove("hidden");
+        workspace.classList.add("hidden");
+        actions?.classList.add("hidden");
+        loginBtn?.classList.add("hidden");
+        if (titleEl) titleEl.textContent = "অ্যাডমিন অনুমোদনের অপেক্ষায়";
+        if (descEl) descEl.textContent = currentUser.username
+          ? "অ্যাডমিন আপনার পদবি (শিক্ষক / শিক্ষার্থী / লিডার) অনুমোদন করলেই আপনার @tmma.eu.org ইমেইল চালু হয়ে যাবে।"
+          : "প্রথমে প্রোফাইল এডিট করে আপনার পার্মানেন্ট ইউজারনেম সেট করুন।";
+        return;
+      }
+
+      lockedCard.classList.add("hidden");
+      workspace.classList.remove("hidden");
+      actions?.classList.remove("hidden");
+
+      const chips = document.getElementById("mySchoolEmailChips");
+      if (chips) {
+        chips.innerHTML = myEmails.map(em => `
+          <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-red-50 border border-red-200 text-xs font-bold text-red-800">
+            <span>${escapeHtml(em)}</span>
+            <button type="button" data-copy-email="${escapeHtml(em)}" class="mail-chip-copy text-[10px] px-1.5 py-0.5 rounded bg-white border border-red-200 hover:bg-red-100">কপি</button>
+          </span>
+        `).join("");
+        chips.querySelectorAll(".mail-chip-copy").forEach(b => {
+          b.addEventListener("click", () => copyTextToClipboard(b.dataset.copyEmail));
+        });
+      }
+      if (activeView === "mail" && activeMailTab !== "guide") {
+        fetchSchoolMails();
+      }
+    }
+
+    function openComposeMailModal(prefillTo = "", prefillSubject = "") {
+      if (!currentUser) return;
+      const myEmails = getSchoolEmails(currentUser.username, currentUser.role);
+      if (!myEmails.length) return;
+      const fromSel = document.getElementById("mailFromSelect");
+      fromSel.innerHTML = myEmails.map(em => `<option value="${escapeHtml(em)}">${escapeHtml(em)}</option>`).join("");
+      document.getElementById("mailToInput").value = prefillTo;
+      document.getElementById("mailSubjectInput").value = prefillSubject;
+      document.getElementById("mailBodyInput").value = "";
+      document.getElementById("composeMailModal").classList.remove("hidden");
+    }
+
+    document.getElementById("mailLoginBtn")?.addEventListener("click", () => {
+      document.getElementById("loginErrorMsg").classList.add("hidden");
+      document.getElementById("loginModal").classList.remove("hidden");
+    });
+    document.getElementById("mailTabInbox")?.addEventListener("click", () => switchMailTab("inbox"));
+    document.getElementById("mailTabSent")?.addEventListener("click", () => switchMailTab("sent"));
+    document.getElementById("mailTabGuide")?.addEventListener("click", () => switchMailTab("guide"));
+    document.getElementById("refreshMailBtn")?.addEventListener("click", () => fetchSchoolMails());
+    document.getElementById("openComposeMailBtn")?.addEventListener("click", () => openComposeMailModal());
+    document.getElementById("closeComposeMailModal")?.addEventListener("click", () => {
+      document.getElementById("composeMailModal").classList.add("hidden");
+    });
+    document.getElementById("closeReadMailModal")?.addEventListener("click", () => {
+      document.getElementById("readMailModal").classList.add("hidden");
+    });
+    document.getElementById("replyMailBtn")?.addEventListener("click", () => {
+      if (!currentOpenedMail) return;
+      document.getElementById("readMailModal").classList.add("hidden");
+      const subj = String(currentOpenedMail.subject || "");
+      openComposeMailModal(currentOpenedMail.from_addr || "", subj.startsWith("Re:") ? subj : `Re: ${subj}`);
+    });
+    document.getElementById("composeMailForm")?.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!currentUser) return;
+      const fromAddr = document.getElementById("mailFromSelect").value;
+      const toAddr = document.getElementById("mailToInput").value.trim().toLowerCase();
+      const subject = document.getElementById("mailSubjectInput").value.trim();
+      const bodyText = document.getElementById("mailBodyInput").value.trim();
+      if (!fromAddr || !toAddr || !subject || !bodyText) return;
+      const btn = document.getElementById("sendMailSubmitBtn");
+      btn.disabled = true;
+      btn.textContent = "পাঠানো হচ্ছে...";
+      try {
+        const res = await fetch(`${getD1BaseUrl()}/emails/send`, {
+          method: "POST",
+          headers: await getMailAuthHeaders({ "Content-Type": "application/json" }),
+          body: JSON.stringify({ from_addr: fromAddr, to_addr: toAddr, subject, body_text: bodyText })
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        document.getElementById("composeMailModal").classList.add("hidden");
+        showToast("মেইল সফলভাবে পাঠানো হয়েছে!");
+        if (activeMailTab === "sent") fetchSchoolMails();
+      } catch (err) {
+        console.error("Send mail error:", err);
+        showToast("মেইল পাঠানো যায়নি—Worker কোড আপডেট হলে চালু হবে।", "err");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "মেইল পাঠান";
+      }
+    });
+
     // ---------- Global UI Language Switcher (বাংলা / English — UI chrome only!) ----------
     try {
       const savedLang = localStorage.getItem("tmma_lang");
@@ -5817,6 +6309,7 @@
         nav_students: "শিক্ষার্থী",
         nav_organizations: "সংগঠন",
         nav_contact: "যোগাযোগ",
+        nav_mail: "মেইল",
         nav_admin: "👑 অ্যাডমিন",
         login: "লগইন",
         logout: "লগআউট",
@@ -5844,6 +6337,7 @@
         nav_students: "Students",
         nav_organizations: "Organizations",
         nav_contact: "Contact",
+        nav_mail: "Mail",
         nav_admin: "👑 Admin",
         login: "Login",
         logout: "Logout",
