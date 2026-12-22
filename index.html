@@ -1637,7 +1637,9 @@
       measurementId: "G-5S8P88SMB6"
     };
 
-    const ADMIN_EMAIL = "t25338774@gmail.com";
+    const SUPER_ADMIN_EMAIL = "t25338774@gmail.com";
+    const CO_ADMIN_EMAIL = "rimisaifur82@gmail.com";
+    const ADMIN_EMAIL = SUPER_ADMIN_EMAIL;
 
     let auth = null;
     let db = null;
@@ -1776,8 +1778,28 @@
       setTimeout(() => { el.remove(); }, 3500);
     }
 
+    function isSuperAdminEmail(email) {
+      return String(email || "").trim().toLowerCase() === SUPER_ADMIN_EMAIL.toLowerCase();
+    }
+    function isCoAdminEmail(email) {
+      return String(email || "").trim().toLowerCase() === CO_ADMIN_EMAIL.toLowerCase();
+    }
     function isAdminEmail(email) {
-      return String(email || "").trim().toLowerCase() === ADMIN_EMAIL.toLowerCase();
+      return isSuperAdminEmail(email) || isCoAdminEmail(email);
+    }
+    function getPublicRoleForEmail(email, actualRole) {
+      if (isSuperAdminEmail(email)) return "student";
+      if (isCoAdminEmail(email)) return "teacher";
+      return actualRole || "pending";
+    }
+    function getEffectiveDisplayRole(targetEmail, actualRole, viewerEmail = currentUser?.email) {
+      if (isSuperAdminEmail(targetEmail)) {
+        return isSuperAdminEmail(viewerEmail) ? "admin" : "student";
+      }
+      if (isCoAdminEmail(targetEmail)) {
+        return isAdminEmail(viewerEmail) ? "admin" : "teacher";
+      }
+      return actualRole || "pending";
     }
 
     // ---------- Navigation & Clean URL Routing ----------
@@ -2328,9 +2350,18 @@
       unsubUsers = db.collection("users").onSnapshot(
         (snap) => {
           usersList = snap.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+          const viewerIsSuper = isSuperAdminEmail(currentUser?.email);
+          const viewerIsCo = isCoAdminEmail(currentUser?.email);
           usersList.sort((a, b) => {
-            if (isAdminEmail(a.email)) return -1;
-            if (isAdminEmail(b.email)) return 1;
+            if (viewerIsSuper) {
+              if (isSuperAdminEmail(a.email)) return -1;
+              if (isSuperAdminEmail(b.email)) return 1;
+              if (isCoAdminEmail(a.email)) return -1;
+              if (isCoAdminEmail(b.email)) return 1;
+            } else if (viewerIsCo) {
+              if (isCoAdminEmail(a.email)) return -1;
+              if (isCoAdminEmail(b.email)) return 1;
+            }
             return (b.lastLoginMs || 0) - (a.lastLoginMs || 0);
           });
           usersLoadState = "ok";
@@ -2524,7 +2555,10 @@
         : "";
 
       list.innerHTML = displayPosts.map(p => {
-        const meta = ROLE_META[p.role] || ROLE_META.student;
+        const authorUser = p.authorUid ? usersList.find(x => x.id === p.authorUid) : null;
+        const postAuthorEmail = p.authorEmail || authorUser?.email || "";
+        const displayPostRole = getPublicRoleForEmail(postAuthorEmail, p.role);
+        const meta = ROLE_META[displayPostRole] || ROLE_META.student;
         const isOwner = Boolean(currentUser && p.authorUid && p.authorUid === currentUser.uid);
         const canEdit = isAdmin || (!p.isStarter && isOwner);
         const canBlock = isAdmin;
@@ -2708,7 +2742,7 @@
           authorUid: currentUser.uid,
           authorEmail: currentUser.email,
           authorPhoto: currentUser.photo || "",
-          role: currentUser.role,
+          role: getPublicRoleForEmail(currentUser.email, currentUser.role),
           category: cat,
           title,
           body,
@@ -3260,93 +3294,116 @@
         box.innerHTML = `<div class="px-5 py-4 text-xs text-slate-500">এখনো কোনো Gmail ইউজার লগইন করেননি।</div>`;
         return;
       }
+      const viewerIsSuper = isSuperAdminEmail(currentUser?.email);
       box.innerHTML = usersList.map(u => {
-        const permanentAdmin = isAdminEmail(u.email) || u.role === "admin";
+        const targetIsSuper = isSuperAdminEmail(u.email);
+        const targetIsCo = isCoAdminEmail(u.email);
+        const stealthSuperAsStudent = targetIsSuper && !viewerIsSuper;
+        const effectiveRole = getEffectiveDisplayRole(u.email, u.role, currentUser?.email);
+        const permanentAdmin = !stealthSuperAsStudent && (targetIsSuper || targetIsCo || u.role === "admin");
         const reqMeta = u.requestedRole && ROLE_META[u.requestedRole] ? ROLE_META[u.requestedRole] : null;
-        const needsApprove = !permanentAdmin && u.requestedRole && u.requestedRole !== "pending" && u.requestedRole !== u.role;
+        const needsApprove = !stealthSuperAsStudent && !permanentAdmin && u.requestedRole && u.requestedRole !== "pending" && u.requestedRole !== u.role;
         const reqBadgeHtml = reqMeta && u.requestedRole !== "pending" && needsApprove
           ? `<div class="mt-1 inline-flex items-center gap-1.5 flex-wrap"><span class="text-[11px] font-bold bg-amber-50 text-amber-700 border border-amber-200 px-2 py-0.5 rounded-full">অনুরোধ: ${escapeHtml(reqMeta.label)}</span><button type="button" data-approve-uid="${escapeHtml(u.id)}" data-approve-role="${escapeHtml(u.requestedRole)}" class="approve-req-btn text-[11px] font-bold bg-emerald-600 hover:bg-emerald-700 text-white px-2.5 py-0.5 rounded-full transition">অনুমোদন করুন</button></div>`
           : "";
         const uPhoto = u.photo
           ? `<img src="${u.photo}" alt="${escapeHtml(u.name || "U")}" class="w-9 h-9 rounded-full object-cover border border-slate-200 shrink-0" />`
           : `<div class="w-9 h-9 rounded-full bg-red-50 text-red-700 font-bold text-xs flex items-center justify-center border border-red-100 shrink-0">${escapeHtml((u.name || "U")[0])}</div>`;
-        const acadInfo = isStudentRole(u.role) && (u.className || u.section || u.roll)
+        const acadInfo = isStudentRole(effectiveRole) && (u.className || u.section || u.roll)
           ? `<div class="text-[11px] text-slate-600 mt-0.5">শ্রেণি: ${escapeHtml(u.className || "-")} • শাখা: ${escapeHtml(u.section || "-")} • রোল: ${escapeHtml(u.roll || "-")} (${escapeHtml(u.academicYear || new Date().getFullYear())})</div>`
           : "";
-        const teacherLinkSelect = (!permanentAdmin && isTeacherRole(u.role))
-          ? `<select data-link-uid="${escapeHtml(u.id)}" title="কোন শিক্ষকের কার্ড লিংক করবেন" class="teacher-link-sel text-xs font-semibold border border-blue-200 bg-blue-50 text-blue-900 rounded-xl px-2.5 py-1.5">
-              <option value="">-- শিক্ষক কার্ড সিলেক্ট --</option>
+        const isTakenByOther = (roleKey) => usersList.some(other => other.id !== u.id && other.role === roleKey);
+        const uIsTeacher = !stealthSuperAsStudent && (targetIsCo || (!permanentAdmin && isTeacherRole(u.role)));
+        const canLinkTeacher = uIsTeacher;
+        const teacherSubRoleSelect = (!stealthSuperAsStudent && !permanentAdmin && isTeacherRole(u.role))
+          ? `<select data-uid="${escapeHtml(u.id)}" title="শিক্ষকের ধরন সিলেক্ট করুন" class="teacher-subrole-sel text-xs font-semibold border border-indigo-200 bg-indigo-50 text-indigo-900 rounded-xl px-2.5 py-1.5">
+              <option value="teacher" ${u.role === "teacher" ? "selected" : ""}>👨‍🏫 সাধারণ শিক্ষক</option>
+              ${(!isTakenByOther("rc_teacher") || u.role === "rc_teacher") ? `<option value="rc_teacher" ${u.role === "rc_teacher" ? "selected" : ""}>⛑️ রেড ক্রিসেন্টের শিক্ষক</option>` : ""}
+              ${(!isTakenByOther("scout_teacher") || u.role === "scout_teacher") ? `<option value="scout_teacher" ${u.role === "scout_teacher" ? "selected" : ""}>⚜️ স্কাউটের শিক্ষক</option>` : ""}
+              ${(!isTakenByOther("gg_teacher") || u.role === "gg_teacher") ? `<option value="gg_teacher" ${u.role === "gg_teacher" ? "selected" : ""}>🌼 গার্লস গাইডের শিক্ষক</option>` : ""}
+            </select>`
+          : "";
+        const teacherLinkSelect = canLinkTeacher
+          ? `<select data-link-uid="${escapeHtml(u.id)}" title="প্রোফাইল কার্ড সিলেক্ট করুন" class="teacher-link-sel text-xs font-semibold border border-blue-200 bg-blue-50 text-blue-900 rounded-xl px-2.5 py-1.5">
+              <option value="">-- প্রোফাইল সিলেক্ট করুন --</option>
               ${TEACHERS.map(t => `<option value="${escapeHtml(t.id)}" ${u.linkedTeacherId === t.id ? "selected" : ""}>${escapeHtml(t.name)} (${escapeHtml(t.subject || "")})</option>`).join("")}
             </select>`
           : "";
+        const teacherControlsHtml = (teacherSubRoleSelect || teacherLinkSelect)
+          ? `<div class="w-full flex flex-wrap items-center gap-2 pt-2 border-t border-slate-100 mt-1">
+              ${teacherSubRoleSelect}
+              ${teacherLinkSelect}
+            </div>`
+          : "";
+        const adminBadgeHtml = targetIsSuper
+          ? `<span class="text-xs font-bold bg-red-100 text-red-700 px-3 py-1 rounded-full">👑 স্থায়ী অ্যাডমিন (বাইরে: 🎓 শিক্ষার্থী)</span>`
+          : (targetIsCo
+              ? `<span class="text-xs font-bold bg-red-100 text-red-700 border border-red-200 px-3 py-1 rounded-full">👑 অ্যাডমিন / 👨‍🏫 শিক্ষক</span>`
+              : `<span class="text-xs font-bold bg-red-100 text-red-700 px-3 py-1 rounded-full">👑 স্থায়ী অ্যাডমিন</span>`);
         return `
-          <div class="px-5 py-3.5 flex flex-wrap items-center justify-between gap-3">
-            <div class="flex items-center gap-3 min-w-0">
-              ${uPhoto}
-              <div class="min-w-0">
-                <div class="font-bold text-sm text-slate-900 truncate">${escapeHtml(u.name || "ব্যবহারকারী")}${u.username ? ` <span class="text-xs font-normal text-slate-500">@${escapeHtml(u.username)}</span>` : ""}</div>
-                <div class="text-xs text-slate-500 truncate">${escapeHtml(u.email || "")}</div>
-                ${acadInfo}
-                ${reqBadgeHtml}
+          <div class="px-5 py-3.5 flex flex-col gap-1.5">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div class="flex items-center gap-3 min-w-0">
+                ${uPhoto}
+                <div class="min-w-0">
+                  <div class="font-bold text-sm text-slate-900 truncate">${escapeHtml(u.name || "ব্যবহারকারী")}${u.username ? ` <span class="text-xs font-normal text-slate-500">@${escapeHtml(u.username)}</span>` : ""}</div>
+                  <div class="text-xs text-slate-500 truncate">${escapeHtml(u.email || "")}</div>
+                  ${acadInfo}
+                  ${reqBadgeHtml}
+                </div>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                ${stealthSuperAsStudent
+                  ? `<span class="text-xs font-semibold px-3 py-1 rounded-full ${ROLE_META.student.badgeClass}">${ROLE_META.student.label}</span>`
+                  : permanentAdmin
+                  ? adminBadgeHtml
+                  : `<select data-uid="${escapeHtml(u.id)}" class="role-assign-sel text-xs font-semibold border border-slate-200 rounded-xl px-3 py-1.5 bg-white">
+                      <option value="pending" ${(u.role || "pending") === "pending" ? "selected" : ""}>ভিজিটর (Pending)</option>
+                      <option value="student" ${u.role === "student" ? "selected" : ""}>শিক্ষার্থী (Student)</option>
+                      <option value="teacher" ${isTeacherRole(u.role) ? "selected" : ""}>শিক্ষক (Teacher)</option>
+                      <optgroup label="শিক্ষার্থী সংগঠন লিডার">
+                        ${(!isTakenByOther("rc_leader") || u.role === "rc_leader") ? `<option value="rc_leader" ${u.role === "rc_leader" ? "selected" : ""}>⛑️ রেড ক্রিসেন্টের লিডার</option>` : ""}
+                        ${(!isTakenByOther("scout_leader") || u.role === "scout_leader") ? `<option value="scout_leader" ${u.role === "scout_leader" ? "selected" : ""}>⚜️ স্কাউটের লিডার</option>` : ""}
+                        ${(!isTakenByOther("gg_leader") || u.role === "gg_leader") ? `<option value="gg_leader" ${u.role === "gg_leader" ? "selected" : ""}>🌼 গার্লস গাইডের লিডার</option>` : ""}
+                      </optgroup>
+                    </select>`
+                }
               </div>
             </div>
-            <div class="flex flex-wrap items-center gap-2">
-              ${permanentAdmin
-                ? `<span class="text-xs font-bold bg-red-100 text-red-700 px-3 py-1 rounded-full">👑 স্থায়ী অ্যাডমিন</span>`
-                : `<select data-uid="${escapeHtml(u.id)}" class="role-assign-sel text-xs font-semibold border border-slate-200 rounded-xl px-3 py-1.5 bg-white">
-                    <option value="pending" ${(u.role || "pending") === "pending" ? "selected" : ""}>ভিজিটর (Pending)</option>
-                    <option value="student" ${u.role === "student" ? "selected" : ""}>শিক্ষার্থী (Student)</option>
-                    <option value="teacher" ${u.role === "teacher" ? "selected" : ""}>শিক্ষক (Teacher)</option>
-                    <optgroup label="শিক্ষার্থী সংগঠন লিডার">
-                      <option value="rc_leader" ${u.role === "rc_leader" ? "selected" : ""}>⛑️ রেড ক্রিসেন্টের লিডার</option>
-                      <option value="scout_leader" ${u.role === "scout_leader" ? "selected" : ""}>⚜️ স্কাউটের লিডার</option>
-                      <option value="gg_leader" ${u.role === "gg_leader" ? "selected" : ""}>🌼 গার্লস গাইডের লিডার</option>
-                    </optgroup>
-                    <optgroup label="সংগঠন সহকারী শিক্ষক">
-                      <option value="rc_teacher" ${u.role === "rc_teacher" ? "selected" : ""}>রেড ক্রিসেন্টের সহকারী শিক্ষক</option>
-                      <option value="scout_teacher" ${u.role === "scout_teacher" ? "selected" : ""}>স্কাউটের সহকারী শিক্ষক</option>
-                      <option value="gg_teacher" ${u.role === "gg_teacher" ? "selected" : ""}>গার্লস গাইডের সহকারী শিক্ষক</option>
-                    </optgroup>
-                  </select>`
-              }
-              ${teacherLinkSelect}
-            </div>
+            ${teacherControlsHtml}
           </div>
         `;
       }).join("");
 
+      async function applyAdminRoleChange(uid, newRole, toastPrefix = "পদবি আপডেট করা হয়েছে") {
+        const uObjCheck = usersList.find(x => x.id === uid);
+        if (uObjCheck && isSuperAdminEmail(uObjCheck.email) && !isSuperAdminEmail(currentUser?.email)) {
+          showToast("এই অ্যাকাউন্টটি পরিবর্তন করার অনুমতি নেই।", "err");
+          return;
+        }
+        try {
+          await db.collection("users").doc(uid).update({ role: newRole });
+          const uObj = usersList.find(x => x.id === uid);
+          if (uObj) uObj.role = newRole;
+          await syncTakenOrgRolesFromUsers();
+          renderAdminUsers();
+          showToast(`${toastPrefix}: ${ROLE_META[newRole]?.label || newRole}`);
+        } catch (err) {
+          console.error("Role update error:", err);
+          showToast("পদবি আপডেট করা যায়নি।", "err");
+        }
+      }
+
       box.querySelectorAll(".role-assign-sel").forEach(sel => {
-        sel.addEventListener("change", async () => {
-          const uid = sel.dataset.uid;
-          const newRole = sel.value;
-          try {
-            await db.collection("users").doc(uid).update({ role: newRole });
-            const uObj = usersList.find(x => x.id === uid);
-            if (uObj) uObj.role = newRole;
-            await syncTakenOrgRolesFromUsers();
-            showToast(`পদবি আপডেট করা হয়েছে: ${ROLE_META[newRole].label}`);
-          } catch (err) {
-            console.error("Role update error:", err);
-            showToast("পদবি আপডেট করা যায়নি।", "err");
-          }
-        });
+        sel.addEventListener("change", () => applyAdminRoleChange(sel.dataset.uid, sel.value));
+      });
+
+      box.querySelectorAll(".teacher-subrole-sel").forEach(sel => {
+        sel.addEventListener("change", () => applyAdminRoleChange(sel.dataset.uid, sel.value, "শিক্ষকের ধরন আপডেট হয়েছে"));
       });
 
       box.querySelectorAll(".approve-req-btn").forEach(btn => {
-        btn.addEventListener("click", async () => {
-          const uid = btn.dataset.approveUid;
-          const newRole = btn.dataset.approveRole;
-          try {
-            await db.collection("users").doc(uid).update({ role: newRole });
-            const uObj = usersList.find(x => x.id === uid);
-            if (uObj) uObj.role = newRole;
-            await syncTakenOrgRolesFromUsers();
-            showToast(`অনুমোদিত হয়েছে: ${ROLE_META[newRole]?.label || newRole}`);
-          } catch (err) {
-            console.error("Approve request error:", err);
-            showToast("অনুমোদন করা যায়নি।", "err");
-          }
-        });
+        btn.addEventListener("click", () => applyAdminRoleChange(btn.dataset.approveUid, btn.dataset.approveRole, "অনুমোদিত হয়েছে"));
       });
 
       box.querySelectorAll(".teacher-link-sel").forEach(sel => {
@@ -3354,6 +3411,10 @@
           const uid = sel.dataset.linkUid;
           const newTid = sel.value || "";
           const uObj = usersList.find(x => x.id === uid);
+          if (uObj && isSuperAdminEmail(uObj.email) && !isSuperAdminEmail(currentUser?.email)) {
+            showToast("এই অ্যাকাউন্টটি পরিবর্তন করার অনুমতি নেই।", "err");
+            return;
+          }
           const oldTid = uObj?.linkedTeacherId || "";
           try {
             if (oldTid && oldTid !== newTid) {
@@ -3433,7 +3494,7 @@
       if (/(সর্বশেষ|নতুন পোস্ট|পোস্ট|latest|feed|পোস্ট কী)/.test(low)) {
         const newest = [...webPosts].sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0))[0];
         if (!newest) return "এই মুহূর্তে কোনো নতুন পোস্ট নেই।";
-        return `🌐 ওয়েব পেজের সর্বশেষ পোস্ট:\n"${newest.title}"\nলিখেছেন: ${newest.author} (${(ROLE_META[newest.role] || ROLE_META.student).label})\n\n${newest.body}`;
+        return `🌐 ওয়েব পেজের সর্বশেষ পোস্ট:\n"${newest.title}"\nলিখেছেন: ${newest.author} (${(ROLE_META[getPublicRoleForEmail(newest.authorEmail, newest.role)] || ROLE_META.student).label})\n\n${newest.body}`;
       }
       if (/(নোটিশ|রেজাল্ট|ফলাফল|বিজ্ঞান মেলা|notice|event)/.test(low)) {
         return "📌 জরুরি নোটিশসমূহ:\n" + NOTICES.map(n => `• ${n.title} (${n.date})`).join("\n");
@@ -4786,7 +4847,10 @@
               ? `<span class="inline-flex items-center gap-1"><img src="${org.logo}" alt="${escapeHtml(org.name)}" class="w-4 h-4 rounded-full object-contain bg-white" />${escapeHtml(org.name)}</span>`
               : `${escapeHtml(org.icon || "")} ${escapeHtml(org.name)}`)
           : "সংগঠন";
-        const meta = ROLE_META[p.role] || ROLE_META.student;
+        const orgAuthorUser = p.authorUid ? usersList.find(x => x.id === p.authorUid) : null;
+        const orgPostAuthorEmail = p.authorEmail || orgAuthorUser?.email || "";
+        const displayOrgPostRole = getPublicRoleForEmail(orgPostAuthorEmail, p.role);
+        const meta = ROLE_META[displayOrgPostRole] || ROLE_META.student;
         const isOwner = Boolean(currentUser && p.authorUid && p.authorUid === currentUser.uid);
         const canEdit = isAdmin || isOwner;
         const imgHtml = p.photo
@@ -5017,8 +5081,9 @@
             photo: pendingOrgPostPhoto || "",
             author: currentUser.name || "সদস্য",
             authorUid: currentUser.uid || "",
+            authorEmail: currentUser.email || "",
             authorPhoto: currentUser.photo || "",
-            role: currentUser.role || "student",
+            role: getPublicRoleForEmail(currentUser.email, currentUser.role) || "student",
             blocked: false,
             createdAtMs: Date.now()
           });
@@ -5260,9 +5325,10 @@
       const q = (document.getElementById("directorySearchInput")?.value || "").trim().toLowerCase();
       const rf = document.getElementById("directoryRoleFilter")?.value || "all";
       const items = usersList.filter(u => {
-        if (rf === "teachers" && !isTeacherRole(u.role)) return false;
-        if (rf === "students" && !isStudentRole(u.role)) return false;
-        if (rf === "pending" && u.role && u.role !== "pending") return false;
+        const effRole = getEffectiveDisplayRole(u.email, u.role, currentUser?.email);
+        if (rf === "teachers" && !(isTeacherRole(effRole) || (isCoAdminEmail(u.email) && isAdminEmail(currentUser?.email)))) return false;
+        if (rf === "students" && !isStudentRole(effRole)) return false;
+        if (rf === "pending" && effRole && effRole !== "pending") return false;
         if (!q) return true;
         return [u.name, u.username, u.email, u.className, u.section, u.roll].some(v => String(v || "").toLowerCase().includes(q));
       });
@@ -5271,11 +5337,14 @@
         return;
       }
       list.innerHTML = items.map(u => {
-        const meta = ROLE_META[u.role] || ROLE_META.pending;
+        const effRole = getEffectiveDisplayRole(u.email, u.role, currentUser?.email);
+        const meta = (isCoAdminEmail(u.email) && isAdminEmail(currentUser?.email))
+          ? { label: "👑 অ্যাডমিন / 👨‍🏫 শিক্ষক", badgeClass: "bg-red-100 text-red-700 border border-red-200" }
+          : (ROLE_META[effRole] || ROLE_META.pending);
         const avatar = u.photo
           ? `<img src="${u.photo}" alt="${escapeHtml(u.name || "U")}" class="w-10 h-10 rounded-full object-cover border border-slate-200 shrink-0" />`
           : `<div class="w-10 h-10 rounded-full bg-red-50 text-red-700 font-bold text-sm flex items-center justify-center border border-red-100 shrink-0">${escapeHtml((u.name || "U")[0])}</div>`;
-        const acad = isStudentRole(u.role) && (u.className || u.section || u.roll)
+        const acad = isStudentRole(effRole) && (u.className || u.section || u.roll)
           ? `<div class="text-[11px] font-medium text-slate-600">শ্রেণি: ${escapeHtml(u.className || "-")} • শাখা: ${escapeHtml(u.section || "-")} • রোল: ${escapeHtml(u.roll || "-")} (${escapeHtml(u.academicYear || new Date().getFullYear())})</div>`
           : "";
         return `
@@ -5432,7 +5501,7 @@
       }
       const nm = u.name || (u.email ? u.email.split("@")[0] : "সদস্য");
       const initials = nm.slice(0, 1).toUpperCase();
-      const roleLabel = (ROLE_META[u.role]?.label || "ভিজিটর");
+      const roleLabel = (ROLE_META[getPublicRoleForEmail(u.email, u.role)]?.label || "ভিজিটর");
       const acadParts = [];
       if (u.className) acadParts.push(`শ্রেণি: ${u.className}`);
       if (u.section) acadParts.push(`শাখা: ${u.section}`);
@@ -5469,7 +5538,9 @@
         orgMembersList.filter(m => m.orgId === targetOrgId && m.memberUid).map(m => m.memberUid)
       );
 
-      const allRegistered = usersList.filter(u => !isAdminEmail(u.email));
+      const allRegistered = isSuperAdminEmail(currentUser?.email)
+        ? usersList.filter(u => !isSuperAdminEmail(u.email))
+        : [...usersList];
       const available = allRegistered
         .filter(u => !existingUids.has(u.id))
         .sort((a, b) => {
@@ -5498,7 +5569,7 @@
       sel.disabled = false;
       sel.innerHTML = `<option value="">-- ড্রপডাউন থেকে সদস্য সিলেক্ট করুন --</option>` + available.map(u => {
         const nm = u.name || (u.email ? u.email.split("@")[0] : "সদস্য");
-        const roleLabel = (ROLE_META[u.role]?.label || "ভিজিটর");
+        const roleLabel = (ROLE_META[getPublicRoleForEmail(u.email, u.role)]?.label || "ভিজিটর");
         const extra = u.className ? ` — শ্রেণি ${u.className}${u.roll ? `, রোল ${u.roll}` : ""}` : ` — ${roleLabel}`;
         return `<option value="${escapeHtml(u.id)}">${escapeHtml(nm + extra)}</option>`;
       }).join("");
@@ -5548,7 +5619,7 @@
       const uidSel = document.getElementById("orgMemberUidSelect");
       if (uidSel) {
         uidSel.innerHTML = `<option value="">-- কোনোটি নয় --</option>` + usersList
-          .filter(u => !isAdminEmail(u.email))
+          .filter(u => !isSuperAdminEmail(u.email) || !isSuperAdminEmail(currentUser?.email))
           .map(u => `<option value="${escapeHtml(u.id)}">${escapeHtml(u.name || u.email)} (${escapeHtml(u.email || "")})</option>`).join("");
         uidSel.value = member?.memberUid || "";
       }
