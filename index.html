@@ -1939,10 +1939,16 @@
       return /^[a-z0-9](?:[a-z0-9.]{1,28}[a-z0-9])$/.test(u) && !u.includes("..");
     }
 
-    function getSchoolEmails(username, role) {
+    function getSchoolEmails(username, role, userEmail = "") {
       const r = String(role || "pending");
-      if (r === "admin") return [`admin@${SCHOOL_MAIL_DOMAIN}`];
       const u = sanitizeEmailUsername(username);
+      if (r === "admin") {
+        const em = String(userEmail || "").trim().toLowerCase();
+        if (isCoAdminEmail(em)) {
+          return [`admin@${SCHOOL_MAIL_DOMAIN}`, `${u || "saifurrahman"}.teacher@${SCHOOL_MAIL_DOMAIN}`];
+        }
+        return [`admin@${SCHOOL_MAIL_DOMAIN}`, `${u || "tawhidsarkar"}.student@${SCHOOL_MAIL_DOMAIN}`];
+      }
       if (!u) return [];
       if (["teacher", "rc_teacher", "scout_teacher", "gg_teacher"].includes(r)) {
         return [`${u}.teacher@${SCHOOL_MAIL_DOMAIN}`];
@@ -2333,7 +2339,7 @@
         document.getElementById("accEmail").textContent = currentUser.email || "";
         const seBox = document.getElementById("accSchoolEmailBox");
         const seList = document.getElementById("accSchoolEmailList");
-        const myEmails = getSchoolEmails(currentUser.username, currentUser.role);
+        const myEmails = getSchoolEmails(currentUser.username, currentUser.role, currentUser.email);
         if (seBox && seList) {
           if (myEmails.length > 0) {
             seBox.classList.remove("hidden");
@@ -3534,7 +3540,7 @@
                 <div class="min-w-0">
                   <div class="font-bold text-sm text-slate-900 truncate">${escapeHtml(u.name || "ব্যবহারকারী")}${u.username ? ` <span class="text-xs font-normal text-slate-500">@${escapeHtml(u.username)}</span>` : ""}</div>
                   <div class="text-xs text-slate-500 truncate">${escapeHtml(u.email || "")}</div>
-                  ${(() => { const ems = getSchoolEmails(u.username, effectiveRole); return ems.length ? `<div class="text-[11px] font-semibold text-red-700 break-all mt-0.5">✉️ ${ems.map(escapeHtml).join(" • ")}</div>` : ""; })()}
+                  ${(() => { const ems = getSchoolEmails(u.username, effectiveRole, u.email); return ems.length ? `<div class="text-[11px] font-semibold text-red-700 break-all mt-0.5">✉️ ${ems.map(escapeHtml).join(" • ")}</div>` : ""; })()}
                   ${acadInfo}
                   ${reqBadgeHtml}
                 </div>
@@ -3570,7 +3576,7 @@
         }
         try {
           const uObj = usersList.find(x => x.id === uid);
-          const nextEmails = getSchoolEmails(uObj?.username || "", newRole);
+          const nextEmails = getSchoolEmails(uObj?.username || "", newRole, uObj?.email || "");
           const roleUpdateData = { role: newRole, schoolEmail: nextEmails[0] || "", schoolEmails: nextEmails };
           await db.collection("users").doc(uid).update(roleUpdateData);
           if (uObj) { uObj.role = newRole; uObj.schoolEmail = roleUpdateData.schoolEmail; uObj.schoolEmails = nextEmails; }
@@ -4373,7 +4379,7 @@
       const effectiveRole = (currentUser?.role && currentUser.role !== "pending")
         ? currentUser.role
         : (catSel?.value === "viewer" ? "pending" : (orgSel?.value || catSel?.value || "student"));
-      const emails = getSchoolEmails(clean, effectiveRole === "pending" ? "student" : effectiveRole);
+      const emails = getSchoolEmails(clean, effectiveRole === "pending" ? "student" : effectiveRole, currentUser?.email || "");
       if (!emails.length) { prevEl.classList.add("hidden"); return; }
       prevEl.innerHTML = `✉️ আপনার স্কুল ইমেইল হবে: <b>${emails.map(escapeHtml).join("</b> এবং <b>")}</b>`;
       prevEl.classList.remove("hidden");
@@ -4434,7 +4440,7 @@
             console.warn("Username uniqueness check skipped:", uErr);
           }
         }
-        const assignedEmails = getSchoolEmails(newUsername, currentUser.role);
+        const assignedEmails = getSchoolEmails(newUsername, currentUser.role, currentUser.email);
         const payload = {
           name: newName,
           username: newUsername,
@@ -5611,7 +5617,7 @@
               <div class="min-w-0">
                 <div class="font-bold text-sm text-slate-900 truncate">${escapeHtml(u.name || "ব্যবহারকারী")}${u.username ? ` <span class="text-xs font-normal text-slate-500">@${escapeHtml(u.username)}</span>` : ""}</div>
                 <div class="text-xs text-slate-500 truncate">${escapeHtml(u.email || "")}</div>
-                ${(() => { const ems = getSchoolEmails(u.username, effRole); return ems.length ? `<div class="text-[11px] font-semibold text-red-700 break-all">✉️ ${ems.map(escapeHtml).join(" • ")}</div>` : ""; })()}
+                ${(() => { const ems = getSchoolEmails(u.username, effRole, u.email); return ems.length ? `<div class="text-[11px] font-semibold text-red-700 break-all">✉️ ${ems.map(escapeHtml).join(" • ")}</div>` : ""; })()}
                 ${acad}
               </div>
             </div>
@@ -6116,7 +6122,7 @@
     async function fetchSchoolMails() {
       const statusEl = document.getElementById("mailWorkerStatus");
       if (!currentUser) return;
-      const myEmails = getSchoolEmails(currentUser.username, currentUser.role);
+      const myEmails = getSchoolEmails(currentUser.username, currentUser.role, currentUser.email);
       if (!myEmails.length) return;
       const folder = activeMailTab === "sent" ? "sent" : "inbox";
       if (statusEl) {
@@ -6198,7 +6204,7 @@
         return;
       }
 
-      const myEmails = getSchoolEmails(currentUser.username, currentUser.role);
+      const myEmails = getSchoolEmails(currentUser.username, currentUser.role, currentUser.email);
       if (!myEmails.length) {
         lockedCard.classList.remove("hidden");
         workspace.classList.add("hidden");
@@ -6234,7 +6240,7 @@
 
     function openComposeMailModal(prefillTo = "", prefillSubject = "") {
       if (!currentUser) return;
-      const myEmails = getSchoolEmails(currentUser.username, currentUser.role);
+      const myEmails = getSchoolEmails(currentUser.username, currentUser.role, currentUser.email);
       if (!myEmails.length) return;
       const fromSel = document.getElementById("mailFromSelect");
       fromSel.innerHTML = myEmails.map(em => `<option value="${escapeHtml(em)}">${escapeHtml(em)}</option>`).join("");
