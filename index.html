@@ -1086,15 +1086,72 @@
           </div>
         </div>
 
-        <div id="mailGuidePanel" class="hidden bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 shadow-sm space-y-3 text-sm text-slate-700 leading-relaxed">
-          <h3 class="font-bold text-slate-900 text-base">আপনার Gmail-এ @tmma.eu.org যুক্ত করার নিয়ম</h3>
-          <p class="text-xs text-slate-500">ডোমেইন <b>tmma.eu.org</b> Cloudflare-এ Active হওয়ার পর অ্যাডমিন আপনার ফরোয়ার্ডিং চালু করে দিলে নিচের ধাপগুলো অনুসরণ করুন:</p>
-          <ol class="list-decimal list-inside space-y-2 text-xs sm:text-sm">
-            <li>ফোন/পিসির ব্রাউজারে <b>Gmail Desktop Site</b> ওপেন করে <b>Settings → See all settings → Accounts and Import</b> ট্যাবে যান।</li>
-            <li><b>Send mail as</b> সেকশনে <b>Add another email address</b> ক্লিক করে আপনার <b>@tmma.eu.org</b> ঠিকানা দিন।</li>
-            <li>SMTP ঘরে ফ্রি অপশন হিসেবে <code>smtp.gmail.com</code> (Port <b>587</b>, TLS), আপনার আসল Gmail এবং আপনার Google <b>App Password</b> দিন।</li>
-            <li>ভেরিফিকেশন কোড আপনার ইনবক্সে এলে তা বসিয়ে <b>Verify</b> করলেই Compose করার সময় <b>From</b> ড্রপডাউনে দুটি মেইল পাবেন!</li>
-          </ol>
+        <div id="mailGuidePanel" class="hidden bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 shadow-sm space-y-4 text-sm text-slate-700 leading-relaxed">
+          <div>
+            <h3 class="font-bold text-slate-900 text-base sm:text-lg">আপনার Gmail-এ @tmma.eu.org যুক্ত করার সম্পূর্ণ গাইড</h3>
+            <p class="text-xs sm:text-sm text-slate-500 mt-1">একেবারে নতুন কেউও যেন নিজে নিজে কোনো ভুল ছাড়াই নিজের স্কুল ইমেইল Gmail-এ যুক্ত করতে পারেন, তার প্রতিটি ধাপ নিচে লিংকসহ দেওয়া হলো:</p>
+          </div>
+
+          <div class="space-y-3">
+            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+              <div class="font-bold text-slate-900 text-xs sm:text-sm">ধাপ ১: ২-স্টেপ ভেরিফিকেশন চালু করুন</div>
+              <p class="text-xs sm:text-sm mt-1">লিংকে যান: <a href="https://myaccount.google.com/security" target="_blank" rel="noopener" class="font-semibold text-red-600 underline break-all">myaccount.google.com/security</a> → <b>How you sign in to Google</b> অংশে <b>2-Step Verification</b> যদি Off থাকে, মোবাইল নম্বর দিয়ে <b>Turn on</b> করে নিন। <i>(আগে থেকে On থাকলে ধাপ ২-এ যান।)</i></p>
+            </div>
+
+            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+              <div class="font-bold text-slate-900 text-xs sm:text-sm">ধাপ ২: ১৬ অক্ষরের Google App Password তৈরি করুন</div>
+              <p class="text-xs sm:text-sm mt-1">লিংকে যান: <a href="https://myaccount.google.com/apppasswords" target="_blank" rel="noopener" class="font-semibold text-red-600 underline break-all">myaccount.google.com/apppasswords</a></p>
+              <ul class="list-disc list-inside text-xs sm:text-sm mt-1 space-y-0.5">
+                <li><b>App name</b> ঘরে লিখুন: <code>TMMA Mail</code> → <b>Create</b> ক্লিক করুন।</li>
+                <li>যে <b>১৬ অক্ষরের কোড</b> দেখাবে (যেমন <code>abcd efgh ijkl mnop</code>), সেটি কপি করে <b>মাঝের সব স্পেস মুছে একটানা</b> রাখুন (যেমন <code>abcdefghijklmnop</code>)।</li>
+                <li class="text-red-700 font-semibold">সাধারণ Gmail পাসওয়ার্ড কখনোই কাজ করবে না—কোডটি কাউকে দেখাবেন না।</li>
+              </ul>
+            </div>
+
+            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+              <div class="font-bold text-slate-900 text-xs sm:text-sm">ধাপ ৩: Gmail-এর ডেস্কটপ সেটিংস খুলুন</div>
+              <p class="text-xs sm:text-sm mt-1">ব্রাউজারে <a href="https://mail.google.com" target="_blank" rel="noopener" class="font-semibold text-red-600 underline">mail.google.com</a> খোলেন <i>(ফোনে হলে ব্রাউজারের ৩-ডট মেনু থেকে <b>Desktop site</b> চালু করুন)</i> → <b>⚙️ Settings → See all settings → Accounts and Import</b> → <b>Send mail as:</b> লাইনে <b>Add another email address</b> ক্লিক করুন।</p>
+            </div>
+
+            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+              <div class="font-bold text-slate-900 text-xs sm:text-sm">ধাপ ৪: স্কুল ইমেইল ঠিকানা বসান</div>
+              <ul class="list-disc list-inside text-xs sm:text-sm mt-1 space-y-0.5">
+                <li><b>Name:</b> আপনার পুরো নাম (যেমন: <code>Rafiul Islam</code>)</li>
+                <li><b>Email address:</b> ওয়েবসাইটে পাওয়া আপনার <b>@tmma.eu.org</b> ঠিকানা</li>
+                <li><b>Treat as an alias:</b> টিকচিহ্নটি <b>তুলে দিন (Uncheck)</b> → <b>Next Step »</b> ক্লিক করুন।</li>
+              </ul>
+            </div>
+
+            <div class="p-3.5 rounded-xl bg-red-50/70 border border-red-200">
+              <div class="font-bold text-red-800 text-xs sm:text-sm">ধাপ ৫: SMTP সার্ভারের ঘরগুলো হুবহু পূরণ করুন</div>
+              <div class="mt-2 bg-white rounded-lg border border-red-200 p-3 space-y-1.5 text-xs sm:text-sm">
+                <div><b>SMTP Server:</b> <code class="bg-slate-100 px-1.5 py-0.5 rounded font-bold text-slate-900">smtp.gmail.com</code> <span class="text-red-600 font-semibold text-xs">(ভুলেও smtp.tmma.eu.org লিখবেন না!)</span></div>
+                <div><b>Port:</b> <code class="bg-slate-100 px-1.5 py-0.5 rounded font-bold text-slate-900">587</code></div>
+                <div><b>Username:</b> আপনার <b>নিজের পূর্ণ @gmail.com ঠিকানা</b> <i>(স্কুলের মেইল নয়)</i></div>
+                <div><b>Password:</b> ধাপ ২-এ পাওয়া <b>১৬ অক্ষরের App Password (স্পেস ছাড়া)</b> <i>(সাধারণ পাসওয়ার্ড নয়)</i></div>
+                <div><b>Connection:</b> <b>Secured connection using TLS (recommended)</b> সিলেক্ট রেখে <b>Add Account »</b> চাপুন।</div>
+              </div>
+            </div>
+
+            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+              <div class="font-bold text-slate-900 text-xs sm:text-sm">ধাপ ৬: ভেরিফিকেশন কোড দিয়ে Verify করুন</div>
+              <p class="text-xs sm:text-sm mt-1">Google আপনার <b>@tmma.eu.org</b> ঠিকানায় একটি ভেরিফিকেশন কোড/লিংক পাঠাবে। এই পেজের <b>ইনবক্স</b> ট্যাবে (অথবা ফরওয়ার্ডিং চালু থাকলে আপনার Gmail-এ) গিয়ে কোডটি দেখে Gmail-এ বসিয়ে <b>Verify</b> ক্লিক করুন।</p>
+            </div>
+
+            <div class="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200">
+              <div class="font-bold text-emerald-900 text-xs sm:text-sm">ধাপ ৭: মেইল পাঠানোর নিয়ম</div>
+              <p class="text-xs sm:text-sm mt-1 text-emerald-900">এখন Gmail-এ <b>Compose</b> করলে <b>From</b> ড্রপডাউনে দুটি অপশন পাবেন—আপনার সাধারণ <code>@gmail.com</code> এবং আপনার স্কুলের <code>@tmma.eu.org</code>। স্কুলের ঠিকানা সিলেক্ট করলেই সেই পরিচয়ে মেইল যাবে!</p>
+            </div>
+          </div>
+
+          <div class="p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-xs sm:text-sm space-y-1">
+            <div class="font-bold text-amber-900">সাধারণ ভুল ও সমাধান:</div>
+            <ul class="list-disc list-inside text-amber-900 space-y-0.5">
+              <li><b>535 BadCredentials এরর এলে:</b> সাধারণ পাসওয়ার্ড দিয়েছেন, Username-এ <code>@gmail.com</code>-এর বদলে স্কুল মেইল দিয়েছেন, অথবা ১৬ অক্ষরের App Password-এ স্পেস রয়ে গেছে।</li>
+              <li><b>কোড না এলে:</b> ওয়েবসাইটের <b>ইনবক্সে রিফ্রেশ</b> দিন এবং নিশ্চিত করুন <code>tmma.eu.org</code> ডোমেইন ও Email Routing চালু আছে।</li>
+              <li><b>সংগঠন লিডার ও অ্যাডমিনরা:</b> নিজের দুটি <code>@tmma.eu.org</code> ঠিকানাই একই নিয়মে আলাদাভাবে যুক্ত করতে পারবেন।</li>
+            </ul>
+          </div>
         </div>
       </div>
     </section>
