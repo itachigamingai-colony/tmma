@@ -1,4 +1,4 @@
-const CACHE_NAME = "tmma-pwa-v1";
+const CACHE_NAME = "tmma-pwa-v2";
 const STATIC_ASSETS = ["/", "/mail", "/manifest.json", "/icon-192.png", "/icon-512.png"];
 
 self.addEventListener("install", (event) => {

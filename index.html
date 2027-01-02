@@ -2400,7 +2400,7 @@
       if (String(view || "") === "admin" && currentUser && (isAdminEmail(currentUser.email) || currentUser.role === "admin")) { if (usersList.length === 0 || usersLoadState !== "ok") subscribeAdminData(); if (typeof renderAdminUsers === "function") renderAdminUsers(); if (typeof renderAdminRequests === "function") renderAdminRequests(); }
       const { replace = false, fromPopState = false, skipScroll = false } = options;
       const validView = document.getElementById(`view-${view}`) ? view : "home";
-      if (validView === "admin" && currentUser?.role !== "admin") {
+      if (validView === "admin" && !isAdminEmail(currentUser?.email) && currentUser?.role !== "admin") {
         if (!options.silent) {
           showToast("শুধুমাত্র অ্যাডমিন এই প্যানেলে প্রবেশ করতে পারবেন।", "err");
         }
@@ -2957,7 +2957,15 @@
           usersLoadState = "error";
           window.__lastUsersLoadError = (err && (err.code || err.message)) || "unknown";
           console.error("Users listener error:", err);
-          if (isAdminEmail(currentUser?.email) || currentUser?.role === "admin") renderAdminUsers();
+          db.collection("users").get().then((snap) => {
+            usersList = snap.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+            usersLoadState = "ok";
+            window.__lastUsersLoadError = "";
+            if (isAdminEmail(currentUser?.email) || currentUser?.role === "admin") renderAdminUsers();
+          }).catch((e2) => {
+            window.__lastUsersLoadError = (e2 && (e2.code || e2.message)) || window.__lastUsersLoadError;
+            if (isAdminEmail(currentUser?.email) || currentUser?.role === "admin") renderAdminUsers();
+          });
           const modal = document.getElementById("orgMemberModal");
           if (modal && !modal.classList.contains("hidden") && !document.getElementById("orgMemberEditId")?.value.trim()) {
             if (typeof renderOrgMemberPickerList === "function") renderOrgMemberPickerList();
@@ -3060,6 +3068,7 @@
               academicYear: Number(d.academicYear) || 0,
               classHistory: d.classHistory || {},
               linkedTeacherId: d.linkedTeacherId || "",
+              publicDisplayRole: d.publicDisplayRole || "student",
               requestedCategory: d.requestedCategory || "viewer",
               requestedRole: d.requestedRole || "",
               email: user.email,
