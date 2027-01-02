@@ -36,36 +36,27 @@ jobs:
           distribution: "temurin"
           java-version: "17"
 
-      - name: Setup Android SDK (build-tools & platform 34)
-        uses: android-actions/setup-android@v3
-
-      - name: Install Android SDK packages & accept licenses
-        run: |
-          yes | sdkmanager --licenses > /dev/null 2>&1 || true
-          sdkmanager "platform-tools" "platforms;android-34" "build-tools;34.0.0"
-
-      - name: Setup Python 3 & install Pillow
+      - name: Setup Python 3.11
         uses: actions/setup-python@v5
         with:
           python-version: "3.11"
 
-      - name: Install Python Pillow for app icon resizing
+      - name: Install Pillow for app icon resizing
         run: |
-          python3 -m pip install --upgrade pip --quiet
           python3 -m pip install --quiet pillow || python3 -m pip install --quiet --break-system-packages pillow
 
       - name: Verify required files & prepare www folder
         run: |
           if [ ! -f index.html ]; then
-            echo "ERROR: index.html পাওয়া যায়নি! রিপোজিটরির রুট ফোল্ডারে index.html আপলোড করুন।"
+            echo "ERROR: index.html পাওয়া যায়নি!"
             exit 1
           fi
           if [ ! -f package.json ]; then
-            echo "ERROR: package.json পাওয়া যায়নি! রিপোজিটরির রুট ফোল্ডারে package.json আপলোড করুন।"
+            echo "ERROR: package.json পাওয়া যায়নি!"
             exit 1
           fi
           if [ ! -f capacitor.config.json ]; then
-            echo "ERROR: capacitor.config.json পাওয়া যায়নি! রিপোজিটরির রুট ফোল্ডারে capacitor.config.json আপলোড করুন।"
+            echo "ERROR: capacitor.config.json পাওয়া যায়নি!"
             exit 1
           fi
           rm -rf www
@@ -108,16 +99,20 @@ jobs:
               resized.save(os.path.join(out_dir, "ic_launcher_foreground.png"))
           print("Launcher icons generated successfully.")
           EOF
-          else
-            echo "WARNING: icon-512.png পাওয়া যায়নি, ডিফল্ট আইকন ব্যবহার হবে।"
           fi
 
-      - name: Build Debug APK (installable on all Android phones)
+      - name: Build Debug APK
         working-directory: android
         run: |
           chmod +x gradlew
           ./gradlew assembleDebug --no-daemon
           cp app/build/outputs/apk/debug/app-debug.apk ../TMMA-School.apk
+
+      - name: Print APK SHA-1 and SHA-256 (for Firebase Google Login)
+        run: |
+          echo "=== FIREBASE ANDROID FINGERPRINTS (org.dpdns.tmma.school) ==="
+          keytool -printcert -jarfile TMMA-School.apk | grep -E "SHA1:|SHA256:" || true
+          echo "============================================================="
 
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
