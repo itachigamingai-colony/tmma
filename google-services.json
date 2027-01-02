@@ -1,0 +1,47 @@
+{
+  "project_info": {
+    "project_number": "415428745861",
+    "project_id": "tmma-school",
+    "storage_bucket": "tmma-school.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:415428745861:android:6eba5ad6362a7a814567ec",
+        "android_client_info": {
+          "package_name": "org.dpdns.tmma.school"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "415428745861-il1esptb7fr5unptjn84qbfnfffurso5.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "org.dpdns.tmma.school",
+            "certificate_hash": "ad530d924dc04351e5da956bd059d8b25bd53113"
+          }
+        },
+        {
+          "client_id": "415428745861-5b8qicsgohhu0e9fvre0u5tphes60qut.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDY9tk0BlqyodHah3IMNoNvseFvlakszQY"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "415428745861-5b8qicsgohhu0e9fvre0u5tphes60qut.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
