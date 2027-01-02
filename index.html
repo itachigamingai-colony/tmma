@@ -7,10 +7,37 @@
   <meta name="description" content="টি.এম মেমোরিয়াল একাডেমি স্কুল, সোনাতলা, বগুড়া — স্থাপিত ২০০৮ ইং। ভর্তি তথ্য, জরুরি নোটিশ, অভিজ্ঞ শিক্ষকমণ্ডলী, শিক্ষার্থী ও সৃজনশীল কর্নার এবং যোগাযোগের অফিসিয়াল ওয়েবসাইট।" />
   <meta name="theme-color" content="#11151d" />
   <meta property="og:type" content="website" />
-  <meta property="og:url" content="https://tmma.pages.dev/" />
+  <link rel="canonical" href="https://tmma.dpdns.org/" />
+  <meta name="robots" content="index, follow" />
+  <meta property="og:url" content="https://tmma.dpdns.org/" />
+  <meta property="og:site_name" content="টি.এম মেমোরিয়াল একাডেমি স্কুল" />
+  <meta property="og:locale" content="bn_BD" />
   <meta property="og:title" content="টি.এম মেমোরিয়াল একাডেমি স্কুল, সোনাতলা, বগুড়া" />
   <meta property="og:description" content="ভর্তি তথ্য, জরুরি নোটিশ বোর্ড, অভিজ্ঞ শিক্ষকমণ্ডলী, অর্জন ও সাফল্য এবং যোগাযোগের অফিসিয়াল ওয়েব পোর্টাল।" />
+  <meta property="og:image" content="https://tmma.dpdns.org/icon-512.png" />
+  <meta property="og:image:alt" content="টি.এম মেমোরিয়াল একাডেমি স্কুল লোগো" />
   <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="টি.এম মেমোরিয়াল একাডেমি স্কুল, সোনাতলা, বগুড়া" />
+  <meta name="twitter:description" content="স্থাপিত ২০০৮ ইং — ভর্তি তথ্য, নোটিশ বোর্ড, শিক্ষক ও শিক্ষার্থীদের অফিসিয়াল ওয়েব পোর্টাল।" />
+  <meta name="twitter:image" content="https://tmma.dpdns.org/icon-512.png" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "School",
+    "name": "টি.এম মেমোরিয়াল একাডেমি স্কুল",
+    "alternateName": "T.M Memorial Academy School",
+    "url": "https://tmma.dpdns.org/",
+    "logo": "https://tmma.dpdns.org/icon-512.png",
+    "image": "https://tmma.dpdns.org/icon-512.png",
+    "foundingDate": "2008",
+    "address": {
+      "@type": "PostalAddress",
+      "addressLocality": "Sonatala",
+      "addressRegion": "Bogura",
+      "addressCountry": "BD"
+    }
+  }
+  </script>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -725,7 +752,7 @@
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-  <meta name="apple-mobile-web-app-title" content="TMMA Mail" />
+  <meta name="apple-mobile-web-app-title" content="TM Memorial Academy" />
 </head>
 <body class="min-h-screen flex flex-col">
   <!-- Google-style Startup Loading Overlay with faint TM logo watermark -->
@@ -7332,6 +7359,32 @@
       document.addEventListener("visibilitychange", () => {
         if (document.visibilityState === "visible") checkForForcedUpdate();
       });
+    })();
+  </script>
+
+  <!-- TMMA Native App Feel & Android Back Button -->
+  <style id="tmmaNativePolishStyle">
+    * { -webkit-tap-highlight-color: transparent; }
+    button, a, nav, [role="button"] { user-select: none; -webkit-user-select: none; }
+    input, textarea, select, [contenteditable="true"], .mail-body-selectable { user-select: text; -webkit-user-select: text; }
+    html, body { overscroll-behavior-y: contain; }
+  </style>
+  <script id="tmmaNativePolishScript">
+    (function () {
+      try {
+        var capApp = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App;
+        if (capApp && typeof capApp.addListener === "function") {
+          capApp.addListener("backButton", function () {
+            var homeEl = document.getElementById("view-home");
+            var isHomeVisible = homeEl && !homeEl.classList.contains("hidden");
+            if (!isHomeVisible && typeof window.switchView === "function") {
+              window.switchView("home");
+            } else if (typeof capApp.exitApp === "function") {
+              capApp.exitApp();
+            }
+          });
+        }
+      } catch (_) {}
     })();
   </script>
 </body>
