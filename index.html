@@ -477,156 +477,212 @@
       75%, 100% { stroke: #4285F4; }
     }
   
-    /* ===== Authentic Material 3 Gmail Theme (scoped to /mail) ===== */
+    /* ===== 100% Real Gmail Android/M3 Theme (NO Gmail logo, scoped to /mail) ===== */
     #view-mail.gmail-shell {
-      background: #f6f8fc;
-      border-radius: 24px;
-      padding: 14px;
-      border: 1px solid #e3e7ee;
+      background: #ffffff;
+      border-radius: 0;
+      padding: 0 0 84px 0;
+      border: none;
+      margin: -8px -12px 0 -12px;
       font-family: "Roboto", "Hind Siliguri", system-ui, -apple-system, sans-serif;
+      min-height: 75vh;
     }
-    #view-mail .gmail-search-bar {
+    @media (min-width: 640px) {
+      #view-mail.gmail-shell {
+        border-radius: 20px;
+        margin: 0;
+        border: 1px solid #e0e3eb;
+        padding: 0 0 76px 0;
+        overflow: hidden;
+      }
+    }
+    #view-mail .gmail-top-pill {
       background: #e9eef6;
       border-radius: 9999px;
-      border: 1px solid transparent;
-      transition: background 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+      height: 48px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 0 8px 0 6px;
+      transition: background 0.15s ease, box-shadow 0.15s ease;
     }
-    #view-mail .gmail-search-bar:focus-within {
-      background: #ffffff;
-      border-color: #d3dbe8;
-      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
+    #view-mail .gmail-top-pill:focus-within {
+      background: #dde5f2;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
     }
-    #view-mail .gmail-tab-btn {
+    #view-mail .gmail-ham-btn {
+      width: 38px;
+      height: 38px;
       border-radius: 9999px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
       color: #444746;
-      background: transparent;
-      font-weight: 600;
-      transition: background 0.15s ease, color 0.15s ease;
+      flex-shrink: 0;
+      transition: background 0.12s ease;
     }
-    #view-mail .gmail-tab-btn:hover {
-      background: #eef3fb;
+    #view-mail .gmail-ham-btn:hover { background: rgba(0,0,0,0.06); }
+    #view-mail .gmail-avatar-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 9999px;
+      overflow: hidden;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 13px;
+      color: #fff;
+      background: #1a73e8;
+      border: 1px solid rgba(0,0,0,0.08);
     }
-    #view-mail .gmail-tab-btn.gmail-tab-active,
-    #view-mail .gmail-tab-btn.tab-active {
+    #view-mail .gmail-row {
+      background: #ffffff;
+      transition: background 0.12s ease;
+    }
+    #view-mail .gmail-row:hover {
+      background: #f2f6fc;
+    }
+    #view-mail .gmail-drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.4);
+      z-index: 90;
+      transition: opacity 0.2s ease;
+    }
+    #view-mail .gmail-drawer-panel {
+      position: fixed;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      width: 288px;
+      max-width: 82vw;
+      background: #ffffff;
+      z-index: 95;
+      box-shadow: 0 8px 28px rgba(0,0,0,0.22);
+      display: flex;
+      flex-direction: column;
+      padding: 12px 10px;
+      overflow-y: auto;
+    }
+    #view-mail .gmail-nav-item {
+      width: 100%;
+      text-align: left;
+      border-radius: 9999px;
+      padding: 11px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 14px;
+      font-weight: 500;
+      color: #1f1f1f;
+      transition: background 0.12s ease;
+    }
+    #view-mail .gmail-nav-item:hover { background: #f1f3f4; }
+    #view-mail .gmail-nav-item.tab-active {
       background: #c2e7ff !important;
       color: #001d35 !important;
       font-weight: 700 !important;
-      box-shadow: none !important;
-      border-color: transparent !important;
     }
-    #view-mail .gmail-card {
+    #view-mail .gmail-account-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.35);
+      z-index: 90;
+    }
+    #view-mail .gmail-account-card {
+      position: fixed;
+      top: 64px;
+      right: 12px;
+      left: 12px;
+      max-width: 360px;
+      margin-left: auto;
+      background: #e9eef6;
+      border-radius: 28px;
+      padding: 16px;
+      z-index: 95;
+      box-shadow: 0 12px 32px rgba(0,0,0,0.22);
+    }
+    #view-mail .gmail-account-inner {
       background: #ffffff;
-      border: 1px solid #e3e7ee;
       border-radius: 20px;
-    }
-    #view-mail .gmail-row {
-      background: #f2f6fc;
-      transition: background 0.12s ease, box-shadow 0.12s ease;
-    }
-    #view-mail .gmail-row.gmail-unread {
-      background: #ffffff;
-    }
-    #view-mail .gmail-row:hover {
-      background: #eef3fd;
-      box-shadow: inset 0 -1px 0 #d6e0f0;
+      padding: 14px;
     }
     #view-mail .gmail-fab {
+      position: fixed;
+      bottom: 22px;
+      right: 18px;
+      z-index: 45;
       background: #c2e7ff;
       color: #001d35;
       border-radius: 16px;
-      box-shadow: 0 4px 14px rgba(0, 29, 53, 0.18);
+      padding: 14px 20px;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 14px;
+      font-weight: 600;
+      box-shadow: 0 4px 12px rgba(0, 29, 53, 0.2);
       transition: transform 0.12s ease, box-shadow 0.15s ease, background 0.15s ease;
     }
     #view-mail .gmail-fab:hover {
-      background: #b1dffd;
-      box-shadow: 0 6px 18px rgba(0, 29, 53, 0.24);
+      background: #b0defd;
+      box-shadow: 0 6px 18px rgba(0, 29, 53, 0.26);
       transform: translateY(-1px);
     }
-    #view-mail .gmail-compose-btn {
-      background: #c2e7ff;
-      color: #001d35;
-      border-radius: 16px;
-      font-weight: 700;
-      box-shadow: 0 1px 3px rgba(0, 29, 53, 0.12);
-      transition: background 0.15s ease;
-    }
-    #view-mail .gmail-compose-btn:hover {
-      background: #b0defd;
-    }
-    #view-mail .gmail-icon-btn {
-      color: #444746;
-      background: #ffffff;
-      border: 1px solid #dde3ee;
-      border-radius: 9999px;
-      transition: background 0.15s ease;
-    }
-    #view-mail .gmail-icon-btn:hover {
-      background: #e9eef6;
-    }
-    /* Dark Mode authentic Gmail Dark colors */
-    body.dark-mode #view-mail.gmail-shell,
-    html.dark #view-mail.gmail-shell {
+    /* Gmail Dark Mode */
+    body.dark-mode #view-mail.gmail-shell, html.dark #view-mail.gmail-shell {
       background: #121316;
       border-color: #2c2e33;
     }
-    body.dark-mode #view-mail .gmail-search-bar,
-    html.dark #view-mail .gmail-search-bar {
+    body.dark-mode #view-mail .gmail-top-pill, html.dark #view-mail .gmail-top-pill {
       background: #282a2d;
-      color: #e3e3e3;
     }
-    body.dark-mode #view-mail .gmail-search-bar input,
-    html.dark #view-mail .gmail-search-bar input {
-      color: #e3e3e3;
-    }
-    body.dark-mode #view-mail .gmail-card,
-    html.dark #view-mail .gmail-card {
-      background: #1b1d20;
-      border-color: #2c2e33;
-    }
-    body.dark-mode #view-mail .gmail-row,
-    html.dark #view-mail .gmail-row {
-      background: #16181b;
-    }
-    body.dark-mode #view-mail .gmail-row.gmail-unread,
-    html.dark #view-mail .gmail-row.gmail-unread {
-      background: #202328;
-    }
-    body.dark-mode #view-mail .gmail-row:hover,
-    html.dark #view-mail .gmail-row:hover {
-      background: #282c32;
-    }
-    body.dark-mode #view-mail .gmail-tab-btn,
-    html.dark #view-mail .gmail-tab-btn {
+    body.dark-mode #view-mail .gmail-ham-btn, html.dark #view-mail .gmail-ham-btn {
       color: #c4c7c5;
     }
-    body.dark-mode #view-mail .gmail-tab-btn.gmail-tab-active,
-    body.dark-mode #view-mail .gmail-tab-btn.tab-active,
-    html.dark #view-mail .gmail-tab-btn.gmail-tab-active,
-    html.dark #view-mail .gmail-tab-btn.tab-active {
+    body.dark-mode #view-mail .gmail-top-pill input, html.dark #view-mail .gmail-top-pill input {
+      color: #e3e3e3;
+    }
+    body.dark-mode #view-mail .gmail-row, html.dark #view-mail .gmail-row {
+      background: #121316;
+    }
+    body.dark-mode #view-mail .gmail-row:hover, html.dark #view-mail .gmail-row:hover {
+      background: #1f2226;
+    }
+    body.dark-mode #view-mail .gmail-drawer-panel, html.dark #view-mail .gmail-drawer-panel {
+      background: #1e1f22;
+      color: #e3e3e3;
+    }
+    body.dark-mode #view-mail .gmail-nav-item, html.dark #view-mail .gmail-nav-item {
+      color: #e3e3e3;
+    }
+    body.dark-mode #view-mail .gmail-nav-item:hover, html.dark #view-mail .gmail-nav-item:hover {
+      background: #2c2e33;
+    }
+    body.dark-mode #view-mail .gmail-nav-item.tab-active, html.dark #view-mail .gmail-nav-item.tab-active {
       background: #004a77 !important;
       color: #c2e7ff !important;
     }
-    body.dark-mode #view-mail .gmail-fab,
-    html.dark #view-mail .gmail-fab {
-      background: #004a77;
-      color: #c2e7ff;
+    body.dark-mode #view-mail .gmail-account-card, html.dark #view-mail .gmail-account-card {
+      background: #282a2d;
     }
-    body.dark-mode #view-mail .gmail-compose-btn,
-    html.dark #view-mail .gmail-compose-btn {
-      background: #004a77;
-      color: #c2e7ff;
-    }
-    body.dark-mode #view-mail .gmail-icon-btn,
-    html.dark #view-mail .gmail-icon-btn {
-      background: #202226;
-      border-color: #32353b;
+    body.dark-mode #view-mail .gmail-account-inner, html.dark #view-mail .gmail-account-inner {
+      background: #1b1c1f;
       color: #e3e3e3;
     }
-    body.dark-mode #view-mail .gmail-title-text,
-    html.dark #view-mail .gmail-title-text {
+    body.dark-mode #view-mail .gmail-fab, html.dark #view-mail .gmail-fab {
+      background: #004a77;
+      color: #c2e7ff;
+    }
+    body.dark-mode #view-mail .gmail-text-primary, html.dark #view-mail .gmail-text-primary {
       color: #e3e3e3 !important;
     }
-
+    body.dark-mode #view-mail .gmail-text-secondary, html.dark #view-mail .gmail-text-secondary {
+      color: #a8aab0 !important;
+    }
   </style>
   <!-- Firebase SDK (Auth + Firestore) -->
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
@@ -1199,161 +1255,154 @@
 
 
     <!-- ==================== SCHOOL MAIL VIEW (@tmma.dpdns.org) ==================== -->
-    <section id="view-mail" class="view-section hidden view-anim gmail-shell space-y-3.5 relative">
-      <!-- Gmail Material 3 Top Header + Search Bar -->
-      <div class="flex flex-col sm:flex-row sm:items-center gap-2.5">
-        <div class="flex items-center justify-between gap-2 shrink-0">
-          <div class="flex items-center gap-2.5">
-            <div class="w-9 h-9 rounded-xl bg-white border border-slate-200 shadow-sm flex items-center justify-center shrink-0">
-              <svg viewBox="0 0 24 24" class="w-5 h-5" aria-hidden="true">
-                <path fill="#EA4335" d="M20 6v12a2 2 0 0 1-2 2h-1V9.5l-5 3.75L7 9.5V20H6a2 2 0 0 1-2-2V6c0-1.1.9-2 2-2h.25L12 8.25 17.75 4H18a2 2 0 0 1 2 2z"/>
-                <path fill="#4285F4" d="M4 6v12a2 2 0 0 0 2 2h1V9.5L4 7.25z"/>
-                <path fill="#34A853" d="M20 6v12a2 2 0 0 1-2 2h-1V9.5l3-2.25z"/>
-                <path fill="#FBBC04" d="M17.75 4 12 8.25 6.25 4z"/>
-              </svg>
-            </div>
-            <div>
-              <h2 class="gmail-title-text text-lg sm:text-xl font-bold text-[#1f1f1f] leading-tight">TMMA Mail</h2>
-              <p class="text-[11px] text-[#5e5e5e]">@tmma.dpdns.org</p>
-            </div>
-          </div>
-          <div id="mailHeaderActions" class="hidden flex sm:hidden items-center gap-1.5">
-            <button id="refreshMailBtn" type="button" title="রিফ্রেশ" class="gmail-icon-btn w-9 h-9 flex items-center justify-center text-sm font-bold">↻</button>
-          </div>
-        </div>
-
-        <!-- Pill Search Bar (like real Gmail) -->
-        <div class="gmail-search-bar flex-1 flex items-center gap-2 px-4 py-2">
-          <svg viewBox="0 0 24 24" class="w-4 h-4 text-[#5e5e5e] shrink-0" fill="none" stroke="currentColor" stroke-width="2">
-            <circle cx="11" cy="11" r="7"></circle>
-            <path d="m20 20-3.5-3.5" stroke-linecap="round"></path>
-          </svg>
-          <input id="mailSearchInput" type="search" placeholder="মেইল খুঁজুন (বিষয়, প্রেরক বা লেখা)..." class="w-full bg-transparent text-xs sm:text-sm text-[#1f1f1f] placeholder:text-[#5e5e5e] focus:outline-none" />
-        </div>
-
-        <div class="hidden sm:flex items-center gap-2 shrink-0">
-          <button id="installPwaBtn" type="button" class="gmail-icon-btn px-3.5 py-2 text-xs font-bold flex items-center gap-1.5">📲 অ্যাপ ইনস্টল</button>
-          <button type="button" onclick="document.getElementById('refreshMailBtn')?.click()" title="রিফ্রেশ" class="gmail-icon-btn w-9 h-9 flex items-center justify-center text-sm font-bold">↻</button>
-          <button id="openComposeMailBtn" type="button" class="gmail-compose-btn px-4 py-2 text-xs sm:text-sm flex items-center gap-1.5">
-            <svg viewBox="0 0 24 24" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2">
-              <path d="M12 20h9" stroke-linecap="round"/>
-              <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z" stroke-linejoin="round"/>
+    <section id="view-mail" class="view-section hidden view-anim gmail-shell">
+      <!-- Top Real-Gmail Search Pill: [☰] [Search in mail] [Avatar] (NO logo!) -->
+      <div class="px-3 pt-3 pb-2">
+        <div class="gmail-top-pill">
+          <button id="gmailMenuBtn" type="button" aria-label="Menu" class="gmail-ham-btn">
+            <svg viewBox="0 0 24 24" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+              <path d="M4 7h16M4 12h16M4 17h16"/>
             </svg>
-            <span>নতুন মেইল</span>
           </button>
+          <input id="mailSearchInput" type="search" placeholder="Search in mail" class="w-full bg-transparent text-[15px] text-[#1f1f1f] placeholder:text-[#5e5e5e] focus:outline-none px-1" />
+          <div id="mailHeaderActions" class="hidden flex items-center shrink-0">
+            <button id="gmailAccountBtn" type="button" aria-label="Account" class="gmail-avatar-btn" title="অ্যাকাউন্ট ও স্কুল ইমেইল">T</button>
+          </div>
         </div>
       </div>
 
       <!-- Locked state for logged-out or pending users -->
-      <div id="mailLockedCard" class="gmail-card p-8 text-center space-y-3">
+      <div id="mailLockedCard" class="mx-3 mt-4 p-8 rounded-3xl bg-[#f6f8fc] border border-[#e3e7ee] text-center space-y-3">
         <div class="w-12 h-12 mx-auto rounded-full bg-[#e9eef6] flex items-center justify-center text-2xl">🔒</div>
-        <h3 id="mailLockedTitle" class="gmail-title-text font-bold text-[#1f1f1f] text-base">লগইন করুন আপনার স্কুল ইমেইল দেখতে</h3>
-        <p id="mailLockedDesc" class="text-sm text-[#5e5e5e] max-w-md mx-auto leading-relaxed">
-          Google (Gmail) দিয়ে লগইন করে একবার ইউজারনেম সেট করলে এবং অ্যাডমিন আপনার পদবি অনুমোদন করলে আপনি আপনার <b>@tmma.dpdns.org</b> ইমেইল পেয়ে যাবেন।
+        <h3 id="mailLockedTitle" class="gmail-text-primary font-bold text-[#1f1f1f] text-base">লগইন করুন আপনার স্কুল ইমেইল দেখতে</h3>
+        <p id="mailLockedDesc" class="gmail-text-secondary text-sm text-[#5e5e5e] max-w-md mx-auto leading-relaxed">
+          Google দিয়ে লগইন করে ইউজারনেম সেট করলে এবং অ্যাডমিন অনুমোদন করলে আপনি আপনার <b>@tmma.dpdns.org</b> ইনবক্স পেয়ে যাবেন।
         </p>
-        <button id="mailLoginBtn" type="button" class="px-5 py-2.5 rounded-full bg-[#0b57d0] hover:bg-[#0842a0] text-white text-sm font-bold shadow-sm transition">Gmail দিয়ে লগইন</button>
+        <button id="mailLoginBtn" type="button" class="px-6 py-2.5 rounded-full bg-[#0b57d0] hover:bg-[#0842a0] text-white text-sm font-semibold shadow-sm transition">লগইন করুন</button>
       </div>
 
       <!-- Active Mail Workspace -->
-      <div id="mailWorkspace" class="hidden space-y-3">
-        <!-- Assigned Addresses Strip -->
-        <div class="gmail-card px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2">
-          <div class="flex flex-wrap items-center gap-1.5 min-w-0">
-            <span class="text-[11px] font-bold text-[#5e5e5e] mr-1">ঠিকানা:</span>
-            <div id="mySchoolEmailChips" class="flex flex-wrap gap-1.5"></div>
+      <div id="mailWorkspace" class="hidden">
+        <!-- List Panel (exact Gmail Android feed) -->
+        <div id="mailListPanel">
+          <div class="px-4 pt-2 pb-1.5 flex items-center justify-between">
+            <span id="mailFolderLabel" class="gmail-text-secondary text-[12px] font-medium text-[#444746] tracking-wide">Primary</span>
+            <button id="refreshMailBtn" type="button" title="রিফ্রেশ" class="gmail-text-secondary text-[12px] font-medium text-[#444746] hover:bg-[#f1f3f4] px-2 py-0.5 rounded-full transition">↻ রিফ্রেশ</button>
           </div>
-          <span id="mailWorkerStatus" class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600 shrink-0">ডোমেইন যাচাই অপেক্ষমাণ</span>
-        </div>
-
-        <!-- Mobile Install Button Row -->
-        <div class="flex sm:hidden items-center justify-end">
-          <button type="button" onclick="document.getElementById('installPwaBtn')?.click()" class="gmail-icon-btn px-3 py-1.5 text-[11px] font-bold">📲 অ্যাপ ইনস্টল</button>
-        </div>
-
-        <!-- Gmail Pill Folder Tabs -->
-        <div class="flex items-center gap-1.5 overflow-x-auto pb-0.5">
-          <button id="mailTabInbox" type="button" class="gmail-tab-btn tab-active px-4 py-2 text-xs sm:text-sm flex items-center gap-1.5 shrink-0">
-            <span>📥</span><span>ইনবক্স</span>
-            <span id="mailUnreadBadge" class="hidden ml-0.5 px-1.5 py-0.5 text-[10px] font-bold rounded-full bg-[#0b57d0] text-white leading-none">0</span>
-          </button>
-          <button id="mailTabSent" type="button" class="gmail-tab-btn px-4 py-2 text-xs sm:text-sm flex items-center gap-1.5 shrink-0">
-            <span>📤</span><span>পাঠানো মেইল</span>
-          </button>
-          <button id="mailTabGuide" type="button" class="gmail-tab-btn px-4 py-2 text-xs sm:text-sm flex items-center gap-1.5 shrink-0">
-            <span>⚙️</span><span>Gmail সেটআপ</span>
-          </button>
-        </div>
-
-        <!-- Mail List Panel -->
-        <div id="mailListPanel" class="gmail-card overflow-hidden">
-          <div class="px-4 py-2 border-b border-[#e9eef6] flex items-center justify-between text-[11px] font-semibold text-[#5e5e5e]">
-            <span id="mailFolderLabel">Primary</span>
-            <span id="mailCountLabel">0</span>
-          </div>
-          <div id="mailListBox" class="divide-y divide-[#e9eef6]">
-            <div class="p-8 text-center text-sm text-[#5e5e5e]">কোনো মেইল নেই।</div>
+          <div id="mailListBox" class="divide-y divide-transparent">
+            <div class="p-10 text-center text-sm text-[#5e5e5e]">কোনো মেইল নেই।</div>
           </div>
         </div>
 
-        <!-- Gmail Setup Guide Panel -->
-        <div id="mailGuidePanel" class="hidden gmail-card p-5 sm:p-6 space-y-4 text-sm text-slate-700 leading-relaxed">
-          <div>
-            <h3 class="gmail-title-text font-bold text-[#1f1f1f] text-base sm:text-lg">আপনার Gmail-এ @tmma.dpdns.org যুক্ত করার সম্পূর্ণ গাইড</h3>
-            <p class="text-xs sm:text-sm text-[#5e5e5e] mt-1">একেবারে নতুন কেউও যেন নিজে নিজে কোনো ভুল ছাড়াই নিজের স্কুল ইমেইল Gmail-এ যুক্ত করতে পারেন, তার প্রতিটি ধাপ নিচে লিংকসহ দেওয়া হলো:</p>
+        <!-- Gmail Setup Guide Panel (opened only from Drawer) -->
+        <div id="mailGuidePanel" class="hidden px-4 py-3 space-y-4 text-sm text-slate-700 leading-relaxed">
+          <div class="flex items-center justify-between gap-2 pb-2 border-b border-[#e3e7ee]">
+            <h3 class="gmail-text-primary font-bold text-[#1f1f1f] text-base">Gmail সেটআপ গাইড</h3>
+            <button type="button" onclick="switchMailTab('inbox')" class="text-xs font-semibold text-[#0b57d0] px-3 py-1 rounded-full bg-[#e9eef6]">← ইনবক্স</button>
           </div>
-
           <div class="space-y-3">
-            <div class="p-3.5 rounded-xl bg-[#f6f8fc] border border-[#e3e7ee]">
+            <div class="p-3.5 rounded-2xl bg-[#f6f8fc] border border-[#e3e7ee]">
               <div class="font-bold text-[#1f1f1f] text-xs sm:text-sm">ধাপ ১: ২-স্টেপ ভেরিফিকেশন চালু করুন</div>
-              <p class="text-xs sm:text-sm mt-1">লিংকে যান: <a href="https://myaccount.google.com/security" target="_blank" rel="noopener" class="font-semibold text-[#0b57d0] underline break-all">myaccount.google.com/security</a> → <b>How you sign in to Google</b> অংশে <b>2-Step Verification</b> যদি Off থাকে, মোবাইল নম্বর দিয়ে <b>Turn on</b> করে নিন।</p>
+              <p class="text-xs sm:text-sm mt-1"><a href="https://myaccount.google.com/security" target="_blank" rel="noopener" class="font-semibold text-[#0b57d0] underline break-all">myaccount.google.com/security</a> → <b>2-Step Verification</b> চালু করুন।</p>
             </div>
-
-            <div class="p-3.5 rounded-xl bg-[#f6f8fc] border border-[#e3e7ee]">
-              <div class="font-bold text-[#1f1f1f] text-xs sm:text-sm">ধাপ ২: ১৬ অক্ষরের Google App Password তৈরি করুন</div>
-              <p class="text-xs sm:text-sm mt-1">লিংকে যান: <a href="https://myaccount.google.com/apppasswords" target="_blank" rel="noopener" class="font-semibold text-[#0b57d0] underline break-all">myaccount.google.com/apppasswords</a></p>
-              <ul class="list-disc list-inside text-xs sm:text-sm mt-1 space-y-0.5">
-                <li><b>App name</b> ঘরে লিখুন: <code>TMMA Mail</code> → <b>Create</b> ক্লিক করুন।</li>
-                <li>যে <b>১৬ অক্ষরের কোড</b> দেখাবে, সেটি কপি করে <b>মাঝের সব স্পেস মুছে একটানা</b> রাখুন।</li>
-                <li class="text-red-700 font-semibold">সাধারণ Gmail পাসওয়ার্ড কখনোই কাজ করবে না—কোডটি কাউকে দেখাবেন না।</li>
-              </ul>
+            <div class="p-3.5 rounded-2xl bg-[#f6f8fc] border border-[#e3e7ee]">
+              <div class="font-bold text-[#1f1f1f] text-xs sm:text-sm">ধাপ ২: ১৬ অক্ষরের App Password বানান</div>
+              <p class="text-xs sm:text-sm mt-1"><a href="https://myaccount.google.com/apppasswords" target="_blank" rel="noopener" class="font-semibold text-[#0b57d0] underline break-all">myaccount.google.com/apppasswords</a> থেকে ১৬ অক্ষরের কোড বানিয়ে স্পেস ছাড়া কপি করুন।</p>
             </div>
-
-            <div class="p-3.5 rounded-xl bg-[#f6f8fc] border border-[#e3e7ee]">
-              <div class="font-bold text-[#1f1f1f] text-xs sm:text-sm">ধাপ ৩: Gmail-এর ডেস্কটপ সেটিংস খুলুন</div>
-              <p class="text-xs sm:text-sm mt-1">ব্রাউজারে <a href="https://mail.google.com" target="_blank" rel="noopener" class="font-semibold text-[#0b57d0] underline">mail.google.com</a> খোলেন <i>(ফোনে হলে <b>Desktop site</b> চালু করুন)</i> → <b>⚙️ Settings → See all settings → Accounts and Import</b> → <b>Send mail as:</b> লাইনে <b>Add another email address</b> ক্লিক করুন।</p>
+            <div class="p-3.5 rounded-2xl bg-[#f6f8fc] border border-[#e3e7ee]">
+              <div class="font-bold text-[#1f1f1f] text-xs sm:text-sm">ধাপ ৩: Gmail Send mail as</div>
+              <p class="text-xs sm:text-sm mt-1"><a href="https://mail.google.com" target="_blank" rel="noopener" class="font-semibold text-[#0b57d0] underline">mail.google.com</a> (Desktop site) → <b>Settings → Accounts and Import → Send mail as → Add another email address</b>।</p>
             </div>
-
-            <div class="p-3.5 rounded-xl bg-[#f6f8fc] border border-[#e3e7ee]">
-              <div class="font-bold text-[#1f1f1f] text-xs sm:text-sm">ধাপ ৪: স্কুল ইমেইল ঠিকানা বসান</div>
-              <ul class="list-disc list-inside text-xs sm:text-sm mt-1 space-y-0.5">
-                <li><b>Name:</b> আপনার পুরো নাম</li>
-                <li><b>Email address:</b> ওয়েবসাইটে পাওয়া আপনার <b>@tmma.dpdns.org</b> ঠিকানা</li>
-                <li><b>Treat as an alias:</b> টিক রেখে <b>Next Step »</b> ক্লিক করুন।</li>
-              </ul>
-            </div>
-
-            <div class="p-3.5 rounded-xl bg-[#eef4ff] border border-[#c7dafc]">
-              <div class="font-bold text-[#0b57d0] text-xs sm:text-sm">ধাপ ৫: SMTP সার্ভারের ঘরগুলো পূরণ করুন</div>
-              <div class="mt-2 bg-white rounded-lg border border-[#d6e3fb] p-3 space-y-1.5 text-xs sm:text-sm">
-                <div><b>SMTP Server:</b> <code class="bg-slate-100 px-1.5 py-0.5 rounded font-bold text-slate-900">smtp.gmail.com</code></div>
-                <div><b>Port:</b> <code class="bg-slate-100 px-1.5 py-0.5 rounded font-bold text-slate-900">587</code></div>
-                <div><b>Username:</b> আপনার <b>নিজের পূর্ণ @gmail.com ঠিকানা</b></div>
-                <div><b>Password:</b> ধাপ ২-এ পাওয়া <b>১৬ অক্ষরের App Password (স্পেস ছাড়া)</b></div>
-                <div><b>Connection:</b> <b>TLS</b> সিলেক্ট করে <b>Add Account »</b> চাপুন।</div>
+            <div class="p-3.5 rounded-2xl bg-[#eef4ff] border border-[#c7dafc]">
+              <div class="font-bold text-[#0b57d0] text-xs sm:text-sm">ধাপ ৪: SMTP তথ্য</div>
+              <div class="mt-2 bg-white rounded-xl border border-[#d6e3fb] p-3 space-y-1 text-xs sm:text-sm">
+                <div><b>SMTP Server:</b> <code>smtp.gmail.com</code></div>
+                <div><b>Port:</b> <code>587</code> (<b>TLS</b>)</div>
+                <div><b>Username:</b> আপনার পূর্ণ <code>@gmail.com</code> ঠিকানা</div>
+                <div><b>Password:</b> ১৬ অক্ষরের App Password (স্পেস ছাড়া)</div>
               </div>
             </div>
-
-            <div class="p-3.5 rounded-xl bg-[#f6f8fc] border border-[#e3e7ee]">
-              <div class="font-bold text-[#1f1f1f] text-xs sm:text-sm">ধাপ ৬: ভেরিফিকেশন কোড দিয়ে Verify করুন</div>
-              <p class="text-xs sm:text-sm mt-1">Google আপনার <b>@tmma.dpdns.org</b> ঠিকানায় একটি কোড/লিংক পাঠাবে। এই পেজের <b>ইনবক্স</b> ট্যাবে গিয়ে কোডটি Gmail-এ বসিয়ে <b>Verify</b> ক্লিক করুন।</p>
+            <div class="p-3.5 rounded-2xl bg-[#f6f8fc] border border-[#e3e7ee]">
+              <div class="font-bold text-[#1f1f1f] text-xs sm:text-sm">ধাপ ৫: ভেরিফিকেশন কোড দিন</div>
+              <p class="text-xs sm:text-sm mt-1">এই অ্যাপের <b>Primary (ইনবক্স)</b>-এ আসা কোডটি Gmail-এ বসিয়ে <b>Verify</b> করুন।</p>
             </div>
           </div>
         </div>
       </div>
 
-      <!-- Mobile Floating Material 3 Compose Pill Button -->
-      <button type="button" id="gmailMobileComposeFab" onclick="document.getElementById('openComposeMailBtn')?.click()" class="gmail-fab sm:hidden fixed bottom-20 right-4 z-40 px-4 py-3 flex items-center gap-2 text-sm font-bold">
-        <svg viewBox="0 0 24 24" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2">
+      <!-- Slide-out Gmail Navigation Drawer -->
+      <div id="gmailDrawerBackdrop" class="gmail-drawer-backdrop hidden"></div>
+      <aside id="gmailDrawerPanel" class="gmail-drawer-panel hidden" aria-label="Mail navigation">
+        <div class="px-4 pt-3 pb-4 text-[20px] font-medium gmail-text-primary text-[#1f1f1f] tracking-tight border-b border-[#e3e7ee] mb-2">
+          TMMA Mail
+        </div>
+
+        <button id="mailTabInbox" type="button" class="gmail-nav-item tab-active">
+          <span class="flex items-center gap-4">
+            <svg viewBox="0 0 24 24" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 13h5l2 3h4l2-3h5"/></svg>
+            <span>Primary</span>
+          </span>
+          <span id="mailUnreadBadge" class="hidden text-xs font-bold px-2 py-0.5 rounded-full bg-[#0b57d0] text-white">0</span>
+        </button>
+
+        <button id="mailTabSent" type="button" class="gmail-nav-item">
+          <span class="flex items-center gap-4">
+            <svg viewBox="0 0 24 24" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4 20-7Z"/></svg>
+            <span>Sent</span>
+          </span>
+        </button>
+
+        <div class="px-4 pt-4 pb-1.5 text-[11px] font-semibold uppercase tracking-wider gmail-text-secondary text-[#5e5e5e]">Settings</div>
+
+        <button id="mailTabGuide" type="button" class="gmail-nav-item">
+          <span class="flex items-center gap-4">
+            <svg viewBox="0 0 24 24" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09c-.66 0-1.25.4-1.51 1Z"/></svg>
+            <span>Gmail সেটআপ</span>
+          </span>
+        </button>
+
+        <button id="installPwaBtn" type="button" class="gmail-nav-item">
+          <span class="flex items-center gap-4">
+            <svg viewBox="0 0 24 24" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 3v12m0 0-4-4m4 4 4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+            <span>অ্যাপ ইনস্টল</span>
+          </span>
+        </button>
+
+        <div class="mt-auto pt-3 border-t border-[#e3e7ee]">
+          <button type="button" onclick="document.getElementById('gmailDrawerPanel').classList.add('hidden'); document.getElementById('gmailDrawerBackdrop').classList.add('hidden'); if(typeof showView==='function') showView('home');" class="gmail-nav-item">
+            <span class="flex items-center gap-4">
+              <svg viewBox="0 0 24 24" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1V10Z"/></svg>
+              <span>স্কুল হোমপেজ</span>
+            </span>
+          </button>
+        </div>
+      </aside>
+
+      <!-- Account Popup Modal (shows school @tmma.dpdns.org emails ONLY when tapping Avatar!) -->
+      <div id="gmailAccountBackdrop" class="gmail-account-backdrop hidden"></div>
+      <div id="gmailAccountCard" class="gmail-account-card hidden" role="dialog" aria-label="Account details">
+        <div class="flex items-center justify-between mb-3 px-1">
+          <span id="gmailAccountPersonalEmail" class="text-xs font-medium text-[#444746] truncate"></span>
+          <button id="gmailAccountCloseBtn" type="button" class="w-7 h-7 rounded-full hover:bg-black/10 flex items-center justify-center text-base leading-none text-[#444746]">✕</button>
+        </div>
+        <div class="gmail-account-inner space-y-3">
+          <div class="flex items-center gap-3">
+            <div id="gmailAccountBigAvatar" class="w-12 h-12 rounded-full bg-[#1a73e8] text-white font-bold text-lg flex items-center justify-center shrink-0 overflow-hidden">T</div>
+            <div class="min-w-0">
+              <div id="gmailAccountName" class="gmail-text-primary font-bold text-sm text-[#1f1f1f] truncate">অ্যাকাউন্ট</div>
+              <span id="mailWorkerStatus" class="inline-block mt-0.5 text-[10px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">ডোমেইন যাচাই অপেক্ষমাণ</span>
+            </div>
+          </div>
+          <div class="border-t border-[#e3e7ee] pt-2.5">
+            <div class="text-[11px] font-semibold text-[#5e5e5e] mb-2">আপনার স্কুল ইমেইল ঠিকানা</div>
+            <div id="mySchoolEmailChips" class="flex flex-col gap-1.5"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Real Gmail Floating Compose Pill FAB -->
+      <button id="openComposeMailBtn" type="button" class="gmail-fab hidden">
+        <svg viewBox="0 0 24 24" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2">
           <path d="M12 20h9" stroke-linecap="round"/>
           <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z" stroke-linejoin="round"/>
         </svg>
@@ -6363,7 +6412,45 @@
       return palette[Math.abs(h) % palette.length];
     }
 
+    function getStarredMailIds() {
+      try { return new Set(JSON.parse(localStorage.getItem("tmma_starred_mails") || "[]")); } catch { return new Set(); }
+    }
+    function toggleStarMail(id) {
+      const s = getStarredMailIds();
+      const key = String(id);
+      if (s.has(key)) s.delete(key); else s.add(key);
+      try { localStorage.setItem("tmma_starred_mails", JSON.stringify([...s])); } catch {}
+      renderMailList();
+    }
+
+    function syncGmailAccountUi() {
+      if (!currentUser) return;
+      const displayName = currentUser.name || currentUser.displayName || currentUser.email || "User";
+      const letter = (String(displayName).trim()[0] || "U").toUpperCase();
+      const photo = currentUser.photoURL || currentUser.avatar || "";
+      const smallBtn = document.getElementById("gmailAccountBtn");
+      const bigAv = document.getElementById("gmailAccountBigAvatar");
+      const nameEl = document.getElementById("gmailAccountName");
+      const emailEl = document.getElementById("gmailAccountPersonalEmail");
+      const fab = document.getElementById("openComposeMailBtn");
+      const renderAv = (el) => {
+        if (!el) return;
+        if (photo) {
+          el.innerHTML = `<img src="${escapeHtml(photo)}" alt="" class="w-full h-full object-cover" />`;
+        } else {
+          el.textContent = letter;
+          el.style.background = getGmailAvatarColor(currentUser.email || displayName);
+        }
+      };
+      renderAv(smallBtn);
+      renderAv(bigAv);
+      if (nameEl) nameEl.textContent = displayName;
+      if (emailEl) emailEl.textContent = currentUser.email || "";
+      if (fab) fab.classList.remove("hidden");
+    }
+
     function renderMailList() {
+      syncGmailAccountUi();
       const box = document.getElementById("mailListBox");
       if (!box) return;
       const q = (document.getElementById("mailSearchInput")?.value || "").trim().toLowerCase();
@@ -6377,10 +6464,8 @@
         : mailItems;
 
       const folderLabel = document.getElementById("mailFolderLabel");
-      const countLabel = document.getElementById("mailCountLabel");
       const unreadBadge = document.getElementById("mailUnreadBadge");
       if (folderLabel) folderLabel.textContent = activeMailTab === "sent" ? "Sent" : "Primary";
-      if (countLabel) countLabel.textContent = `${filtered.length}টি`;
       if (unreadBadge && activeMailTab === "inbox") {
         const unreadCnt = mailItems.filter(m => Number(m.is_read) === 0).length;
         unreadBadge.textContent = unreadCnt > 99 ? "99+" : String(unreadCnt);
@@ -6388,37 +6473,55 @@
       }
 
       if (!filtered.length) {
-        box.innerHTML = `<div class="p-10 text-center space-y-1.5 text-[#5e5e5e]">
-          <div class="text-2xl">${q ? "🔍" : (activeMailTab === "sent" ? "📤" : "📭")}</div>
-          <div class="text-xs sm:text-sm font-medium">${q ? "খোঁজার সাথে কোনো মেইল মেলেনি।" : (activeMailTab === "sent" ? "এখনো কোনো মেইল পাঠানো হয়নি।" : "ইনবক্সে এখনো কোনো মেইল নেই।")}</div>
-        </div>`;
+        box.innerHTML = `<div class="p-12 text-center text-sm text-[#5e5e5e]">${q ? "খোঁজার সাথে কোনো মেইল মেলেনি।" : (activeMailTab === "sent" ? "এখনো কোনো মেইল পাঠানো হয়নি।" : "ইনবক্সে এখনো কোনো মেইল নেই।")}</div>`;
         return;
       }
 
+      const starred = getStarredMailIds();
       box.innerHTML = filtered.map(m => {
         const unread = activeMailTab === "inbox" && Number(m.is_read) === 0;
         const addr = activeMailTab === "sent" ? (m.to_addr || "") : (m.from_addr || "");
-        const displayName = activeMailTab === "sent" ? `প্রাপক: ${addr}` : (addr.split("@")[0] || addr);
+        const displayName = activeMailTab === "sent" ? `To: ${addr}` : (addr.split("@")[0] || addr);
         const letter = (addr.trim()[0] || "M").toUpperCase();
         const bg = getGmailAvatarColor(addr);
         const tStr = formatTimeAgo(Number(m.created_at) || Date.now());
-        const snippet = String(m.body_text || "").replace(/\s+/g, " ").trim().slice(0, 95);
+        const snippet = String(m.body_text || "").replace(/\s+/g, " ").trim().slice(0, 90);
+        const isStar = starred.has(String(m.id));
         return `
-          <button type="button" data-open-mail="${escapeHtml(m.id)}" class="open-mail-row gmail-row ${unread ? "gmail-unread" : ""} w-full text-left px-3.5 sm:px-5 py-3 flex items-start gap-3">
-            <div class="w-9 h-9 rounded-full text-white font-bold text-sm flex items-center justify-center shrink-0 mt-0.5 select-none" style="background:${bg}">${escapeHtml(letter)}</div>
+          <div class="gmail-row w-full px-4 py-3 flex items-start gap-3.5 cursor-pointer" data-row-open="${escapeHtml(m.id)}">
+            <div class="w-10 h-10 rounded-full text-white font-medium text-[17px] flex items-center justify-center shrink-0 mt-0.5 select-none" style="background:${bg}">${escapeHtml(letter)}</div>
             <div class="min-w-0 flex-1">
-              <div class="flex items-center justify-between gap-2">
-                <span class="text-[13px] sm:text-sm truncate ${unread ? "font-bold text-[#1f1f1f]" : "font-medium text-[#444746]"}">${escapeHtml(displayName)}</span>
-                <span class="text-[11px] shrink-0 ${unread ? "font-bold text-[#1f1f1f]" : "text-[#5e5e5e]"}">${escapeHtml(tStr)}</span>
+              <div class="flex items-baseline justify-between gap-2">
+                <span class="gmail-text-primary text-[15px] leading-snug truncate ${unread ? "font-bold text-[#1f1f1f]" : "font-normal text-[#1f1f1f]"}">${escapeHtml(displayName)}</span>
+                <span class="text-[12px] shrink-0 ${unread ? "font-bold text-[#1f1f1f] gmail-text-primary" : "text-[#5e5e5e] gmail-text-secondary"}">${escapeHtml(tStr)}</span>
               </div>
-              <div class="text-[13px] truncate ${unread ? "font-bold text-[#1f1f1f]" : "font-normal text-[#444746]"}">${escapeHtml(m.subject || "(কোনো বিষয় নেই)")}</div>
-              <div class="text-xs text-[#5e5e5e] truncate mt-0.5">${escapeHtml(snippet || "—")}</div>
+              <div class="flex items-start justify-between gap-2 mt-0.5">
+                <div class="min-w-0 flex-1">
+                  <div class="gmail-text-primary text-[14px] leading-snug truncate ${unread ? "font-bold text-[#1f1f1f]" : "font-normal text-[#444746]"}">${escapeHtml(m.subject || "(no subject)")}</div>
+                  <div class="gmail-text-secondary text-[13.5px] leading-snug text-[#5f6368] truncate">${escapeHtml(snippet || "")}</div>
+                </div>
+                <button type="button" data-star-mail="${escapeHtml(m.id)}" class="star-mail-btn p-1 -mr-1 mt-1 shrink-0 rounded-full hover:bg-black/5" aria-label="Star">
+                  <svg viewBox="0 0 24 24" class="w-5 h-5" fill="${isStar ? '#f4b400' : 'none'}" stroke="${isStar ? '#f4b400' : '#5f6368'}" stroke-width="1.8">
+                    <path d="m12 2.8 2.8 5.68 6.27.91-4.53 4.42 1.07 6.24L12 17.1l-5.61 2.95 1.07-6.24-4.53-4.42 6.27-.91L12 2.8Z" stroke-linejoin="round"/>
+                  </svg>
+                </button>
+              </div>
             </div>
-          </button>
+          </div>
         `;
       }).join("");
-      box.querySelectorAll(".open-mail-row").forEach(btn => {
-        btn.addEventListener("click", () => openMailReader(btn.dataset.openMail));
+
+      box.querySelectorAll("[data-row-open]").forEach(row => {
+        row.addEventListener("click", (e) => {
+          if (e.target.closest(".star-mail-btn")) return;
+          openMailReader(row.dataset.rowOpen);
+        });
+      });
+      box.querySelectorAll(".star-mail-btn").forEach(btn => {
+        btn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          toggleStarMail(btn.dataset.starMail);
+        });
       });
     }
 
@@ -6485,6 +6588,8 @@
       document.getElementById("mailTabGuide").classList.toggle("text-slate-700", tab !== "guide");
       document.getElementById("mailListPanel").classList.toggle("hidden", tab === "guide");
       document.getElementById("mailGuidePanel").classList.toggle("hidden", tab !== "guide");
+      document.getElementById("gmailDrawerPanel")?.classList.add("hidden");
+      document.getElementById("gmailDrawerBackdrop")?.classList.add("hidden");
       if (tab !== "guide") fetchSchoolMails();
     }
 
@@ -6523,6 +6628,7 @@
       lockedCard.classList.add("hidden");
       workspace.classList.remove("hidden");
       actions?.classList.remove("hidden");
+      syncGmailAccountUi();
 
       const chips = document.getElementById("mySchoolEmailChips");
       if (chips) {
@@ -6561,6 +6667,32 @@
     document.getElementById("mailTabSent")?.addEventListener("click", () => switchMailTab("sent"));
     document.getElementById("mailTabGuide")?.addEventListener("click", () => switchMailTab("guide"));
     document.getElementById("mailSearchInput")?.addEventListener("input", () => renderMailList());
+
+    (function wireGmailUi() {
+      const openDrawer = () => {
+        document.getElementById("gmailDrawerPanel")?.classList.remove("hidden");
+        document.getElementById("gmailDrawerBackdrop")?.classList.remove("hidden");
+      };
+      const closeDrawer = () => {
+        document.getElementById("gmailDrawerPanel")?.classList.add("hidden");
+        document.getElementById("gmailDrawerBackdrop")?.classList.add("hidden");
+      };
+      const openAcc = () => {
+        syncGmailAccountUi();
+        document.getElementById("gmailAccountCard")?.classList.remove("hidden");
+        document.getElementById("gmailAccountBackdrop")?.classList.remove("hidden");
+      };
+      const closeAcc = () => {
+        document.getElementById("gmailAccountCard")?.classList.add("hidden");
+        document.getElementById("gmailAccountBackdrop")?.classList.add("hidden");
+      };
+      document.getElementById("gmailMenuBtn")?.addEventListener("click", openDrawer);
+      document.getElementById("gmailDrawerBackdrop")?.addEventListener("click", closeDrawer);
+      document.getElementById("gmailAccountBtn")?.addEventListener("click", openAcc);
+      document.getElementById("gmailAccountBackdrop")?.addEventListener("click", closeAcc);
+      document.getElementById("gmailAccountCloseBtn")?.addEventListener("click", closeAcc);
+    })();
+
     document.getElementById("refreshMailBtn")?.addEventListener("click", () => fetchSchoolMails());
     document.getElementById("openComposeMailBtn")?.addEventListener("click", () => openComposeMailModal());
     document.getElementById("closeComposeMailModal")?.addEventListener("click", () => {
