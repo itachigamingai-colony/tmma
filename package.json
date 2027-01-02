@@ -1,0 +1,16 @@
+{
+  "name": "tmma-school-app",
+  "version": "1.0.0",
+  "description": "T.M Memorial Academy School Official Android App",
+  "private": true,
+  "scripts": {
+    "build": "echo 'Static web app ready'"
+  },
+  "dependencies": {
+    "@capacitor/core": "^6.1.2",
+    "@capacitor/android": "^6.1.2"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^6.1.2"
+  }
+}

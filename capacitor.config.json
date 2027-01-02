@@ -1,0 +1,24 @@
+{
+  "appId": "org.dpdns.tmma.school",
+  "appName": "TM Memorial Academy",
+  "webDir": "www",
+  "bundledWebRuntime": false,
+  "server": {
+    "androidScheme": "https",
+    "cleartext": false,
+    "allowNavigation": [
+      "*.tmma.dpdns.org",
+      "tmma.dpdns.org",
+      "tmma.pages.dev",
+      "*.firebaseapp.com",
+      "*.googleapis.com",
+      "*.google.com",
+      "accounts.google.com",
+      "*.workers.dev"
+    ]
+  },
+  "android": {
+    "allowMixedContent": false,
+    "backgroundColor": "#ffffff"
+  }
+}
