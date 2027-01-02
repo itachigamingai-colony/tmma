@@ -8,6 +8,7 @@ on:
       - "version.json"
       - "package.json"
       - "capacitor.config.json"
+      - "google-services.json"
       - "icon-192.png"
       - "icon-512.png"
       - "manifest.json"
@@ -73,6 +74,10 @@ jobs:
           npm install --no-audit --no-fund
           rm -rf android
           npx cap add android
+          if [ -f google-services.json ]; then
+            cp google-services.json android/app/google-services.json
+            echo "google-services.json copied to android/app/google-services.json"
+          fi
           npx cap sync android
 
       - name: Apply real school logo as Android launcher icon
@@ -101,12 +106,30 @@ jobs:
           EOF
           fi
 
-      - name: Build Debug APK
+      - name: Build Signed APK (permanent SHA-1 from GitHub Secrets)
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         working-directory: android
         run: |
           chmod +x gradlew
-          ./gradlew assembleDebug --no-daemon
-          cp app/build/outputs/apk/debug/app-debug.apk ../TMMA-School.apk
+          if [ -n "$KEYSTORE_BASE64" ] && [ -n "$KEYSTORE_PASSWORD" ] && [ -n "$KEY_ALIAS" ] && [ -n "$KEY_PASSWORD" ]; then
+            echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/tmma-release.jks"
+            ./gradlew assembleRelease --no-daemon \
+              -Pandroid.injected.signing.store.file="$RUNNER_TEMP/tmma-release.jks" \
+              -Pandroid.injected.signing.store.password="$KEYSTORE_PASSWORD" \
+              -Pandroid.injected.signing.key.alias="$KEY_ALIAS" \
+              -Pandroid.injected.signing.key.password="$KEY_PASSWORD"
+            cp app/build/outputs/apk/release/app-release.apk ../TMMA-School.apk
+            rm -f "$RUNNER_TEMP/tmma-release.jks"
+            echo "Built SIGNED RELEASE APK with permanent keystore!"
+          else
+            echo "WARNING: Keystore secrets missing, building unsigned Debug APK."
+            ./gradlew assembleDebug --no-daemon
+            cp app/build/outputs/apk/debug/app-debug.apk ../TMMA-School.apk
+          fi
 
       - name: Print APK SHA-1 and SHA-256 (for Firebase Google Login)
         run: |
