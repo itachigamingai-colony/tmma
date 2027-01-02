@@ -1,0 +1,76 @@
+name: Build TMMA Android APK
+
+on:
+  push:
+    branches: [ "main" ]
+    paths:
+      - "index.html"
+      - "version.json"
+      - "package.json"
+      - "capacitor.config.json"
+      - "icon-512.png"
+      - ".github/workflows/build-apk.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-android:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Setup Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: "temurin"
+          java-version: "17"
+
+      - name: Prepare www folder with offline web assets
+        run: |
+          mkdir -p www
+          cp index.html www/index.html
+          [ -f manifest.json ] && cp manifest.json www/manifest.json || true
+          [ -f sw.js ] && cp sw.js www/sw.js || true
+          [ -f icon-192.png ] && cp icon-192.png www/icon-192.png || true
+          [ -f icon-512.png ] && cp icon-512.png www/icon-512.png || true
+          [ -f version.json ] && cp version.json www/version.json || true
+
+      - name: Install Capacitor & create Android project
+        run: |
+          npm install --no-audit --no-fund
+          npx cap add android
+          npx cap sync android
+
+      - name: Apply real school logo as Android launcher icon
+        run: |
+          if [ -f icon-512.png ]; then
+            python3 -c 'import os; from PIL import Image; img = Image.open("icon-512.png").convert("RGBA"); sizes = {"mipmap-mdpi":48,"mipmap-hdpi":72,"mipmap-xhdpi":96,"mipmap-xxhdpi":144,"mipmap-xxxhdpi":192}; [os.makedirs(f"android/app/src/main/res/{k}", exist_ok=True) or img.resize((v,v), Image.LANCZOS).save(f"android/app/src/main/res/{k}/ic_launcher.png") or img.resize((v,v), Image.LANCZOS).save(f"android/app/src/main/res/{k}/ic_launcher_round.png") or img.resize((v,v), Image.LANCZOS).save(f"android/app/src/main/res/{k}/ic_launcher_foreground.png") for k,v in sizes.items()]'
+          fi
+
+      - name: Build Debug APK (installable on all Android phones)
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug
+          cp app/build/outputs/apk/debug/app-debug.apk ../TMMA-School.apk
+
+      - name: Upload APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: TMMA-School-APK
+          path: TMMA-School.apk
+
+      - name: Publish APK to GitHub Releases (latest)
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: latest
+          name: TMMA School App (Latest)
+          files: TMMA-School.apk
