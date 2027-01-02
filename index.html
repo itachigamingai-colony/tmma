@@ -2397,7 +2397,7 @@
 
     function switchView(view, options = {}) {
       document.body.classList.toggle("mail-app-active", String(view || "") === "mail");
-      if (String(view || "") === "admin" && currentUser?.role === "admin" && usersList.length === 0 && typeof startAdminListeners === "function") startAdminListeners();
+      if (String(view || "") === "admin" && currentUser && (isAdminEmail(currentUser.email) || currentUser.role === "admin")) { if (usersList.length === 0 || usersLoadState !== "ok") subscribeAdminData(); if (typeof renderAdminUsers === "function") renderAdminUsers(); if (typeof renderAdminRequests === "function") renderAdminRequests(); }
       const { replace = false, fromPopState = false, skipScroll = false } = options;
       const validView = document.getElementById(`view-${view}`) ? view : "home";
       if (validView === "admin" && currentUser?.role !== "admin") {
@@ -2919,6 +2919,7 @@
     function subscribeUsersDirectory() {
       if (!firebaseReady || !db) return;
       const canReadAllUsers = currentUser && (
+        isAdminEmail(currentUser.email) ||
         currentUser.role === "admin" ||
         isTeacherRole(currentUser.role) ||
         ["rc_leader", "scout_leader", "gg_leader"].includes(currentUser.role)
@@ -2944,7 +2945,7 @@
             return (b.lastLoginMs || 0) - (a.lastLoginMs || 0);
           });
           usersLoadState = "ok";
-          if (currentUser?.role === "admin") renderAdminUsers();
+          if (isAdminEmail(currentUser?.email) || currentUser?.role === "admin") renderAdminUsers();
           if (typeof renderDirectory === "function") renderDirectory();
           if (typeof renderOrganizations === "function") renderOrganizations();
           const modal = document.getElementById("orgMemberModal");
@@ -2954,7 +2955,9 @@
         },
         (err) => {
           usersLoadState = "error";
+          window.__lastUsersLoadError = (err && (err.code || err.message)) || "unknown";
           console.error("Users listener error:", err);
+          if (isAdminEmail(currentUser?.email) || currentUser?.role === "admin") renderAdminUsers();
           const modal = document.getElementById("orgMemberModal");
           if (modal && !modal.classList.contains("hidden") && !document.getElementById("orgMemberEditId")?.value.trim()) {
             if (typeof renderOrgMemberPickerList === "function") renderOrgMemberPickerList();
@@ -2966,10 +2969,10 @@
     function subscribeAdminData() {
       if (!firebaseReady || !db) return;
       stopAdminListeners();
-      if (currentUser?.role === "admin" || isTeacherRole(currentUser?.role) || ["rc_leader", "scout_leader", "gg_leader"].includes(currentUser?.role)) {
+      if (isAdminEmail(currentUser?.email) || currentUser?.role === "admin" || isTeacherRole(currentUser?.role) || ["rc_leader", "scout_leader", "gg_leader"].includes(currentUser?.role)) {
         subscribeUsersDirectory();
       }
-      if (currentUser?.role !== "admin") return;
+      if (!isAdminEmail(currentUser?.email) && currentUser?.role !== "admin") return;
 
       unsubRequests = d1Db.collection("contactRequests").orderBy("createdAtMs", "desc").onSnapshot(
         (snap) => {
@@ -3880,11 +3883,11 @@
         if (usersLoadState === "error") {
           box.innerHTML = `<div class="px-5 py-5 text-xs text-red-700 bg-red-50/70 space-y-2 text-center">
             <div class="font-bold">Firestore থেকে ইউজার তালিকা পড়া যায়নি (Permission Error)।</div>
-            <div>Firebase Console → Firestore → Rules-এ <code>isAdmin()</code> লাইনে <b>tawhid.sarkar99999@gmail.com</b> বসানো আছে কিনা নিশ্চিত করে Publish করুন।</div>
+            <div>কারণ: <code>${escapeHtml(window.__lastUsersLoadError || "unknown")}</code> — আবার লোড করে দেখুন অথবা Firebase Console → Firestore → Rules চেক করুন।</div>
             <button type="button" id="retryLoadAdminUsersBtn" class="px-4 py-1.5 rounded-full bg-red-600 text-white text-xs font-bold">↻ আবার লোড করুন</button>
           </div>`;
           document.getElementById("retryLoadAdminUsersBtn")?.addEventListener("click", () => {
-            if (typeof startAdminListeners === "function") startAdminListeners();
+            if (typeof subscribeAdminData === "function") subscribeAdminData();
           });
           return;
         }
@@ -3893,7 +3896,7 @@
           <button type="button" id="retryLoadAdminUsersBtn" class="px-3 py-1 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold">↻ রিফ্রেশ</button>
         </div>`;
         document.getElementById("retryLoadAdminUsersBtn")?.addEventListener("click", () => {
-          if (typeof startAdminListeners === "function") startAdminListeners();
+          if (typeof subscribeAdminData === "function") subscribeAdminData();
         });
         return;
       }
