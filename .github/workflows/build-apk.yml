@@ -8,7 +8,10 @@ on:
       - "version.json"
       - "package.json"
       - "capacitor.config.json"
+      - "icon-192.png"
       - "icon-512.png"
+      - "manifest.json"
+      - "sw.js"
       - ".github/workflows/build-apk.yml"
   workflow_dispatch:
 
@@ -33,8 +36,39 @@ jobs:
           distribution: "temurin"
           java-version: "17"
 
-      - name: Prepare www folder with offline web assets
+      - name: Setup Android SDK (build-tools & platform 34)
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android SDK packages & accept licenses
         run: |
+          yes | sdkmanager --licenses > /dev/null 2>&1 || true
+          sdkmanager "platform-tools" "platforms;android-34" "build-tools;34.0.0"
+
+      - name: Setup Python 3 & install Pillow
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install Python Pillow for app icon resizing
+        run: |
+          python3 -m pip install --upgrade pip --quiet
+          python3 -m pip install --quiet pillow || python3 -m pip install --quiet --break-system-packages pillow
+
+      - name: Verify required files & prepare www folder
+        run: |
+          if [ ! -f index.html ]; then
+            echo "ERROR: index.html পাওয়া যায়নি! রিপোজিটরির রুট ফোল্ডারে index.html আপলোড করুন।"
+            exit 1
+          fi
+          if [ ! -f package.json ]; then
+            echo "ERROR: package.json পাওয়া যায়নি! রিপোজিটরির রুট ফোল্ডারে package.json আপলোড করুন।"
+            exit 1
+          fi
+          if [ ! -f capacitor.config.json ]; then
+            echo "ERROR: capacitor.config.json পাওয়া যায়নি! রিপোজিটরির রুট ফোল্ডারে capacitor.config.json আপলোড করুন।"
+            exit 1
+          fi
+          rm -rf www
           mkdir -p www
           cp index.html www/index.html
           [ -f manifest.json ] && cp manifest.json www/manifest.json || true
@@ -46,20 +80,43 @@ jobs:
       - name: Install Capacitor & create Android project
         run: |
           npm install --no-audit --no-fund
+          rm -rf android
           npx cap add android
           npx cap sync android
 
       - name: Apply real school logo as Android launcher icon
         run: |
           if [ -f icon-512.png ]; then
-            python3 -c 'import os; from PIL import Image; img = Image.open("icon-512.png").convert("RGBA"); sizes = {"mipmap-mdpi":48,"mipmap-hdpi":72,"mipmap-xhdpi":96,"mipmap-xxhdpi":144,"mipmap-xxxhdpi":192}; [os.makedirs(f"android/app/src/main/res/{k}", exist_ok=True) or img.resize((v,v), Image.LANCZOS).save(f"android/app/src/main/res/{k}/ic_launcher.png") or img.resize((v,v), Image.LANCZOS).save(f"android/app/src/main/res/{k}/ic_launcher_round.png") or img.resize((v,v), Image.LANCZOS).save(f"android/app/src/main/res/{k}/ic_launcher_foreground.png") for k,v in sizes.items()]'
+            python3 - << 'EOF'
+          import os
+          from PIL import Image
+
+          img = Image.open("icon-512.png").convert("RGBA")
+          sizes = {
+              "mipmap-mdpi": 48,
+              "mipmap-hdpi": 72,
+              "mipmap-xhdpi": 96,
+              "mipmap-xxhdpi": 144,
+              "mipmap-xxxhdpi": 192,
+          }
+          for folder, size in sizes.items():
+              out_dir = os.path.join("android/app/src/main/res", folder)
+              os.makedirs(out_dir, exist_ok=True)
+              resized = img.resize((size, size), Image.LANCZOS)
+              resized.save(os.path.join(out_dir, "ic_launcher.png"))
+              resized.save(os.path.join(out_dir, "ic_launcher_round.png"))
+              resized.save(os.path.join(out_dir, "ic_launcher_foreground.png"))
+          print("Launcher icons generated successfully.")
+          EOF
+          else
+            echo "WARNING: icon-512.png পাওয়া যায়নি, ডিফল্ট আইকন ব্যবহার হবে।"
           fi
 
       - name: Build Debug APK (installable on all Android phones)
         working-directory: android
         run: |
           chmod +x gradlew
-          ./gradlew assembleDebug
+          ./gradlew assembleDebug --no-daemon
           cp app/build/outputs/apk/debug/app-debug.apk ../TMMA-School.apk
 
       - name: Upload APK Artifact
